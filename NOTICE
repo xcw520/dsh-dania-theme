@@ -1,0 +1,35 @@
+dsh-dania · 达妮娅·虚质界面
+Copyright (c) 2026 xcw520
+基于 dsh-mornye 修改，原作 Copyright (c) 2026 Dreamlands5115（MIT）
+
+## 代码授权
+
+插件源代码（lib/、assets/app.js、assets/orb.ps1、assets/window-fullscreen.ps1 等）
+以 MIT 协议发布，详见 LICENSE。
+
+## 素材归属
+
+本包内含的以下素材不属于 MIT 授权范围，版权归原权利人所有：
+
+- 《鸣潮》(Wuthering Waves) 角色「达妮娅 (Dania)」的游戏内语音、角色曲、
+  开机 CG 立绘、Q 版动态表情包
+  © KURO GAMES / 库洛游戏
+
+素材来源：游戏内资源与鸣潮百科（wuwa.huijiwiki.com）等公开资料，
+仅用于同人学习与交流。
+
+## 非商用声明
+
+本项目是非营利同人作品：
+
+- 不得用于任何商业用途（包括但不限于售卖、付费分发、商业产品内置、广告变现）；
+- 不得将素材单独提取、再分发或用于商业产品；
+- 若原权利人提出异议，将立即删除相关素材并停止分发。
+
+## English notice
+
+This is a non-commercial fan project. The source code is MIT-licensed; all
+Wuthering Waves game assets (voice lines, music, key art, stickers) are
+© KURO GAMES and are included solely for non-commercial fan use. They are not
+covered by the MIT license and must not be redistributed separately or used
+commercially.
