@@ -120,7 +120,11 @@ public static class MnWin32 {
                Margin="0,0,9,9" Stroke="#0A1022" StrokeThickness="1.5"/>
       <Border x:Name="badge" Background="#FF8A70" CornerRadius="8" HorizontalAlignment="Right" VerticalAlignment="Top"
               Margin="0,4,4,0" Padding="4,1" Visibility="Collapsed">
-        <TextBlock Text="!" FontSize="10" FontWeight="Bold" Foreground="#1A0B08"/>
+        <TextBlock x:Name="badgeText" Text="!" FontSize="10" FontWeight="Bold" Foreground="#1A0B08"/>
+      </Border>
+      <Border x:Name="wwPill" Background="#EE0A1022" BorderBrush="#99FF8FBE" BorderThickness="1" CornerRadius="8"
+              HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,1" Padding="7,1" Visibility="Collapsed">
+        <TextBlock x:Name="wwPillText" FontSize="10" Foreground="#FFB3D4"/>
       </Border>
       <Border x:Name="note" Background="#CC0A1022" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Top"
               Margin="4,4,0,0" Padding="5,1" Visibility="Collapsed">
@@ -175,6 +179,20 @@ public static class MnWin32 {
         </StackPanel>
       </Grid>
     </Border>
+    <Popup x:Name="wwTip" AllowsTransparency="True" Placement="Top" StaysOpen="True" PopupAnimation="Fade" VerticalOffset="-4">
+      <Border CornerRadius="12" BorderBrush="#99FF8FBE" BorderThickness="1" Padding="12,9" MaxWidth="270">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FA19243F" Offset="0"/>
+            <GradientStop Color="#FA090E1C" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <StackPanel>
+          <TextBlock x:Name="wwTipText" TextWrapping="Wrap" Foreground="#E9EEFC" FontSize="12.5" LineHeight="20"/>
+          <TextBlock x:Name="wwTipMeta" TextWrapping="Wrap" Foreground="#9FB0CF" FontSize="10.5" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Border>
+    </Popup>
   </Grid>
 </Window>
 '@
@@ -183,6 +201,16 @@ public static class MnWin32 {
   $face = $win.FindName('face')
   $dot = $win.FindName('dot')
   $badge = $win.FindName('badge')
+  $badgeText = $win.FindName('badgeText')
+  $wwPill = $win.FindName('wwPill')
+  $wwPillText = $win.FindName('wwPillText')
+  $wwTip = $win.FindName('wwTip')
+  $wwTipText = $win.FindName('wwTipText')
+  $wwTipMeta = $win.FindName('wwTipMeta')
+  $script:wwSeq = -1
+  $wwTipTimer = New-Object System.Windows.Threading.DispatcherTimer
+  $wwTipTimer.Interval = [TimeSpan]::FromSeconds(8)
+  $wwTipTimer.Add_Tick({ $wwTipTimer.Stop(); try { $wwTip.IsOpen = $false } catch {} })
   $note = $win.FindName('note')
   $halo = $win.FindName('halo')
   $ring = $win.FindName('ring')
@@ -560,19 +588,6 @@ public static class MnWin32 {
     Invoke-OrbApi '/dsh-dania/api/orb/music?action=next' | Out-Null
   })
 
-  $itemHide = New-Object System.Windows.Controls.MenuItem
-  $itemHide.Header = '隐藏悬浮球'
-  $itemHide.Add_Click({
-    try {
-      Invoke-RestMethod -Method Post -Uri ($Base + '/dsh-dania/api/prefs') -ContentType 'application/json; charset=utf-8' -Body '{"mode":"full"}' -TimeoutSec 4 | Out-Null
-    } catch {}
-    $win.Close()
-  })
-
-  $itemExit = New-Object System.Windows.Controls.MenuItem
-  $itemExit.Header = '退出悬浮球'
-  $itemExit.Add_Click({ $win.Close() })
-
   $itemQuitDsh = New-Object System.Windows.Controls.MenuItem
   $itemQuitDsh.Header = '退出 DSH'
   $itemQuitDsh.Add_Click({
@@ -586,8 +601,6 @@ public static class MnWin32 {
   $menu.Items.Add($itemNext) | Out-Null
   $menu.Items.Add((New-Object System.Windows.Controls.Separator)) | Out-Null
   $menu.Items.Add($itemQuitDsh) | Out-Null
-  $menu.Items.Add($itemHide) | Out-Null
-  $menu.Items.Add($itemExit) | Out-Null
   if ($menuRes) {
     foreach ($it in $menu.Items) {
       if ($it -is [System.Windows.Controls.Separator]) { $it.Style = $menuRes['DnSep'] } else { $it.Style = $menuRes['DnItem'] }
@@ -627,6 +640,40 @@ public static class MnWin32 {
         $dot.Fill = $green
         $badge.Visibility = 'Collapsed'
         $ring.Stroke = $ringIdle
+      }
+      # 鸣潮助手：体力胶囊、体力到阈值显示「满」、新提醒弹一个气泡
+      $ww = $state.wuwa
+      $isWaiting = ($null -ne $status.waiting -and $status.waiting)
+      if ($ww -and $ww.energy) {
+        $wwPill.Visibility = 'Visible'
+        $wwPillText.Text = ('体力 ' + [string]$ww.energy.cur)
+      } else {
+        $wwPill.Visibility = 'Collapsed'
+      }
+      if ($isWaiting) {
+        $badgeText.Text = '!'
+      } elseif ($ww -and $ww.full) {
+        $badgeText.Text = '满'
+        $badge.Visibility = 'Visible'
+      }
+      if ($ww -and $ww.notice) {
+        $seq = [int]$ww.notice.seq
+        if ($seq -gt $script:wwSeq) {
+          $nowMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+          $fresh = ($nowMs - [double]$ww.notice.at) -lt 60000
+          $quiet = ($state.prefs -and (($state.prefs.focus -eq $true) -or ($state.prefs.bubble -eq $false)))
+          if (($script:wwSeq -ge 0 -or $fresh) -and -not $quiet -and $ww.notice.text) {
+            $wwTipText.Text = [string]$ww.notice.text
+            $wwTipMeta.Text = [string]$ww.notice.meta
+            if ($ww.notice.meta) { $wwTipMeta.Visibility = 'Visible' } else { $wwTipMeta.Visibility = 'Collapsed' }
+            $wwTip.PlacementTarget = $ballView
+            if ($ballView.Visibility -eq 'Visible') {
+              $wwTip.IsOpen = $true
+              $wwTipTimer.Stop(); $wwTipTimer.Start()
+            }
+          }
+          $script:wwSeq = $seq
+        }
       }
       if ($state.music -and $state.music.playing) {
         $note.Visibility = 'Visible'

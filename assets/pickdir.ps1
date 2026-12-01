@@ -1,4 +1,4 @@
-﻿param([string]$Out = '', [string]$Start = '')
+﻿param([string]$Out = '', [string]$Start = '', [string]$Desc = '')
 
 $ErrorActionPreference = 'SilentlyContinue'
 
@@ -17,6 +17,7 @@ $owner.Show()
 
 $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
 $dlg.Description = '选择达妮娅音乐曲库文件夹'
+if ($Desc) { $dlg.Description = $Desc }
 $dlg.ShowNewFolderButton = $true
 if ($Start -and (Test-Path -LiteralPath $Start)) {
   $dlg.SelectedPath = $Start

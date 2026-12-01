@@ -1138,6 +1138,9 @@
     'border:1px solid rgba(255,143,190,.26);color:#cfe0ff;font-size:11px;',
     'letter-spacing:.06em;backdrop-filter:blur(8px);white-space:nowrap;',
     'box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06)}',
+    // 状态胶囊以小人为中心对齐：右边缘先对到小人中线，再平移自身一半宽度（加了体力后胶囊变宽也居中）
+    '.chip{align-self:flex-end;margin-right:calc(var(--s) / 2);transform:translateX(50%)}',
+    '.wrap.left .chip{align-self:flex-start;margin-right:0;margin-left:calc(var(--s) / 2);transform:translateX(-50%)}',
     '.chip .dot{width:5px;height:5px;border-radius:50%;background:#7fe0b0;box-shadow:0 0 8px currentColor}',
     '.chip[data-mode="run"] .dot{background:#ff8fbe;animation:dn-blink 1.1s ease-in-out infinite}',
     '.chip[data-mode="wait"] .dot{background:#ffb3a7;animation:dn-blink .8s ease-in-out infinite}',
@@ -1739,6 +1742,860 @@
     q('.tt-x').addEventListener('click', () => close())
     return { open, close, isOpen: isOn }
   }
+  // -------------------------------------------------------------------------
+  // [本地修改] 鸣潮助手：控制面板「鸣潮」分组、助手弹窗（今日 / 日历 / 唤取 / 声骸）、主动提醒
+  // -------------------------------------------------------------------------
+  const WUWA_LINES = {
+    'ww-stamina1': { text: '结晶波片快满啦，再不用掉就要溢出来咯。', sprite: 'teach' },
+    'ww-stamina2': { text: '体力满了哦……我可是提醒过你的。', sprite: 'doubt' },
+    'ww-stamina3': { text: '刷完啦？那我也可以歇会儿了吧。', sprite: 'sleepy' },
+    'ww-daily1': { text: '今天的活跃度还没做满，别忘了哦。', sprite: 'teach' },
+    'ww-daily2': { text: '日常全做完了？嗯哼，还挺勤快的嘛。', sprite: 'idea' },
+    'ww-weekly1': { text: '周本还没打完，明天就要重置啦。', sprite: 'teach' },
+    'ww-sign1': { text: '签到帮你签好了，奖励也收下咯。', sprite: 'greet' },
+    'ww-sign2': { text: '今天也签到了哦，要夸夸我吗？', sprite: 'wish' },
+    'ww-sign-fail': { text: '签到没成功……是不是登录过期了？', sprite: 'panic' },
+    'ww-login': { text: '登录好了，以后这些就交给我吧。', sprite: 'greet' },
+    'ww-pool-new': { text: '新卡池开了哦，要去看看吗？', sprite: 'idea' },
+    'ww-pool-end': { text: '这期卡池快结束了，想抽的话别拖啦。', sprite: 'teach' },
+    'ww-event-new': { text: '有新活动开始了，一起去凑凑热闹？', sprite: 'idea' },
+    'ww-event-end': { text: '有个活动快结束了，奖励都领完了吗？', sprite: 'teach' },
+    'ww-tower': { text: '明天就要换期了，这期的星星拿满了吗？', sprite: 'doubt' },
+    'ww-gacha-import': { text: '唤取记录整理好了，让我看看你的运气……', sprite: 'calc' },
+    'ww-gacha-gold': { text: '出金了！嘿嘿，是我带来的好运哦。', sprite: 'wish' },
+    'ww-gacha-lucky': { text: '这么少抽就出了？你是不是偷偷许过愿？', sprite: 'idea' },
+    'ww-gacha-lose': { text: '歪了啊……没关系，下次一定是你想要的。', sprite: 'cry' },
+    'ww-gacha-pity': { text: '已经垫了好多抽了，下一发说不定就出金咯。', sprite: 'teach' },
+    'ww-open': { text: '要看鸣潮的数据？好吧，我帮你查查。', sprite: 'wake' },
+    'ww-net-fail': { text: '库街区那边没回我……过会儿再试试吧。', sprite: 'tear' },
+  }
+
+  const WUWA_CSS = [
+    // 面板里的迷你体力卡
+    '.wwmini{margin:4px 4px 6px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,143,190,.26);background:rgba(10,14,30,.55);cursor:pointer}',
+    '.wwmini:hover{border-color:rgba(255,143,190,.5)}',
+    '.wwmini .l1{display:flex;align-items:baseline;justify-content:space-between}',
+    '.wwmini .l1 b{font-size:10px;letter-spacing:.2em;color:#d99bbb;font-weight:500}',
+    '.wwmini .l1 span{font-size:15px;color:#ffb3d4;font-variant-numeric:tabular-nums;font-weight:600}',
+    '.wwmini .l1 small{font-size:10px;color:#d99bbb;font-weight:400}',
+    '.wwmini .l2{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:10px;color:#bf89a5}',
+    '.wwmini .ok{color:#7fe0b0}.wwmini .ok::before{content:"●";font-size:7px;margin-right:4px;vertical-align:1px}',
+    '.wwmini .no{color:#ff9d8a}',
+    '.wwmini .tip{font-size:10.5px;color:#cfd8f0;line-height:1.7}',
+    '.w-bar{height:6px;border-radius:999px;background:rgba(120,150,210,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.55);overflow:hidden;margin-top:6px}',
+    '.w-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb0d2,#ff8fbe)}',
+    '.w-bar.v i{background:linear-gradient(90deg,#c6a4ff,#9d9cff)}.w-bar.g i{background:linear-gradient(90deg,#a6f0cc,#7fe0b0)}',
+    '.orb.ww-full .orb-badge{display:flex}',
+    // 气泡里的操作按钮
+    '.bubble .bact{display:none;gap:6px;margin-top:8px;pointer-events:auto;flex-wrap:wrap}',
+    '.bubble .bact.on{display:flex}',
+    '.bubble .bact button{padding:4px 10px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap}',
+    '.bubble .bact button:hover{background:rgba(255,143,190,.2)}',
+    // 助手弹窗（沿用拉海洛方块弹窗外框）
+    '.ww{box-sizing:border-box;position:fixed;left:50%;top:calc(50% + 16px);transform:translate(-50%,-50%) scale(.97);z-index:2147482940;width:452px;max-width:calc(100vw - 24px);',
+    'max-height:max(240px,calc(100vh - 240px));display:flex;flex-direction:column;padding:12px 16px 14px;border-radius:16px;border:1px solid rgba(255,143,190,.42);outline:none;',
+    'background:linear-gradient(160deg,rgba(26,22,50,.98),rgba(8,10,22,.98));box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 36px rgba(211,155,255,.14);',
+    'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s ease;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#ffe3ef;font-size:12px;overflow:hidden}',
+    '.ww.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}',
+    '.ww::before{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:160px;background:url(' + BASE + '/asset/panel-bg.webp) center 18%/cover;opacity:.16;',
+    '-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);pointer-events:none}',
+    '.ww-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;cursor:move;user-select:none;flex:none}',
+    '.ww-title{display:flex;align-items:baseline;white-space:nowrap}',
+    '.ww-title b{font-size:15px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
+    '.ww-title small{font-size:9px;letter-spacing:.24em;color:#c78aa9;margin-left:8px}',
+    '.ww-acct{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb0cf;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}',
+    '.ww-who{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}',
+    '.ww-acct img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
+    '.ww-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:4px}',
+    '.ww-x:hover{color:#ffd2e5}',
+    '.ww-tabs{position:relative;display:flex;gap:4px;padding:3px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(150,180,240,.14);margin-bottom:12px;flex:none}',
+    '.ww-tabs button{flex:1;border:0;background:transparent;color:#e8aac8;font-family:inherit;font-size:11.5px;letter-spacing:.12em;padding:6px 0;border-radius:7px;cursor:pointer}',
+    '.ww-tabs button[data-sel="1"]{background:linear-gradient(180deg,rgba(255,143,190,.22),rgba(255,143,190,.1));color:#ffd2e5;box-shadow:inset 0 0 0 1px rgba(255,143,190,.5)}',
+    '.ww-body{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px 2px}',
+    // 弹窗里所有滚动区域统一用细的粉色滚动条，去掉系统默认的白底和上下箭头
+    '.ww ::-webkit-scrollbar{width:6px;height:6px;background:transparent}',
+    '.ww ::-webkit-scrollbar-track{background:transparent;border-radius:3px}',
+    '.ww ::-webkit-scrollbar-thumb{background:rgba(255,143,190,.3);border-radius:3px}',
+    '.ww ::-webkit-scrollbar-thumb:hover{background:rgba(255,143,190,.55)}',
+    '.ww ::-webkit-scrollbar-button{display:none;width:0;height:0}',
+    '.ww ::-webkit-scrollbar-corner{background:transparent}',
+    '.ww .card{border:1px solid rgba(255,143,190,.28);border-radius:10px;background:rgba(255,255,255,.03);padding:10px 12px;position:relative}',
+    '.ww .card + .card{margin-top:10px}',
+    '.ww .ct{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;letter-spacing:.24em;color:#d99bbb;font-weight:500;margin-bottom:8px}',
+    '.ww .ct span{letter-spacing:.04em;color:#9fb0cf;font-weight:400}',
+    '.ww .ct a{letter-spacing:.04em;color:#9fb0cf;cursor:pointer;text-decoration:none}.ww .ct a:hover{color:#ffd2e5}',
+    '.ww .btn{padding:5px 11px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font-size:11px;font-family:inherit;white-space:nowrap;cursor:pointer}',
+    '.ww .btn:hover:not(:disabled){background:rgba(255,143,190,.2)}.ww .btn:disabled{opacity:.5;cursor:default}',
+    '.ww .btn.ghost{border-color:rgba(150,180,240,.22);background:rgba(255,255,255,.03);color:#cfd8f0}',
+    '.ww .btn.big{padding:8px 16px;font-size:12px}',
+    '.ww .tag{display:inline-block;padding:0 6px;border-radius:6px;font-size:10px;line-height:17px;border:1px solid rgba(255,143,190,.4);color:#ffb3d4;background:rgba(255,143,190,.08)}',
+    '.ww .tag.v{border-color:rgba(198,164,255,.45);color:#d9c6ff;background:rgba(198,164,255,.08)}',
+    '.ww .tag.g{border-color:rgba(127,224,176,.45);color:#7fe0b0;background:rgba(127,224,176,.08)}',
+    '.ww .tag.r{border-color:rgba(255,157,138,.5);color:#ff9d8a;background:rgba(255,157,138,.08)}',
+    '.ww .w-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:#8e7f9d;flex-wrap:wrap}',
+    '.ww .say{display:flex;gap:8px;align-items:center;margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(9,14,28,.7);border:1px dashed rgba(255,143,190,.3);font-size:11.5px;color:#e9eefc}',
+    '.ww .say img{width:26px;height:26px;border-radius:50%;flex:none}',
+    '.ww .empty{padding:18px 4px;text-align:center;color:#9fb0cf;line-height:1.9}',
+    '.ww .msg{margin-top:8px;font-size:11px;color:#9fb0cf;min-height:15px}.ww .msg.err{color:#ff9d8a}.ww .msg.ok{color:#7fe0b0}',
+    '.ww .seg{display:flex;gap:4px;flex-wrap:wrap;margin-left:0}',
+    '.ww .seg button{flex:none;white-space:nowrap;border:1px solid rgba(150,180,240,.2);background:rgba(255,255,255,.03);color:#e8aac8;border-radius:7px;padding:4px 9px;font-size:10.5px;font-family:inherit;cursor:pointer}',
+    '.ww .seg button[data-sel="1"]{border-color:rgba(255,143,190,.6);color:#ffb3d4;background:rgba(255,143,190,.12)}',
+    '.ww input.w-in,.ww select.w-in{min-width:0;padding:5px 8px;border-radius:7px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:11.5px;outline:none}',
+    '.ww input.w-in:focus,.ww select.w-in:focus{border-color:rgba(255,143,190,.6)}',
+    '.ww select.w-in option{background:#141228}',
+    // 今日
+    '.ww .hero{display:flex;gap:14px;align-items:center}',
+    '.ww .w-ring{width:112px;height:112px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:0 0 24px rgba(255,143,190,.18)}',
+    '.ww .w-ring > div{width:94px;height:94px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1a1736,#0a0c1c);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,143,190,.25)}',
+    '.ww .w-ring b{font-size:24px;color:#ffb3d4;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}',
+    '.ww .w-ring small{font-size:9.5px;color:#d99bbb;letter-spacing:.14em}',
+    '.ww .side{flex:1;min-width:0}',
+    '.ww .kv{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;line-height:1.7;color:#e9eefc}',
+    '.ww .kv span:last-child{color:#ffb3d4;font-variant-numeric:tabular-nums}',
+    '.ww .kv + .w-bar{margin:2px 0 8px}',
+    '.ww .tasks{display:grid;grid-template-columns:1fr 1fr;gap:6px}',
+    '.ww .task{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.14);font-size:11px;min-width:0}',
+    '.ww .task > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .task .n{color:#ffb3d4;white-space:nowrap;font-variant-numeric:tabular-nums}',
+    '.ww .task.done{border-color:rgba(127,224,176,.3)}.ww .task.done .n{color:#7fe0b0}',
+    '.ww .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}',
+    '.ww .day{border-radius:8px;padding:5px 0 4px;text-align:center;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.14);font-size:9.5px;color:#9fb0cf;overflow:hidden}',
+    '.ww .day img,.ww .day i{display:block;width:22px;height:22px;margin:0 auto 2px;border-radius:5px;object-fit:contain}',
+    '.ww .day i{background:linear-gradient(135deg,#c6a4ff,#9d9cff);opacity:.6}',
+    '.ww .day.got{border-color:rgba(255,143,190,.4);color:#ffb3d4}',
+    '.ww .day.got .dk{color:#7fe0b0}',
+    '.ww .day.today{box-shadow:0 0 0 1px rgba(255,143,190,.7),0 0 12px rgba(255,143,190,.3)}',
+    // 日历
+    '.ww .banners{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
+    '.ww .bn{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:416/500;border:1px solid rgba(150,180,240,.2);opacity:.7;cursor:pointer;background:#0c0f20;transition:opacity .15s ease}',
+    '.ww .bn:hover{opacity:.9}',
+    '.ww .bn img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}',
+    '.ww .bn.sel{opacity:1;border-color:rgba(255,143,190,.75);box-shadow:0 0 0 1px rgba(255,143,190,.4),0 0 18px rgba(255,143,190,.3)}',
+    '.ww .bn-n{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(6,8,20,.92))}',
+    '.ww .bn-n b{display:block;font-size:13px;color:#fff;letter-spacing:.1em}',
+    '.ww .bn-n span{font-size:9px;color:#ffd2e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}',
+    '.ww .up4,.ww .wpn{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}',
+    '.ww .wpn{margin-top:0}',
+    '.ww .up4 .lab{font-size:9.5px;letter-spacing:.16em;color:#d99bbb}',
+    '.ww .ic{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:#cfd8f0;width:42px;text-align:center;line-height:1.3}',
+    '.ww .ic img{width:34px;height:34px;border-radius:8px;background:linear-gradient(160deg,rgba(198,164,255,.35),rgba(10,14,30,.6));border:1px solid rgba(198,164,255,.4)}',
+    '.ww .ic.big{width:60px;font-size:10px}',
+    '.ww .ic.big img{width:50px;height:50px;background:linear-gradient(160deg,rgba(255,211,140,.35),rgba(10,14,30,.6));border-color:rgba(255,211,140,.45)}',
+    '.ww .wpn .w-sep{width:1px;height:40px;background:rgba(150,180,240,.14);margin:0 2px}',
+    '.ww .cd{font-size:10.5px;color:#d99bbb;margin-left:auto}.ww .cd b{color:#ffb3d4;font-weight:600;font-size:12px}.ww .cd.r b{color:#ff9d8a}',
+    '.ww .gantt{position:relative;margin-top:2px}',
+    '.ww .axis{display:grid;grid-template-columns:repeat(6,1fr) auto;font-size:9px;color:#8e7f9d;margin:0 0 4px 126px}',
+    '.ww .axis .now{color:#ffb3d4}',
+    '.ww .g-row{display:flex;align-items:center;gap:8px;height:22px;cursor:default}',
+    '.ww .g-row[data-link]{cursor:pointer}.ww .g-row[data-link]:hover .lbl{color:#ffd2e5}',
+    '.ww .g-row .lbl{width:118px;flex:none;font-size:10.5px;color:#e9eefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .g-row .track{flex:1;position:relative;height:14px;border-radius:7px;background:rgba(120,150,210,.08)}',
+    '.ww .g-row .sg{position:absolute;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,rgba(198,164,255,.75),rgba(157,156,255,.55));min-width:6px}',
+    '.ww .g-row .gt{position:absolute;top:0;line-height:14px;font-size:9.5px;color:#fff;white-space:nowrap;padding:0 6px;text-shadow:0 0 3px rgba(6,8,20,.95),0 0 6px rgba(6,8,20,.8);pointer-events:none}',
+    '.ww .g-row .sg.p{background:linear-gradient(90deg,#ffb0d2,#ff8fbe)}',
+    '.ww .g-row .sg.end{background:linear-gradient(90deg,#ffb3a7,#ff9d8a);box-shadow:0 0 10px rgba(255,157,138,.45)}',
+    '.ww .nowline{position:absolute;top:16px;bottom:0;width:1px;background:linear-gradient(#ff8fbe,transparent);box-shadow:0 0 6px #ff8fbe;pointer-events:none}',
+    // 唤取
+    '.ww .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}',
+    '.ww .big3 > div{padding:8px 10px;border-radius:9px;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.14)}',
+    '.ww .big3 small{display:block;font-size:9.5px;letter-spacing:.16em;color:#d99bbb}',
+    '.ww .big3 b{font-size:18px;color:#ffb3d4;font-weight:600;font-variant-numeric:tabular-nums}',
+    '.ww .big3 b em{font-style:normal;font-size:10px;color:#9fb0cf;margin-left:2px;font-weight:400}',
+    '.ww .stat{display:flex;justify-content:space-between;font-size:12px;line-height:1.9;margin-bottom:4px}',
+    '.ww .stat span:last-child{color:#ffb3d4;font-variant-numeric:tabular-nums}',
+    '.ww .pity{position:relative;height:10px;border-radius:999px;background:rgba(120,150,210,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.55)}',
+    '.ww .pity i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#c6a4ff,#ff8fbe)}',
+    '.ww .pity .soft{position:absolute;top:-3px;bottom:-3px;width:1px;background:rgba(255,211,229,.7);left:81.25%}',
+    '.ww .pity-l{position:relative;height:14px;font-size:9.5px;color:#8e7f9d;margin-top:4px}',
+    '.ww .pity-l span{position:absolute;top:0}',
+    '.ww .golds{display:flex;flex-wrap:wrap;gap:6px}',
+    '.ww .gold{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:999px;background:rgba(10,14,30,.6);border:1px solid rgba(255,211,140,.3);font-size:11px}',
+    '.ww .gold .av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#ffe0a3,#ffb36b);display:grid;place-items:center;font-size:10px;color:#3a1c00;font-weight:700}',
+    '.ww .gold .c{font-variant-numeric:tabular-nums;font-weight:600}',
+    '.ww .gold .c.lo{color:#7fe0b0}.ww .gold .c.mid{color:#ffb3d4}.ww .gold .c.hi{color:#ff9d8a}',
+    '.ww .gold .wai{font-size:9px;color:#ff9d8a;border:1px solid rgba(255,157,138,.5);border-radius:5px;padding:0 3px}',
+    '.ww .imp{display:flex;gap:6px;flex-wrap:wrap}',
+    '.ww .linkrow{display:none;gap:6px;margin-top:8px}.ww .linkrow.on{display:flex}.ww .linkrow input{flex:1}',
+    // 声骸
+    '.ww .drop{border:1.5px dashed rgba(255,143,190,.45);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;',
+    'background:repeating-linear-gradient(135deg,rgba(255,143,190,.04) 0 8px,transparent 8px 16px)}',
+    '.ww .drop:hover,.ww .drop.over{border-color:rgba(255,143,190,.8);background-color:rgba(255,143,190,.05)}',
+    '.ww .drop .di{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#ffb3d4;background:rgba(255,143,190,.1);border:1px solid rgba(255,143,190,.35);flex:none}',
+    '.ww .drop b{display:block;font-size:12.5px;color:#fff;font-weight:500}',
+    '.ww .drop span{font-size:10.5px;color:#9fb0cf}',
+    '.ww .opts{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:10.5px;color:#9fb0cf}',
+    '.ww .opts > div{display:flex;align-items:center;gap:8px}.ww .opts > div > span:first-child{width:48px;flex:none;letter-spacing:.1em}',
+    '.ww .echo{display:flex;gap:12px;margin-top:10px}',
+    '.ww .score{width:96px;flex:none;border-radius:12px;padding:10px 0;text-align:center;align-self:flex-start;',
+    'background:radial-gradient(circle at 50% 30%,rgba(255,143,190,.25),rgba(10,12,28,.9) 70%);border:1px solid rgba(255,143,190,.5);box-shadow:0 0 20px rgba(255,143,190,.2)}',
+    '.ww .grade{font-size:30px;font-weight:800;letter-spacing:.04em;background:linear-gradient(180deg,#fff0f6,#ff8fbe 60%,#c6a4ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}',
+    '.ww .pts{font-size:16px;color:#ffb3d4;font-weight:600}.ww .pts small{display:block;font-size:9.5px;color:#d99bbb;letter-spacing:.16em;font-weight:400}',
+    '.ww .detail{flex:1;min-width:0}',
+    '.ww .emain{display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:4px 8px;border-radius:7px;background:rgba(255,143,190,.1);font-size:11.5px;color:#ffd2e5}',
+    '.ww .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;max-height:128px;overflow-y:auto;padding:2px 4px 2px 2px}',
+    '.ww .rc{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:#cfd8f0;cursor:pointer;border-radius:8px;padding:3px 0;border:1px solid transparent}',
+    '.ww .rc:hover{background:rgba(255,143,190,.08)}',
+    '.ww .rc.sel{border-color:rgba(255,143,190,.7);background:rgba(255,143,190,.12)}',
+    '.ww .rc img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#141a30;border:1px solid rgba(198,164,255,.4)}',
+    '.ww .rc.s5 img{border-color:rgba(255,211,140,.7)}',
+    '.ww .rc span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .rlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}',
+    '.ww .rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.14);cursor:pointer}',
+    '.ww .rrow:hover{border-color:rgba(255,143,190,.5)}.ww .rrow.low{border-color:rgba(255,157,138,.5)}',
+    '.ww .rrow.sel{border-color:rgba(255,143,190,.85);background:rgba(255,143,190,.12);box-shadow:0 0 12px rgba(255,143,190,.18)}',
+    '.ww .rrow img{width:30px;height:30px;border-radius:7px;flex:none;object-fit:cover;background:#141a30}',
+    '.ww .rrow .ri{flex:1;min-width:0}.ww .rrow .ri b{display:block;font-size:11.5px;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .rrow .ri span{display:block;font-size:9.5px;line-height:1.5;color:#9fb0cf}',
+    '.ww .rrow .rs{text-align:right;flex:none}.ww .rrow .rs b{display:block;font-size:14px;color:#ffb3d4}.ww .rrow .rs span{font-size:9.5px;color:#d99bbb}',
+    '.ww .esub{display:grid;grid-template-columns:104px 50px 1fr 34px;align-items:center;gap:6px;font-size:11px;line-height:24px}',
+    '.ww .esub .w-bar{margin:0;height:5px}',
+    '.ww .esub .pp{text-align:right;color:#e9eefc;font-variant-numeric:tabular-nums}',
+    '.ww .esub.dim .pp{color:#7d7590}',
+    '.ww .esub select,.ww .esub input{width:100%;padding:3px 5px}',
+    '.ww .five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}',
+    '.ww .five div{position:relative;text-align:center;padding:6px 0;border-radius:8px;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.14);font-size:9.5px;color:#9fb0cf}',
+    '.ww .five div b{display:block;font-size:14px;color:#ffb3d4}',
+    '.ww .five div.low{border-color:rgba(255,157,138,.5)}.ww .five div.low b{color:#ff9d8a}',
+    '.ww .five div.none{border-style:dashed;color:#5e5870}',
+    '.ww .five .rm{position:absolute;right:2px;top:0;border:0;background:transparent;color:#8e7f9d;cursor:pointer;font-size:11px;padding:0 3px}',
+    '.ww .five .rm:hover{color:#ffd2e5}',
+  ].join('')
+  function createWuwa(shadow, hooks) {
+    const h = (s) => esc(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const api = (name, body) => {
+      const opt = body === undefined
+        ? { cache: 'no-store', credentials: 'same-origin' }
+        : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      return fetch(BASE + '/api/wuwa/' + name, opt).then((r) => r.json())
+    }
+    const imgUrl = (u) => (u ? BASE + '/api/wuwa/img?u=' + encodeURIComponent(u) : '')
+    const AVATAR = BASE + '/asset/icon.png'
+    const loadedAt = Date.now()
+    let st = null
+    let cal = null
+    let gacha = null
+    let roles = null
+    let roleSel = ''
+    let roleEcho = null
+    let roleBusy = false
+    let echoSel = 0
+    let tab = 'today'
+    let poolSel = 0
+    let gachaType = '1'
+    let lastSeq = -1
+    let queue = []
+    let queueTimer = 0
+    let msgs = { today: '', gacha: '', echo: '', cal: '' }
+
+    function fmtLeft(ms) {
+      if (!(ms > 0)) return '已结束'
+      const m = Math.round(ms / 60000)
+      const d = Math.floor(m / 1440)
+      const hh = Math.floor((m % 1440) / 60)
+      if (d) return d + ' 天 ' + hh + ' 时'
+      if (hh) return hh + ' 时 ' + (m % 60) + ' 分'
+      return (m % 60) + ' 分钟'
+    }
+    function fmtClock(ts) {
+      if (!ts) return '—'
+      const d = new Date(ts)
+      const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+      const today = new Date(); today.setHours(0, 0, 0, 0)
+      const diff = Math.floor((new Date(d).setHours(0, 0, 0, 0) - today.getTime()) / 86400000)
+      if (diff === 0) return '今天 ' + t
+      if (diff === 1) return '明天 ' + t
+      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + t
+    }
+    function md(ts) { const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() }
+
+    // 播一句鸣潮台词：表情 + 气泡 + 语音（语音跟随「功能语音」开关）
+    function speak(id, meta, opts) {
+      const L = WUWA_LINES[id]
+      if (!L) return
+      const o = opts || {}
+      if (o.passive && hooks.inFocus()) return
+      hooks.setSprite(L.sprite, 3600)
+      playFxLine({ file: id + '.ogg', text: L.text, gain: 0.75 })
+      hooks.say(L.text, meta || '', o.ms || 7500, o.actions || null)
+    }
+    function noticeActions(n) {
+      if (n.kind === 'stamina' || n.kind === 'daily' || n.kind === 'weekly' || n.kind === 'tower') return [{ label: '打开助手', run: () => open('today') }]
+      if (n.kind === 'pool' || n.kind === 'event') return [{ label: '看看日历', run: () => open('cal') }]
+      if (n.kind === 'expired' || (n.kind === 'sign' && n.line === 'ww-sign-fail')) return [{ label: '去重新登录', run: () => open('today') }]
+      if (n.kind === 'sign') return [{ label: '打开助手', run: () => open('today') }]
+      return null
+    }
+    function pumpQueue() {
+      if (queueTimer || !queue.length) return
+      const n = queue.shift()
+      speak(n.line, n.meta, { passive: true, actions: noticeActions(n) })
+      queueTimer = setTimeout(() => { queueTimer = 0; pumpQueue() }, 9000)
+    }
+    // ---- 弹窗骨架 ----
+    const el = document.createElement('div')
+    el.className = 'ww'
+    el.tabIndex = -1
+    el.setAttribute('aria-hidden', 'true')
+    el.innerHTML = [
+      '<div class="ww-head"><div class="ww-title"><b>鸣潮助手</b><small>WUTHERING · 黑海岸终端</small></div>',
+      '<div class="ww-acct"><span class="ww-who"></span><button class="ww-x" aria-label="关闭">×</button></div></div>',
+      '<div class="ww-tabs"><button data-t="today">今日</button><button data-t="cal">日历</button><button data-t="gacha">唤取</button><button data-t="echo">声骸</button></div>',
+      '<div class="ww-body"></div>',
+      '<input class="ww-json" type="file" accept=".json,application/json" hidden>',
+    ].join('')
+    shadow.appendChild(el)
+    const body = el.querySelector('.ww-body')
+    const who = el.querySelector('.ww-who')
+    const jsonIn = el.querySelector('.ww-json')
+    const head = el.querySelector('.ww-head')
+    head.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.ww-x')) return
+      const r = el.getBoundingClientRect()
+      const ox = e.clientX - r.left
+      const oy = e.clientY - r.top
+      head.setPointerCapture(e.pointerId)
+      const move = (ev) => {
+        el.dataset.moved = '1'
+        placeAt(ev.clientX - ox, ev.clientY - oy)
+      }
+      const up = () => { head.removeEventListener('pointermove', move); head.removeEventListener('pointerup', up) }
+      head.addEventListener('pointermove', move)
+      head.addEventListener('pointerup', up)
+    })
+    // 窗口顶部是 DSH 的标题栏（可拖动区域会吃掉鼠标事件），弹窗标题不能拖进去，否则就再也抓不住了
+    function titleBarBottom() {
+      let T = 40
+      try {
+        const wco = navigator.windowControlsOverlay
+        if (wco && wco.visible) {
+          const tr = wco.getTitlebarAreaRect()
+          if (tr && tr.height > 0) T = Math.ceil(tr.y + tr.height) + 4
+        }
+      } catch {}
+      return T
+    }
+    function placeAt(x, y) {
+      const w = el.offsetWidth || 452
+      const keep = 120
+      const left = Math.max(keep - w, Math.min(window.innerWidth - keep, x))
+      const top = Math.max(titleBarBottom(), Math.min(window.innerHeight - 60, y))
+      el.style.left = Math.round(left) + 'px'
+      el.style.top = Math.round(top) + 'px'
+      el.style.transform = 'none'
+      el.style.maxHeight = Math.max(240, window.innerHeight - top - GAP) + 'px'
+    }
+    window.addEventListener('resize', () => {
+      if (!el.dataset.moved) { placeDefault(); return }
+      placeAt(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0)
+    })
+    head.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.ww-x')) return
+      delete el.dataset.moved
+      placeDefault()
+    })
+    el.querySelector('.ww-x').addEventListener('click', () => close())
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
+    for (const b of el.querySelectorAll('.ww-tabs button')) b.addEventListener('click', () => switchTab(b.dataset.t))
+
+    function isOpen() { return el.classList.contains('on') }
+    // 弹窗上下至少各留 120px；窗口太矮时先保证弹窗至少 240px 高
+    const GAP = 120
+    function placeDefault() {
+      const H = window.innerHeight
+      const T = Math.max(titleBarBottom() + 8, Math.min(GAP, Math.max(8, (H - 240) / 2)))
+      const w = Math.min(452, window.innerWidth - 24)
+      el.style.left = Math.round((window.innerWidth - w) / 2) + 'px'
+      el.style.top = Math.round(T) + 'px'
+      el.style.transform = 'none'
+      el.style.maxHeight = Math.max(240, H - T - GAP) + 'px'
+    }
+    function open(t) {
+      const first = !isOpen()
+      if (first && !el.dataset.moved) placeDefault()
+      el.classList.add('on')
+      el.setAttribute('aria-hidden', 'false')
+      switchTab(t || tab)
+      if (first && !t) speak('ww-open', '', { ms: 4200 })
+      setTimeout(() => { try { el.focus({ preventScroll: true }) } catch {} }, 0)
+    }
+    function close() {
+      el.classList.remove('on')
+      el.setAttribute('aria-hidden', 'true')
+    }
+    function switchTab(t) {
+      tab = t
+      for (const b of el.querySelectorAll('.ww-tabs button')) b.dataset.sel = b.dataset.t === t ? '1' : '0'
+      render()
+      if (t === 'today') refreshState(true)
+      if (t === 'cal' && (!cal || Date.now() - cal.at > 30 * 60000)) loadCal(false)
+      if (t === 'gacha' && !gacha) loadGacha()
+      if (t === 'echo' && !roles && !roleBusy && st && st.account && st.account.logged && !st.account.invalid) loadRoles(false)
+    }
+    // DSH 桌面版不允许弹窗，页面内嵌又加载不出人机验证，所以登录页用系统默认浏览器打开
+    let loginPoll = 0
+    function watchLogin() {
+      clearInterval(loginPoll)
+      const until = Date.now() + 5 * 60000
+      loginPoll = setInterval(async () => {
+        if (Date.now() > until) { clearInterval(loginPoll); return }
+        await refreshState(false)
+        if (st && st.account && st.account.logged && !st.account.invalid) onLoggedIn()
+      }, 3000)
+    }
+    async function onLoggedIn() {
+      clearInterval(loginPoll)
+      msgs.today = '登录成功'
+      await refreshState(true, true)
+      if (!isOpen()) open('today'); else render()
+    }
+    async function openLogin() {
+      if (!isOpen() || tab !== 'today') open('today')
+      msgs.today = '正在打开登录页…'
+      render()
+      try {
+        const r = await api('login/open', { origin: location.origin })
+        if (!r || !r.ok) throw new Error((r && r.error) || '')
+        msgs.today = '已在浏览器里打开登录页，登录完成后这里会自动刷新'
+      } catch {
+        const full = (st && st.loginUrl) || ''
+        let copied = false
+        if (full) { try { await navigator.clipboard.writeText(full); copied = true } catch {} }
+        msgs.today = full ? '没能自动打开浏览器。' + (copied ? '登录地址已复制，' : '') + '请在浏览器里打开：' + full : '没能自动打开浏览器，请重启 DSH 后再试'
+      }
+      render()
+      watchLogin()
+    }
+    window.addEventListener('message', (e) => {
+      if (e && e.data && e.data.type === 'dania-wuwa-login') onLoggedIn()
+    })
+    // ---- 状态轮询：迷你卡、状态胶囊、悬浮球角标、主动提醒 ----
+    let stateBusy = false
+    async function refreshState(forceDaily, announce) {
+      if (stateBusy) return
+      stateBusy = true
+      try {
+        if (forceDaily) { try { await api('daily?force=1') } catch {} }
+        const next = await api('state')
+        if (!next || !next.ok) return
+        const wasLogged = st && st.account && st.account.logged
+        st = next
+        const n = st.notices || { seq: 0, list: [] }
+        if (lastSeq < 0) lastSeq = 0
+        for (const x of n.list) {
+          if (x.seq <= lastSeq) continue
+          if (x.at < loadedAt - 60000) continue
+          if (x.kind === 'login' && !announce && wasLogged) continue
+          queue.push(x)
+        }
+        lastSeq = Math.max(lastSeq, n.seq || 0)
+        pumpQueue()
+        paintMini()
+        if (isOpen() && tab === 'today') render()
+      } catch {} finally { stateBusy = false }
+    }
+    // 库街区给的体力是快照：cur 与 refresh 同一时刻生成，可能几小时不更新。
+    // 用 refresh 反推快照时刻，把之后 6 分钟 +1 的自然回复补上（cur 已经是新值时也不会重复加）。
+    const ENERGY_STEP = 6 * 60 * 1000
+    function liveEnergy(e) {
+      if (!e || !e.total) return e
+      const snapAt = e.refresh ? e.refresh - (e.total - e.cur) * ENERGY_STEP : 0
+      if (!snapAt) return e
+      const dt = Date.now() - snapAt
+      if (!(dt > 0)) return { ...e, snapAt }
+      const cur = Math.min(e.total, e.cur + Math.floor(dt / ENERGY_STEP))
+      return { ...e, cur, snapAt }
+    }
+    function energy() { return st && st.daily ? liveEnergy(st.daily.energy) : null }
+    function paintMini() {
+      const box = hooks.miniEl
+      if (box) {
+        const a = st && st.account
+        if (!a || !a.logged) {
+          box.innerHTML = '<div class="tip">登录库街区后，这里显示体力和签到状态</div><div class="l2"><span></span><span class="ok" style="color:#ffb3d4">打开助手 ›</span></div>'
+        } else if (a.invalid) {
+          box.innerHTML = '<div class="tip">库街区登录已过期</div><div class="l2"><span>' + h(a.roleName) + '</span><span class="no">重新登录 ›</span></div>'
+        } else {
+          const e = energy()
+          const signed = st.daily && st.daily.hasSignIn
+          const s = st.sign
+          const signTxt = signed || (s && s.game) ? '<span class="ok">今日已签到</span>' : '<span class="no">今日未签到</span>'
+          if (e && e.total) {
+            const left = e.refresh - Date.now()
+            box.innerHTML = '<div class="l1"><b>结晶波片</b><span>' + e.cur + '<small> / ' + e.total + '</small></span></div>' +
+              '<div class="w-bar"><i style="width:' + Math.min(100, (e.cur / e.total) * 100).toFixed(1) + '%"></i></div>' +
+              '<div class="l2"><span>' + (e.cur >= e.total ? '已经回满' : left > 0 ? '约 ' + fmtLeft(left) + '后回满' : '') + '</span>' + signTxt + '</div>'
+          } else {
+            box.innerHTML = '<div class="tip">' + (st.dailyError ? h(st.dailyError) : '正在读取体力…') + '</div><div class="l2"><span>' + h(a.roleName) + '</span>' + signTxt + '</div>'
+          }
+        }
+        const acct = hooks.acctVal
+        if (acct) acct.textContent = a && a.logged ? (a.invalid ? '已过期 ›' : (a.roleId || '') + ' ›') : '未登录 ›'
+        for (const row of hooks.toggleRows || []) row.dataset.on = st && st.settings && st.settings[row.dataset.wk] ? '1' : '0'
+        for (const b of hooks.thresholdBtns || []) b.dataset.sel = st && st.settings && Number(st.settings.threshold) === Number(b.dataset.wth) ? '1' : '0'
+      }
+      const e = energy()
+      const orb = hooks.orbEl
+      if (orb) {
+        const full = !!(e && st.settings && st.settings.staminaRemind && e.cur >= Math.min(e.total, Number(st.settings.threshold) || 220))
+        orb.classList.toggle('ww-full', full)
+        const badge = orb.querySelector('.orb-badge')
+        if (badge) badge.textContent = full && !orb.classList.contains('waiting') ? '满' : '!'
+      }
+    }
+    async function saveSetting(patch) {
+      try {
+        const r = await api('settings', patch)
+        if (r && r.ok && st) st.settings = r.settings
+      } catch {}
+      paintMini()
+      if (isOpen()) render()
+    }
+    // ---- 渲染 ----
+    const say = (text) => '<div class="say"><img src="' + AVATAR + '" alt="">' + h(text) + '</div>'
+    const msgLine = (key) => {
+      const m = msgs[key]
+      if (!m) return '<div class="msg"></div>'
+      const err = /失败|错误|过期|没|不|异常|拦截/.test(m)
+      return '<div class="msg ' + (err ? 'err' : 'ok') + '">' + h(m) + '</div>'
+    }
+    function render() {
+      const a = st && st.account
+      who.innerHTML = a && a.logged ? '<img src="' + AVATAR + '" alt="">' + h(a.roleName + (a.level ? ' · Lv.' + a.level : '')) : (tab === 'cal' ? '数据来自库街区 wiki' : '')
+      const scroll = body.scrollTop
+      if (tab === 'today') body.innerHTML = viewToday()
+      else if (tab === 'cal') body.innerHTML = viewCal()
+      else if (tab === 'gacha') body.innerHTML = viewGacha()
+      else body.innerHTML = viewEcho()
+      body.scrollTop = scroll
+    }
+    function viewToday() {
+      if (!st) return '<div class="empty">正在读取…</div>'
+      const a = st.account
+      if (!a.logged || a.invalid) {
+        return '<div class="card"><div class="ct">库街区账号</div><div class="empty">' +
+          (a.invalid ? '登录已经过期了，重新登录一下吧。' : '登录库街区以后，可以看体力、日常、周本，还能每天自动签到。') +
+          '<br><button class="btn big" data-do="login" style="margin-top:10px">登录库街区</button></div>' + msgLine('today') + '</div>' +
+          say('登录页会在浏览器里打开，填好手机号和验证码就行，剩下的交给我。')
+      }
+      const d = st.daily
+      if (!d) {
+        return '<div class="card"><div class="empty">' + (st.dailyError ? h(st.dailyError) : '正在读取体力…') +
+          '<br><button class="btn" data-do="reload" style="margin-top:10px">重新读取</button></div></div>'
+      }
+      const e = liveEnergy(d.energy) || { cur: 0, total: 240 }
+      const pct = e.total ? Math.min(100, (e.cur / e.total) * 100) : 0
+      const ring = '<div class="w-ring" style="background:conic-gradient(from -90deg,#ffb0d2,#ff8fbe ' + pct.toFixed(1) + '%,rgba(120,150,210,.14) 0)"><div><b>' + e.cur + '</b><small>/ ' + e.total + '</small></div></div>'
+      const bar = (x, cls) => x && x.total ? '<div class="w-bar ' + cls + '"><i style="width:' + Math.min(100, (x.cur / x.total) * 100).toFixed(1) + '%"></i></div>' : ''
+      const side = '<div class="side">' +
+        '<div class="kv"><span>回满时间</span><span>' + (e.cur >= e.total ? '已回满' : fmtClock(e.refresh)) + '</span></div>' +
+        (d.store ? '<div class="kv"><span>结晶单质</span><span>' + d.store.cur + ' / ' + d.store.total + '</span></div>' + bar(d.store, 'v') : '') +
+        (d.liveness ? '<div class="kv"><span>活跃度</span><span>' + d.liveness.cur + ' / ' + d.liveness.total + '</span></div>' + bar(d.liveness, 'g') : '') +
+        '</div>'
+      const tasks = []
+      const task = (name, x, fallback) => {
+        if (!x) return
+        const done = x.total && x.cur >= x.total
+        tasks.push('<div class="task' + (done ? ' done' : '') + '"><span title="' + h(x.name || fallback) + '">' + h(fallback) + '</span><span class="n">' + (done ? '已完成' : x.cur + ' / ' + x.total) + '</span></div>')
+      }
+      task('weekly', d.weekly, '周本挑战')
+      task('frame', d.frame, '周度游历')
+      task('rouge', d.rouge && d.rouge.total ? d.rouge : null, '千道门扉')
+      if (d.battlePass) tasks.push('<div class="task"><span>先约电台</span><span class="n">Lv.' + d.battlePass.level + (d.battlePass.exp && d.battlePass.exp.total ? ' · ' + d.battlePass.exp.cur + '/' + d.battlePass.exp.total : '') + '</span></div>')
+      for (const [key, label] of [['tower', '逆境深塔'], ['slash', '冥歌海墟']]) {
+        const x = d[key]
+        if (!x) continue
+        const left = x.refresh ? x.refresh - Date.now() : 0
+        tasks.push('<div class="task' + (x.total && x.cur >= x.total ? ' done' : '') + '"><span>' + label + '</span><span class="n">' + x.cur + '/' + x.total + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
+      }
+      const resetLeft = (() => { const t = new Date(); const day = t.getDay(); const add = ((8 - day) % 7) || 7; const r = new Date(t); r.setDate(t.getDate() + (day === 1 && t.getHours() < 4 ? 0 : add)); r.setHours(4, 0, 0, 0); return r.getTime() - Date.now() })()
+      // 库街区给的是快照时，「刷新于」只是本地拉取时间，会让人以为数据是新的；把快照时间一起标出来
+      const snapAge = e && e.snapAt ? Date.now() - e.snapAt : 0
+      const snapTxt = snapAge > 15 * 60000 ? '（数据 ' + fmtClock(e.snapAt).replace('今天 ', '') + '，已按回复推算）' : ''
+      return '<div class="card"><div class="ct">体力<a data-do="reload">刷新于 ' + fmtClock(st.dailyAt).replace('今天 ', '') + snapTxt + ' · ⟳</a></div><div class="hero">' + ring + side + '</div></div>' +
+        (tasks.length ? '<div class="card"><div class="ct">日常与周本<span>每周一 04:00 重置 · 还剩 ' + fmtLeft(resetLeft) + '</span></div><div class="tasks">' + tasks.join('') + '</div></div>' : '') +
+        viewSign() + msgLine('today') +
+        '<div class="w-foot"><span>' + h((a.serverName ? a.serverName + ' · ' : '') + (a.roleId || '')) + '</span><a class="btn ghost" data-do="logout">退出登录</a></div>' +
+        say(d.liveness && d.liveness.cur < d.liveness.total ? WUWA_LINES['ww-daily1'].text : WUWA_LINES['ww-daily2'].text)
+    }
+    function viewSign() {
+      const s = st.sign || {}
+      const gameOk = !!(st.daily && st.daily.hasSignIn) || !!s.game
+      const info = st.signInfo
+      let strip = ''
+      if (info && Array.isArray(info.days) && info.days.length) {
+        const todayIdx = Math.min(info.days.length - 1, gameOk ? Math.max(0, info.count - 1) : info.count)
+        const startIdx = Math.max(0, Math.min(info.days.length - 7, todayIdx - 3))
+        strip = '<div class="days">' + info.days.slice(startIdx, startIdx + 7).map((g, k) => {
+          const i = startIdx + k
+          const got = i < info.count
+          return '<div class="day' + (got ? ' got' : '') + (i === todayIdx ? ' today' : '') + '" title="' + h(g.name + ' ×' + g.num) + '">' +
+            (g.img ? '<img src="' + imgUrl(g.img) + '" alt="">' : '<i></i>') +
+            '<span class="dk">' + (i === todayIdx ? '今天' : got ? '✓' : '第' + (i + 1) + '天') + '</span><br>×' + g.num + '</div>'
+        }).join('') + '</div>'
+      }
+      const bbs = st.settings && st.settings.bbsSign ? ' · 库街区签到 ' + (s.bbs ? '✓' : '✗') : ''
+      return '<div class="card"><div class="ct">签到<span>' + (info && info.count ? '本月已签 ' + info.count + ' 天' : '游戏签到奖励') + '</span></div>' + strip +
+        '<div class="w-foot"><span>游戏签到 ' + (gameOk ? '✓' : '✗') + bbs + '</span>' +
+        '<button class="btn" data-do="sign">' + (gameOk ? '重新签到' : '立即签到') + '</button></div></div>'
+    }
+    function viewCal() {
+      if (!cal) return '<div class="empty">' + (msgs.cal ? h(msgs.cal) + '<br><button class="btn" data-do="cal-reload" style="margin-top:10px">重试</button>' : '正在读取活动日历…') + '</div>'
+      const nowT = Date.now()
+      const chars = cal.pools.char || []
+      const weapons = cal.pools.weapon || []
+      if (poolSel >= chars.length) poolSel = 0
+      const sel = chars[poolSel]
+      let html = ''
+      if (chars.length) {
+        const left = sel.end - nowT
+        html += '<div class="card"><div class="ct">' + h(sel.title || '角色活动唤取') + '<span>' + md(sel.start) + ' – ' + md(sel.end) + ' ' + String(new Date(sel.end).getHours()).padStart(2, '0') + ':' + String(new Date(sel.end).getMinutes()).padStart(2, '0') + '</span></div>' +
+          '<div class="banners" style="grid-template-columns:repeat(' + Math.min(3, chars.length) + ',1fr)">' + chars.slice(0, 3).map((p, i) =>
+            '<div class="bn' + (i === poolSel ? ' sel' : '') + '" data-do="pool" data-i="' + i + '"><img src="' + imgUrl(p.five.img) + '" alt="" loading="lazy">' +
+            '<div class="bn-n"><b>' + h(p.five.name) + '</b><span>' + h(p.pool) + '</span></div></div>').join('') + '</div>' +
+          '<div class="up4"><span class="lab">四星 UP</span>' + sel.fours.map((f) => '<span class="ic"><img src="' + imgUrl(f.img) + '" alt="">' + h(f.name) + '</span>').join('') +
+          '<span class="cd' + (left < 3 * 86400000 ? ' r' : '') + '">剩余 <b>' + fmtLeft(left) + '</b></span></div></div>'
+      }
+      if (weapons.length) {
+        html += '<div class="card"><div class="ct">' + h(weapons[0].title || '武器活动唤取') + '<span>剩余 ' + fmtLeft(weapons[0].end - nowT) + '</span></div><div class="wpn">' +
+          weapons.slice(0, 4).map((p) => '<span class="ic big" title="' + h(p.pool) + '"><img src="' + imgUrl(p.five.img) + '" alt="">' + h(p.five.name) + '</span>').join('') +
+          (weapons[0].fours.length ? '<i class="w-sep"></i>' + weapons[0].fours.map((f) => '<span class="ic"><img src="' + imgUrl(f.img) + '" alt="">' + h(f.name) + '</span>').join('') : '') + '</div></div>'
+      }
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0)
+      const span = 21 * 86400000
+      const start = t0.getTime()
+      const rows = [...(cal.events || []), ...(cal.periods || [])].filter((x) => x.end > nowT && x.start < start + span)
+        .sort((a, b) => (a.kind === 'period') - (b.kind === 'period') || a.end - b.end)
+      const marks = [0, 3, 7, 10, 14, 17, 21].map((d) => '<span' + (d === 0 ? ' class="now"' : '') + '>' + md(start + d * 86400000) + '</span>').join('')
+      const nowPct = ((nowT - start) / span) * 100
+      html += '<div class="card"><div class="ct">版本活动<span>' + md(start) + ' – ' + md(start + span) + '</span></div><div class="gantt"><div class="axis">' + marks + '</div>' +
+        rows.map((x) => {
+          const l = Math.max(0, ((x.start - start) / span) * 100)
+          const r = Math.min(100, ((x.end - start) / span) * 100)
+          const started = x.start <= nowT
+          const cls = started && x.end - nowT < 3 * 86400000 ? 'end' : started && x.kind !== 'period' ? 'p' : ''
+          const txt = started ? '剩 ' + fmtLeft(x.end - nowT) : md(x.start) + ' 开启'
+          return '<div class="g-row"' + (x.link ? ' data-do="link" data-link="' + h(x.link) + '"' : '') + ' title="' + h(x.title + '：' + md(x.start) + ' – ' + md(x.end)) + '"><span class="lbl">' + h(x.title) + '</span>' +
+            '<div class="track"><div class="sg ' + cls + '" style="left:' + l.toFixed(1) + '%;width:' + Math.max(1.5, r - l).toFixed(1) + '%"></div>' +
+            '<span class="gt" style="' + (l > 70 ? 'right:' + (100 - r).toFixed(1) + '%' : 'left:' + l.toFixed(1) + '%') + '">' + txt + '</span></div></div>'
+        }).join('') +
+        '<div class="nowline" style="left:calc(126px + (100% - 126px) * ' + (nowPct / 100).toFixed(4) + ')"></div></div>' +
+        '<div class="w-foot"><span><span class="tag r">橙</span> 3 天内结束　<span class="tag">粉</span> 进行中　<span class="tag v">紫</span> 未开始 / 周期玩法</span><a class="btn ghost" data-do="cal-reload">刷新</a></div></div>'
+      return html
+    }
+    function viewGacha() {
+      const imp = '<div class="card"><div class="ct">导入<span>记录只保存在本机</span></div><div class="imp">' +
+        '<button class="btn" data-do="g-log">从游戏日志自动读取</button><button class="btn ghost" data-do="g-dir">选择游戏目录</button>' +
+        '<button class="btn ghost" data-do="g-linkrow">粘贴抽卡链接</button><button class="btn ghost" data-do="g-json">导入 JSON</button>' +
+        (gacha && gacha.stats ? '<button class="btn ghost" data-do="g-export">导出 JSON</button>' : '') + '</div>' +
+        '<div class="linkrow"><input class="w-in g-link" placeholder="粘贴包含 record_id 的唤取记录链接"><button class="btn" data-do="g-link">读取</button></div>' +
+        msgLine('gacha') + '</div>'
+      if (!gacha) return '<div class="empty">正在读取…</div>'
+      if (!gacha.stats) {
+        return '<div class="card"><div class="empty">还没有唤取记录。<br>先在游戏里打开一次「唤取 → 唤取记录」，再点下面的「从游戏日志自动读取」。</div></div>' + imp
+      }
+      const stats = gacha.stats
+      const types = ['1', '2', '3', '4', '5', '6', '7'].filter((t) => t === '1' || t === '2' || t === '3' || t === '4' || (stats[t] && stats[t].total))
+      if (!stats[gachaType]) gachaType = '1'
+      const s = stats[gachaType]
+      const hard = 80
+      const golds = s.golds.length
+        ? s.golds.map((g) => '<div class="gold" title="' + h(g.time) + '"><span class="av">' + h(String(g.name || '?').slice(0, 1)) + '</span>' + h(g.name) +
+          '<span class="c ' + (g.pulls <= 50 ? 'lo' : g.pulls <= 70 ? 'mid' : 'hi') + '">' + g.pulls + '</span>' + (g.wai ? '<span class="wai">歪</span>' : '') + '</div>').join('')
+        : '<span style="color:#9fb0cf">这个卡池还没有出过五星</span>'
+      const third = gachaType === '1'
+        ? '<div><small>不歪率</small><b>' + (s.upRate == null ? '—' : s.upRate + '<em>%</em>') + '</b></div>'
+        : '<div><small>五星数</small><b>' + s.five + '<em>个</em></b></div>'
+      return '<div class="seg">' + types.map((t) => '<button data-do="g-type" data-t="' + t + '" data-sel="' + (t === gachaType ? '1' : '0') + '">' + h(stats[t].name) + '</button>').join('') + '</div>' +
+        '<div class="big3"><div><small>总抽数</small><b>' + s.total + '<em>抽</em></b></div><div><small>平均出金</small><b>' + (s.avg || '—') + (s.avg ? '<em>抽</em>' : '') + '</b></div>' + third + '</div>' +
+        '<div class="card"><div class="ct">当前垫抽<span>' + (gachaType === '1' ? (s.guaranteed ? '下一个五星必是 UP' : '下一个五星有一半概率是 UP') : '记录截至 ' + h(String(s.last || '').slice(0, 16)) ) + '</span></div>' +
+        '<div class="stat"><span>已垫</span><span>' + s.pity + ' / ' + hard + '</span></div>' +
+        '<div class="pity"><i style="width:' + Math.min(100, (s.pity / hard) * 100).toFixed(1) + '%"></i><span class="soft"></span></div>' +
+        '<div class="pity-l"><span style="left:0">0</span><span style="left:calc(81.25% - 40px)">65 起概率提升</span><span style="right:0">80</span></div></div>' +
+        '<div class="card"><div class="ct">五星记录<span>绿 ≤ 50 · 粉 51–70 · 橙 &gt; 70</span></div><div class="golds">' + golds + '</div></div>' +
+        imp + say(stats['1'].pity >= 50 ? WUWA_LINES['ww-gacha-pity'].text : WUWA_LINES['ww-gacha-import'].text)
+    }
+    function viewEcho() {
+      const settings = (st && st.settings) || { weightTpl: 'atk', dmgType: 'skill' }
+      const tpls = [['atk', '攻击输出'], ['hp', '生命输出'], ['def', '防御输出'], ['support', '辅助']]
+      const dmgs = [['none', '不限'], ['basic', '普攻'], ['heavy', '重击'], ['skill', '共鸣技能'], ['ult', '共鸣解放']]
+      const opts = '<div class="opts" style="margin:0 0 10px"><div><span>权重</span><span class="seg">' + tpls.map(([k, n]) => '<button data-do="e-tpl" data-k="' + k + '" data-sel="' + (settings.weightTpl === k ? '1' : '0') + '">' + n + '</button>').join('') + '</span></div>' +
+        (settings.weightTpl === 'support' ? '' : '<div><span>伤害类型</span><span class="seg">' + dmgs.map(([k, n]) => '<button data-do="e-dmg" data-k="' + k + '" data-sel="' + (settings.dmgType === k ? '1' : '0') + '">' + n + '</button>').join('') + '</span></div>') + '</div>'
+      const acct = st && st.account
+      if (!acct || !acct.logged || acct.invalid) {
+        return '<div class="card"><div class="empty">声骸评分要读取库街区的角色展示柜。<br>先在「今日」页登录库街区吧。<br><button class="btn" data-do="go-today" style="margin-top:10px">去登录</button></div></div>'
+      }
+      return opts + viewRoles() + msgLine('echo')
+    }
+    function viewRoles() {
+      let inner = ''
+      if (!roles) {
+        inner = '<div class="w-foot" style="margin-top:0"><span>已登录库街区，可以直接读角色身上的声骸</span><button class="btn" data-do="r-load"' + (roleBusy ? ' disabled' : '') + '>' + (roleBusy ? '读取中…' : '读取我的角色') + '</button></div>'
+      } else if (!roles.length) {
+        inner = '<div class="empty">库街区的角色展示柜里没有角色</div>'
+      } else {
+        inner = '<div class="rgrid">' + roles.map((r) => '<div class="rc' + (r.star >= 5 ? ' s5' : '') + (r.id === roleSel ? ' sel' : '') + '" data-do="r-pick" data-id="' + h(r.id) + '" title="' + h(r.name + ' Lv.' + r.level + (r.chain ? ' · ' + r.chain + ' 链' : '')) + '">' +
+          '<img src="' + imgUrl(r.icon) + '" alt="" loading="lazy"><span>' + h(r.name) + '</span></div>').join('') + '</div>'
+        if (roleBusy && roleSel) inner += '<div class="empty" style="padding:10px">正在读取声骸…</div>'
+        else if (roleEcho) {
+          if (!roleEcho.echoes.length) inner += '<div class="empty" style="padding:10px">' + h(roleEcho.role.name) + ' 还没有装备声骸</div>'
+          else {
+            inner += '<div class="rlist">' + roleEcho.echoes.map((e, i) => '<div class="rrow' + (i === echoSel ? ' sel' : '') + (i === roleEcho.worst && roleEcho.echoes.length === 5 ? ' low' : '') + '" data-do="r-echo" data-i="' + i + '">' +
+              '<img src="' + imgUrl(e.icon) + '" alt=""><div class="ri"><b>' + h(e.name) + ' <span style="display:inline;color:#9fb0cf">' + e.cost + 'C · ' + h(e.sonata) + '</span></b>' +
+              '<span>' + e.subs.map((x) => h(String(x.key).replace('%', '')) + ' ' + x.value + (/%$|暴击|效率|加成/.test(x.key) ? '%' : '')).join(' · ') + '</span></div>' +
+              '<div class="rs"><b>' + e.result.score + '</b><span>' + h(e.result.grade) + '</span></div></div>').join('') + '</div>' +
+              viewEchoDetail(roleEcho.echoes[Math.min(echoSel, roleEcho.echoes.length - 1)]) +
+              '<div class="w-foot"><span>' + h(roleEcho.role.name) + ' 整套 ' + roleEcho.total + ' 分' + (roleEcho.grade ? ' · ' + roleEcho.grade : '') +
+              (roleEcho.echoes.length === 5 && roleEcho.worst >= 0 ? ' · 建议先换第 ' + (roleEcho.worst + 1) + ' 件' : '') + '</span></div>'
+          }
+        }
+      }
+      return '<div class="card" style="margin-bottom:10px"><div class="ct">我的角色<span>来自库街区角色展示柜' + (roles ? ' · <a data-do="r-load">刷新</a>' : '') + '</span></div>' + inner + '</div>'
+    }
+    const pctKey = (k) => /%$|暴击|效率|加成/.test(k)
+    const keyName = (k) => String(k).replace('%', '')
+    function viewEchoDetail(e) {
+      if (!e) return ''
+      const r = e.result || { score: 0, grade: '-', subs: [] }
+      const main = e.main ? keyName(e.main.key) + ' ' + e.main.value + (pctKey(e.main.key) ? '%' : '') : '—'
+      const fixed = e.fixed ? keyName(e.fixed.key) + ' ' + e.fixed.value + (pctKey(e.fixed.key) ? '%' : '') : ''
+      const rows = e.subs.map((x, i) => {
+        const rs = r.subs[i] || { ratio: 0, points: 0, weight: 0 }
+        return '<div class="esub' + (rs.weight ? '' : ' dim') + '"><span>' + h(keyName(x.key)) + '</span><span>' + x.value + (pctKey(x.key) ? '%' : '') + '</span>' +
+          '<div class="w-bar' + (/共鸣效率/.test(x.key) ? ' v' : '') + '"><i style="width:' + (rs.weight ? Math.round(rs.ratio * 100) : 0) + '%"></i></div><span class="pp">' + rs.points + '</span></div>'
+      }).join('')
+      return '<div class="echo"><div class="score"><div class="grade">' + h(r.grade) + '</div><div class="pts">' + r.score + '<small>单件评分</small></div></div>' +
+        '<div class="detail"><div class="emain"><span>' + h(e.name) + ' · ' + e.cost + 'C</span><span style="margin-left:auto">' + h(main) + (fixed ? ' · ' + h(fixed) : '') + '</span></div>' + rows + '</div></div>'
+    }
+    async function loadRoles(force) {
+      roleBusy = true; render()
+      try {
+        const r = await api('roles' + (force ? '?force=1' : ''))
+        if (r && r.ok) { roles = r.list; if (roles.length && !roleSel) { roleBusy = false; loadRoleEcho(roles[0].id, true); return } }
+        else { msgs.echo = (r && r.error) || '读取角色失败' }
+      } catch { msgs.echo = '读取角色失败：网络错误' }
+      roleBusy = false; render()
+    }
+    async function loadRoleEcho(id) {
+      if (id !== roleSel) echoSel = 0
+      roleSel = id; roleBusy = true; render()
+      try {
+        const r = await api('roles/echo', { id })
+        if (r && r.ok) { roleEcho = r; msgs.echo = '' }
+        else msgs.echo = (r && r.error) || '读取声骸失败'
+      } catch { msgs.echo = '读取声骸失败：网络错误' }
+      roleBusy = false; render()
+    }
+    // ---- 数据加载 ----
+    async function loadCal(force) {
+      try {
+        const r = await api('calendar' + (force ? '?force=1' : ''))
+        if (r && r.ok && r.data) { cal = r.data; msgs.cal = '' } else msgs.cal = (r && r.error) || '读取日历失败'
+      } catch { msgs.cal = '读取日历失败：网络错误' }
+      if (isOpen() && tab === 'cal') render()
+    }
+    async function loadGacha() {
+      try {
+        const r = await api('gacha')
+        gacha = r && r.ok ? r : { stats: null }
+      } catch { gacha = { stats: null } }
+      if (isOpen() && tab === 'gacha') render()
+    }
+    function afterSay(r) {
+      if (r && r.say && r.say.line) speak(r.say.line, r.say.meta)
+    }
+    async function runGacha(name, body, busyText) {
+      msgs.gacha = busyText
+      render()
+      try {
+        const r = await api(name, body || {})
+        if (r && r.ok) {
+          if (r.cancelled) { msgs.gacha = ''; render(); return }
+          gacha = { ok: true, uid: r.uid, updatedAt: r.updatedAt, stats: r.stats }
+          msgs.gacha = r.added != null ? '读取完成，新增 ' + r.added + ' 条记录' : '导入完成'
+          afterSay(r)
+        } else {
+          msgs.gacha = (r && r.error) || '读取失败'
+          if (r && r.cancelled) msgs.gacha = ''
+        }
+      } catch { msgs.gacha = '读取失败：网络错误'; speak('ww-net-fail') }
+      render()
+    }
+    async function doSign() {
+      msgs.today = '正在签到…'
+      render()
+      try {
+        const r = await api('sign', {})
+        msgs.today = r && r.ok ? '签到完成' : (r && r.error) || '签到失败'
+        if (r && !r.ok) speak('ww-sign-fail', msgs.today)
+      } catch { msgs.today = '签到失败：网络错误' }
+      await refreshState(false)
+      render()
+    }
+    body.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && ev.target.classList.contains('g-link')) body.querySelector('[data-do="g-link"]').click()
+    })
+    body.addEventListener('click', async (ev) => {
+      const t = ev.target.closest('[data-do]')
+      if (!t) return
+      const act = t.dataset.do
+      if (act === 'login') openLogin()
+      else if (act === 'reload') { msgs.today = ''; await refreshState(true); render() }
+      else if (act === 'sign') doSign()
+      else if (act === 'logout') {
+        if (!window.confirm('退出库街区登录？本机保存的 token 会被删除。')) return
+        try { await api('logout', {}) } catch {}
+        msgs.today = ''
+        await refreshState(false)
+        render()
+      }
+      else if (act === 'pool') { poolSel = Number(t.dataset.i) || 0; render() }
+      else if (act === 'link') { try { window.open(t.dataset.link, '_blank', 'noopener') } catch {} }
+      else if (act === 'cal-reload') { msgs.cal = ''; cal = null; render(); loadCal(true) }
+      else if (act === 'g-type') { gachaType = t.dataset.t; render() }
+      else if (act === 'g-log') runGacha('gacha/log', {}, '正在读取游戏日志里的唤取链接…')
+      else if (act === 'g-dir') runGacha('gacha/pickdir', {}, '请在弹出的窗口里选择鸣潮的安装目录…')
+      else if (act === 'g-linkrow') { const r = body.querySelector('.linkrow'); if (r) { r.classList.toggle('on'); const i = r.querySelector('input'); if (i) i.focus() } }
+      else if (act === 'g-link') {
+        const v = (body.querySelector('.g-link') || {}).value || ''
+        if (v.trim()) runGacha('gacha/link', { link: v.trim() }, '正在读取唤取记录…')
+      }
+      else if (act === 'g-json') jsonIn.click()
+      else if (act === 'g-export') {
+        try {
+          const r = await api('gacha/export', {})
+          if (!r || !r.ok) throw new Error((r && r.error) || '导出失败')
+          const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' })
+          const a = document.createElement('a')
+          a.href = URL.createObjectURL(blob)
+          a.download = 'wuwa-gacha-' + (r.data.info.uid || 'export') + '.json'
+          document.body.appendChild(a); a.click(); a.remove()
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+        } catch (err) { msgs.gacha = (err && err.message) || '导出失败'; render() }
+      }
+      else if (act === 'r-load') loadRoles(true)
+      else if (act === 'r-pick') loadRoleEcho(t.dataset.id)
+      else if (act === 'r-echo') { echoSel = Number(t.dataset.i) || 0; render() }
+      else if (act === 'e-tpl' || act === 'e-dmg') {
+        await saveSetting(act === 'e-tpl' ? { weightTpl: t.dataset.k } : { dmgType: t.dataset.k })
+        if (roleSel) loadRoleEcho(roleSel, true)
+      }
+      else if (act === 'go-today') switchTab('today')
+    })
+    jsonIn.addEventListener('change', async () => {
+      const f = jsonIn.files && jsonIn.files[0]
+      jsonIn.value = ''
+      if (!f) return
+      try {
+        const data = JSON.parse(await f.text())
+        runGacha('gacha/import', { data }, '正在导入…')
+      } catch { msgs.gacha = '导入失败：不是有效的 JSON 文件'; render() }
+    })
+    refreshState(false)
+    setInterval(() => refreshState(false), 30000)
+    return { open, close, isOpen, openLogin, saveSetting, refresh: () => refreshState(true), state: () => st }
+  }
+
+
   function createWidget() {
     const host = document.createElement('div')
     host.id = 'dn-widget-host'
@@ -1746,12 +2603,12 @@
     document.body.appendChild(host)
     const shadow = host.attachShadow({ mode: 'open' })
     const style = document.createElement('style')
-    style.textContent = WIDGET_CSS + GALLERY_CSS + TETRIS_CSS
+    style.textContent = WIDGET_CSS + GALLERY_CSS + TETRIS_CSS + WUWA_CSS
     shadow.appendChild(style)
     const wrap = document.createElement('div')
     wrap.className = 'wrap'
     wrap.innerHTML = [
-      '<div class="bubble"><img class="avatar" alt="达妮娅" src="' + BASE + '/asset/icon.png"><div class="bcontent"><div class="text"></div><div class="meta"></div></div><i class="tail"></i></div>',
+      '<div class="bubble"><img class="avatar" alt="达妮娅" src="' + BASE + '/asset/icon.png"><div class="bcontent"><div class="text"></div><div class="meta"></div><div class="bact"></div></div><i class="tail"></i></div>',
       '<div class="stage"><div class="halo"></div><div class="ring"></div>',
       '<div class="sparks"><i></i><i></i><i></i><i></i><i></i></div>',
       '<img class="sprite" alt="达妮娅" src="' + BASE + '/asset/01-idle.webp">',
@@ -1782,6 +2639,14 @@
       '<button class="row" data-k="bubble"><span>台词气泡</span><span class="val sw"></span></button>',
       '<button class="row" data-k="balance"><span>余额显示</span><span class="val sw"></span></button>',
       '<button class="row" data-k="peak" title="在台词气泡里显示 DeepSeek API 当前是高峰（原价）还是空闲（半价）时段"><span>峰谷显示</span><span class="val sw"></span></button>',
+      '<div class="grp" data-grp="鸣潮">鸣潮<span class="gchev">▾</span></div>',
+      '<div class="wwmini" title="打开鸣潮助手"><div class="tip">正在读取…</div></div>',
+      '<button class="row" data-act="wuwa"><span>鸣潮助手</span><span class="val">›</span></button>',
+      '<button class="row" data-wk="autoSign"><span>开机自动签到</span><span class="val sw"></span></button>',
+      '<button class="row" data-wk="staminaRemind"><span>体力提醒</span><span class="val sw"></span></button>',
+      '<div class="row" style="cursor:default"><span>提醒阈值</span><span class="seg wwth"><button data-wth="200">200</button><button data-wth="220">220</button><button data-wth="240">回满</button></span></div>',
+      '<button class="row" data-wk="eventRemind"><span>活动 / 卡池到期提醒</span><span class="val sw"></span></button>',
+      '<button class="row" data-act="wwacct"><span>账号与登录</span><span class="val wwacct">未登录 ›</span></button>',
       '<div class="grp" data-grp="功能">功能<span class="gchev">▾</span></div>',
       '<button class="row" data-k="focus"><span>专注模式</span><span class="val sw"></span></button>',
       '<button class="row" data-act="music"><span>音乐播放器</span><span class="val">♪</span></button>',
@@ -2760,9 +3625,18 @@
       mResults.dataset.loaded = '1'
     }
 
+    let searchSeq = 0
     async function doSearch() {
       const q = String(mq.value || '').trim()
-      if (!q) return
+      const seq = ++searchSeq
+      if (!q) {
+        // 空输入回车：清空之前的搜索结果（并停掉结果里的试听）
+        if (previewBvid) stopPreview()
+        mq.value = ''
+        mResults.innerHTML = ''
+        delete mResults.dataset.loaded
+        return
+      }
       mResults.innerHTML = '<div class="mempty">正在 B 站搜索…</div>'
       try {
         const res = await fetch(BASE + '/api/music/search', {
@@ -2772,9 +3646,11 @@
           body: JSON.stringify({ query: q }),
         })
         const json = await res.json()
+        if (seq !== searchSeq) return
         if (!json.ok) throw new Error(json.error || '搜索失败')
         renderSearchResults(json.results)
       } catch (err) {
+        if (seq !== searchSeq) return
         mResults.innerHTML = '<div class="mempty">搜索失败：' + esc((err && err.message) || err) + '</div>'
       }
     }
@@ -2831,11 +3707,23 @@
       if (holdMs) holdUntil = Date.now() + holdMs
     }
 
-    function say(text, meta, ms) {
+    function say(text, meta, ms, actions) {
       if (!prefs.bubble) return
+      const bubbleAct = bubble.querySelector('.bact')
       bubbleText.textContent = text
       bubbleMeta.textContent = meta || ''
       bubbleMeta.style.display = meta ? '' : 'none'
+      // [本地修改] 鸣潮提醒可以在气泡里带操作按钮
+      if (bubbleAct) {
+        bubbleAct.textContent = ''
+        bubbleAct.classList.toggle('on', !!(actions && actions.length))
+        for (const a of actions || []) {
+          const b = document.createElement('button')
+          b.textContent = a.label
+          b.addEventListener('click', (e) => { e.stopPropagation(); bubble.classList.remove('on'); try { a.run() } catch {} })
+          bubbleAct.appendChild(b)
+        }
+      }
       bubble.classList.add('on')
       positionBubble()
       clearTimeout(bubbleTimer)
@@ -3743,6 +4631,29 @@
         }
       },
     })
+    // [本地修改] 鸣潮助手
+    const wuwa = createWuwa(shadow, {
+      say, setSprite, inFocus,
+      miniEl: menu.querySelector('.wwmini'),
+      acctVal: menu.querySelector('.wwacct'),
+      toggleRows: Array.from(menu.querySelectorAll('[data-wk]')),
+      thresholdBtns: Array.from(menu.querySelectorAll('.wwth button')),
+      orbEl: orb,
+      stageEl: stage,
+    })
+    const openWuwa = (t) => { openMenu(false); wuwa.open(t) }
+    menu.querySelector('.wwmini').addEventListener('click', () => openWuwa('today'))
+    menu.querySelector('[data-act="wuwa"]').addEventListener('click', () => openWuwa())
+    menu.querySelector('[data-act="wwacct"]').addEventListener('click', () => openWuwa('today'))
+    for (const row of menu.querySelectorAll('[data-wk]')) {
+      row.addEventListener('click', () => {
+        const s = wuwa.state()
+        const cur = !!(s && s.settings && s.settings[row.dataset.wk])
+        row.dataset.on = cur ? '0' : '1'
+        wuwa.saveSetting({ [row.dataset.wk]: !cur })
+      })
+    }
+    for (const b of menu.querySelectorAll('.wwth button')) b.addEventListener('click', () => wuwa.saveSetting({ threshold: Number(b.dataset.wth) }))
     const tetrisRow = menu.querySelector('[data-act="tetris"]')
     if (tetrisRow) tetrisRow.addEventListener('click', () => { openMenu(false); tetris.open() })
     const restartRow = menu.querySelector('[data-act="restart"]')
