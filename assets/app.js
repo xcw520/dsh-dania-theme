@@ -1340,6 +1340,55 @@
     '.dsmsg{margin:0 8px 6px;font-size:10.5px;line-height:1.7;color:#d99bbb;min-height:14px}',
     '.dsmsg.err{color:#ff9a86}',
     '.dsmsg.ok{color:#8fe0b8}',
+    // 模型鉴别弹窗：粉色只标「重点」（结论、最像、首家家族），次要信息用冷灰蓝
+    '.ww.vf .card{border-color:rgba(255,143,190,.24)}',
+    '.ww.vf .ct{color:#c79ab4}',
+    '.ww.vf .ct .vf-cur{color:#ffe3ef;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%;text-align:right}',
+    '.ww .vf-row{display:flex;align-items:center;gap:8px;margin:2px 0 8px}',
+    '.ww .vf-row>span{flex:none;font-size:11px;color:#c79ab4}',
+    '.ww .vf-sel{flex:1;min-width:0}',
+    '.ww .vf-btns{display:flex;gap:6px}',
+    '.ww .vf-btns .btn{flex:1;border:1px solid rgba(159,188,255,.34);background:rgba(159,188,255,.1);color:#cfd8ee}',
+    '.ww .vf-btns .btn:hover:not(:disabled){border-color:rgba(255,143,190,.62);background:rgba(255,143,190,.16);color:#ffd2e5}',
+    '.ww .vf-lib{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:10px;color:#a98ba0}',
+    '.ww .vf-lib .btn{padding:3px 8px;font-size:10px}',
+    '.ww .vf-out .empty{padding:16px 4px;text-align:center;color:#b892a8;line-height:1.9;font-size:11.5px}',
+    '.ww .vf-out .empty.err{color:#ff9d8a}',
+    // 结论横幅：底色跟着结论走，正文冷白，重点徽章保留状态色
+    '.ww .vf-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,143,190,.26);background:rgba(12,12,28,.55)}',
+    '.ww .vf-hero.g{border-color:rgba(127,224,176,.34);background:linear-gradient(135deg,rgba(127,224,176,.11),rgba(12,12,28,.6))}',
+    '.ww .vf-hero.v{border-color:rgba(198,164,255,.34);background:linear-gradient(135deg,rgba(198,164,255,.11),rgba(12,12,28,.6))}',
+    '.ww .vf-hero.r{border-color:rgba(255,157,138,.36);background:linear-gradient(135deg,rgba(255,157,138,.11),rgba(12,12,28,.6))}',
+    '.ww .vf-htxt{flex:1;min-width:0}',
+    '.ww .vf-htitle{font-size:12px;line-height:1.55;font-weight:500;color:#f4e9f2;word-break:break-word}',
+    '.ww .vf-hsub{margin-top:4px;font-size:10.5px;line-height:1.5;color:#c2a0b4;word-break:break-word}',
+    '.ww .vf-hero>.tag{flex:none;margin-top:1px}',
+    // 分节小标题
+    '.ww .vf-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:11px 0 6px;font-size:10px;letter-spacing:.14em;color:#c79ab4}',
+    '.ww .vf-sec em{font-style:normal;letter-spacing:0;color:#a98ba0;font-variant-numeric:tabular-nums}',
+    // 相似型号：左标签、左型号、右概率，三条竖线对齐
+    '.ww .vf-cands{display:flex;flex-direction:column;gap:5px}',
+    '.ww .vf-cand{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 10px;border-radius:8px;border:1px solid rgba(150,180,240,.1);background:rgba(12,12,28,.45)}',
+    '.ww .vf-cand.is-top{border-color:rgba(255,143,190,.34);background:linear-gradient(135deg,rgba(255,143,190,.1),rgba(18,18,38,.6))}',
+    '.ww .vf-rk{font-size:10px;color:#a98ba0}',
+    '.ww .vf-cand.is-top .vf-rk{color:#e8a8c8}',
+    '.ww .vf-mid{font-size:11.5px;color:#cfd8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.ww .vf-cand.is-top .vf-mid{color:#ffeef6;font-weight:500}',
+    '.ww .vf-mp{font-size:11.5px;color:#9fb0cf;font-variant-numeric:tabular-nums}',
+    '.ww .vf-cand.is-top .vf-mp{color:#ffb3d4;font-weight:600}',
+    // 家族分布：名字 + 细条 + 概率，一行一条；只有首家吃粉色
+    '.ww .vf-fams{display:flex;flex-direction:column;gap:6px}',
+    '.ww .vf-fam{display:grid;grid-template-columns:68px minmax(0,1fr) 44px;align-items:center;gap:9px}',
+    '.ww .vf-fn{font-size:11px;color:#9fb0cf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.ww .vf-fam.is-top .vf-fn{color:#ffe3ef;font-weight:500}',
+    '.ww .vf-bar{display:block;height:6px;border-radius:999px;background:rgba(120,150,210,.14);overflow:hidden}',
+    '.ww .vf-bar i{display:block;height:100%;border-radius:999px;background:rgba(150,180,240,.36)}',
+    '.ww .vf-fam.is-top .vf-bar i{background:linear-gradient(90deg,#ff9dc8,#b98cff)}',
+    '.ww .vf-fp{text-align:right;font-size:11px;color:#7c8aa8;font-variant-numeric:tabular-nums}',
+    '.ww .vf-fam.is-top .vf-fp{color:#ffb3d4;font-weight:600}',
+    // 补充说明 + 页脚
+    '.ww .vf-note{margin-top:9px;padding-top:7px;border-top:1px dashed rgba(255,143,190,.18);font-size:10.5px;line-height:1.65;color:#b892a8}',
+    '.ww .vf-out .w-foot{margin-top:9px}',
   ].join('')
 
   // CG 欣赏：全屏查看器 + 重播线稿→上色动画
@@ -1960,6 +2009,328 @@
     '.ww .five .rm{position:absolute;right:2px;top:0;border:0;background:transparent;color:#8e7f9d;cursor:pointer;font-size:11px;padding:0 3px}',
     '.ww .five .rm:hover{color:#ffd2e5}',
   ].join('')
+  // 模型鉴别弹窗：沿用「鸣潮助手」的外框（.ww），内容换成检测流程
+  function createVerify(shadow) {
+    const h = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+    ))
+    const FAM = {
+      claude: 'Claude', deepseek: 'DeepSeek', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT',
+      grok: 'Grok', hunyuan: '混元', kimi: 'Kimi', mimo: 'MiMo', minimax: 'MiniMax',
+      muse: 'Muse', openpangu: '盘古', qwen: 'Qwen', seed: '豆包', step: 'Step',
+    }
+    const BADGE = {
+      ok: ['相符', 'g'], okfam: ['家族一致', 'g'],
+      modelsus: ['型号存疑', 'v'], famsus: ['存疑', 'v'], bad1: ['可疑', 'v'],
+      bad2: ['不一致', 'r'], notlm: ['不像模型写的', 'r'],
+      unlisted: ['无法判断', ''], unknownfam: ['无法判断', ''],
+    }
+    const pct = (p) => (Number(p || 0) * 100).toFixed(1) + '%'
+
+    const el = document.createElement('div')
+    el.className = 'ww vf'
+    el.tabIndex = -1
+    el.setAttribute('aria-hidden', 'true')
+    el.innerHTML = [
+      '<div class="ww-head"><div class="ww-title"><b>模型鉴别</b><small>MODEL · 真实性核验</small></div>',
+      '<button class="ww-x" aria-label="关闭">×</button></div>',
+      '<div class="ww-body">',
+      '<div class="card">',
+      '<div class="ct">当前对话<span class="vf-cur">读取中…</span></div>',
+      '<div class="vf-row"><span>对照型号</span><select class="w-in vf-sel" aria-label="对照型号"></select></div>',
+      '<div class="vf-btns"><button class="btn vf-run">开始鉴别</button><button class="btn vf-deep">精准 · 3 题</button></div>',
+      '<div class="vf-lib"><span class="vf-libtext">指纹库读取中…</span><button class="btn ghost vf-upd">更新</button></div>',
+      '</div>',
+      '<div class="card vf-out"><div class="empty">选择对照型号后点「开始鉴别」</div></div>',
+      '</div>',
+    ].join('')
+    shadow.appendChild(el)
+
+    const head = el.querySelector('.ww-head')
+    const body = el.querySelector('.ww-body')
+    const curEl = el.querySelector('.vf-cur')
+    const selEl = el.querySelector('.vf-sel')
+    const runBtn = el.querySelector('.vf-run')
+    const deepBtn = el.querySelector('.vf-deep')
+    const updBtn = el.querySelector('.vf-upd')
+    const libEl = el.querySelector('.vf-libtext')
+    const outEl = el.querySelector('.vf-out')
+
+    let meta = null
+    let claim = ''
+    let result = null
+    let msg = ''
+    let msgErr = false
+    let busy = false
+    let loadingMeta = false
+
+    // ---- 外框：拖动 / 关闭（与鸣潮助手同一套规则）----
+    const GAP = 120
+    function titleBarBottom() {
+      let T = 40
+      try {
+        const wco = navigator.windowControlsOverlay
+        if (wco && wco.visible) {
+          const tr = wco.getTitlebarAreaRect()
+          if (tr && tr.height > 0) T = Math.ceil(tr.y + tr.height) + 4
+        }
+      } catch {}
+      return T
+    }
+    function placeAt(x, y) {
+      const w = el.offsetWidth || 452
+      const keep = 120
+      const left = Math.max(keep - w, Math.min(window.innerWidth - keep, x))
+      const top = Math.max(titleBarBottom(), Math.min(window.innerHeight - 60, y))
+      el.style.left = Math.round(left) + 'px'
+      el.style.top = Math.round(top) + 'px'
+      el.style.transform = 'none'
+      el.style.maxHeight = Math.max(240, window.innerHeight - top - GAP) + 'px'
+    }
+    function placeDefault() {
+      const H = window.innerHeight
+      const T = Math.max(titleBarBottom() + 8, Math.min(GAP, Math.max(8, (H - 240) / 2)))
+      const w = Math.min(452, window.innerWidth - 24)
+      el.style.left = Math.round((window.innerWidth - w) / 2) + 'px'
+      el.style.top = Math.round(T) + 'px'
+      el.style.transform = 'none'
+      el.style.maxHeight = Math.max(240, H - T - GAP) + 'px'
+    }
+    head.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.ww-x')) return
+      const r = el.getBoundingClientRect()
+      const ox = e.clientX - r.left
+      const oy = e.clientY - r.top
+      head.setPointerCapture(e.pointerId)
+      const move = (ev) => {
+        el.dataset.moved = '1'
+        placeAt(ev.clientX - ox, ev.clientY - oy)
+      }
+      const up = () => {
+        head.removeEventListener('pointermove', move)
+        head.removeEventListener('pointerup', up)
+      }
+      head.addEventListener('pointermove', move)
+      head.addEventListener('pointerup', up)
+    })
+    head.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.ww-x')) return
+      delete el.dataset.moved
+      placeDefault()
+    })
+    window.addEventListener('resize', () => {
+      if (!el.dataset.moved) { placeDefault(); return }
+      placeAt(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0)
+    })
+    el.querySelector('.ww-x').addEventListener('click', () => close())
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
+
+    // ---- 数据 ----
+    function fillSelect() {
+      const models = (meta && meta.models) || []
+      const cur = meta && meta.current ? meta.current.model : ''
+      const fams = [...new Set(models.map((m) => m.f))]
+      const parts = ['<option value="">跟随当前对话' + (cur ? '（' + h(cur) + '）' : '') + '</option>']
+      for (const f of fams) {
+        parts.push('<optgroup label="' + h(FAM[f] || f) + '">')
+        for (const m of models) {
+          if (m.f === f) parts.push('<option value="' + h(m.id) + '">' + h(m.id) + '</option>')
+        }
+        parts.push('</optgroup>')
+      }
+      selEl.innerHTML = parts.join('')
+      selEl.value = claim
+      if (selEl.value !== claim) { claim = ''; selEl.value = '' }
+    }
+
+    function resultHtml(r) {
+      if (!r || r.ok !== true) {
+        return '<div class="empty err">' + h((r && r.error) || '检测失败') + '</div>'
+      }
+      const v = r.verdict || {}
+      const b = BADGE[v.kind] || ['未知', '']
+      const list = r.top || []
+      const fams = (r.families || []).slice(0, 3)
+      const rounds = r.rounds || []
+      const inBank = !!(v.claim && v.claim.model != null)
+      const out = []
+
+      // 结论横幅
+      out.push('<div class="vf-hero ' + b[1] + '">')
+      out.push('<div class="vf-htxt">')
+      out.push('<div class="vf-htitle">' + h(v.text || '') + '</div>')
+      out.push('<div class="vf-hsub">对照型号 ' + h(r.claim || r.model) + (inBank ? '' : ' · 指纹库未收录') + '</div>')
+      out.push('</div><span class="tag ' + b[1] + '">' + b[0] + '</span></div>')
+
+      // 相似型号
+      const cands = list.slice(0, list[1] && Number(list[1].p) >= 0.02 ? 3 : 1)
+      if (cands.length) {
+        out.push('<div class="vf-sec"><span>相似型号</span><em>合并指纹</em></div><div class="vf-cands">')
+        cands.forEach((m, i) => {
+          const rank = i === 0 ? '最像' : i === 1 ? '其次' : '第三'
+          out.push('<div class="vf-cand' + (i === 0 ? ' is-top' : '') + '">')
+          out.push('<span class="vf-rk">' + rank + '</span>')
+          out.push('<span class="vf-mid" title="' + h(m.id) + '">' + h(m.id) + '</span>')
+          out.push('<span class="vf-mp">' + pct(m.p) + '</span></div>')
+        })
+        out.push('</div>')
+      }
+
+      // 家族分布
+      if (fams.length) {
+        const per = v.famPs && v.famPs.length > 1
+        out.push('<div class="vf-sec"><span>家族分布</span>' +
+          (per ? '<em>每题 ' + v.famPs.map((p) => pct(p)).join(' / ') + '</em>' : '') + '</div>')
+        out.push('<div class="vf-fams">')
+        fams.forEach((f, i) => {
+          out.push('<div class="vf-fam' + (i === 0 ? ' is-top' : '') + '">')
+          out.push('<span class="vf-fn">' + h(FAM[f.f] || f.f) + '</span>')
+          out.push('<span class="vf-bar"><i style="width:' + Math.max(1, Math.round(Number(f.p) * 100)) + '%"></i></span>')
+          out.push('<span class="vf-fp">' + pct(f.p) + '</span></div>')
+        })
+        out.push('</div>')
+      }
+
+      // 统计：多轮要累加，只看第一轮会把用时和 token 算少
+      const nums = rounds.reduce((s, x) => s + (Number(x.numbers) || 0), 0)
+      const ms = rounds.reduce((s, x) => s + (Number(x.ms) || 0), 0)
+      const tin = rounds.reduce((s, x) => s + ((x.usage && Number(x.usage.inputTokens)) || 0), 0)
+      const tout = rounds.reduce((s, x) => s + ((x.usage && Number(x.usage.outputTokens)) || 0), 0)
+      const bits = []
+      if (nums) bits.push(nums + ' 个数字')
+      if (ms) bits.push((ms / 1000).toFixed(1) + ' 秒')
+      if (rounds.length > 1) bits.push(rounds.length + ' 题')
+      if (tin || tout) bits.push('token ' + tin + '+' + tout)
+      out.push('<div class="w-foot"><span>指纹库 ' + h((r.bank && r.bank.built) || '') + ' · 本机比对</span><span>' + h(bits.join(' · ')) + '</span></div>')
+
+      let note = ''
+      if (v.kind === 'okfam' || v.kind === 'unlisted' || v.kind === 'unknownfam') {
+        note = '指纹库只收录 70 个公开型号，没收录的只能确认到家族；想更稳可以点「精准 · 3 题」。'
+      } else if (v.kind === 'bad1' || v.kind === 'famsus') {
+        note = '单题结论只算线索，建议换个时间再做一次；两题都对不上才说明确实有问题。'
+      } else if (v.kind === 'bad2') {
+        note = '两轮指纹都和声称的模型对不上，建议换个时间复核。'
+      }
+      if (note) out.push('<div class="vf-note">' + note + '</div>')
+      return out.join('')
+    }
+
+    function paint() {
+      const cur = meta && meta.current ? meta.current : null
+      if (cur && (cur.name || cur.model)) {
+        curEl.textContent = (cur.name || cur.model) + (cur.effortName ? ' ' + cur.effortName : '')
+        curEl.title = [cur.provider, cur.model].filter(Boolean).join(' / ')
+      } else {
+        curEl.textContent = '还没开始对话'
+        curEl.title = ''
+      }
+      if (meta && meta.bank) libEl.textContent = '指纹库 ' + meta.bank.models + ' 个 · ' + meta.bank.built
+      else if (meta && meta.error) libEl.textContent = '指纹库准备失败'
+      else libEl.textContent = '指纹库准备中…'
+      runBtn.disabled = busy
+      deepBtn.disabled = busy
+      updBtn.disabled = busy
+      if (msg) outEl.innerHTML = '<div class="empty' + (msgErr ? ' err' : '') + '">' + h(msg) + '</div>'
+      else if (result) outEl.innerHTML = resultHtml(result)
+      else outEl.innerHTML = '<div class="empty">选择对照型号后点「开始鉴别」</div>'
+    }
+
+    async function loadMeta() {
+      if (loadingMeta) return
+      loadingMeta = true
+      try {
+        const r = await fetch(BASE + '/api/verify/meta', { cache: 'no-store', credentials: 'same-origin' })
+        const j = await r.json()
+        if (j && j.ok) {
+          meta = j
+          fillSelect()
+        } else if (j && j.error) {
+          msg = '读取指纹库失败：' + j.error
+          msgErr = true
+        }
+      } catch (err) {
+        msg = '读取失败：' + ((err && err.message) || err)
+        msgErr = true
+      } finally {
+        loadingMeta = false
+        paint()
+      }
+    }
+
+    async function start(rounds) {
+      if (busy) return
+      busy = true
+      result = null
+      msg = '正在让模型写数字…（' + (rounds > 1 ? '3 题' : '1 题') + '，大约 20–60 秒）'
+      msgErr = false
+      paint()
+      try {
+        const payload = { rounds }
+        if (claim) payload.claim = claim
+        const r = await fetch(BASE + '/api/verify/run', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        result = await r.json()
+        if (result && result.model) loadMeta()
+        msg = ''
+      } catch (err) {
+        msg = '检测失败：' + ((err && err.message) || err)
+        msgErr = true
+      } finally {
+        busy = false
+        paint()
+      }
+    }
+
+    async function updateLib() {
+      if (busy) return
+      busy = true
+      msg = '正在更新指纹库…'
+      msgErr = false
+      paint()
+      try {
+        const r = await fetch(BASE + '/api/verify/refresh', { method: 'POST', credentials: 'same-origin' })
+        const j = await r.json()
+        if (!j || !j.ok) throw new Error((j && j.error) || '更新失败')
+        meta = { ...(meta || {}), bank: j.bank, models: j.models, ready: true, error: '', fetchedAt: j.fetchedAt }
+        result = null
+        fillSelect()
+        msg = '指纹库已更新：' + j.bank.models + ' 个型号 · ' + j.bank.built
+      } catch (err) {
+        msg = '更新失败：' + ((err && err.message) || err)
+        msgErr = true
+      } finally {
+        busy = false
+        paint()
+      }
+    }
+
+    selEl.addEventListener('change', () => { claim = selEl.value; paint() })
+    runBtn.addEventListener('click', () => start(1))
+    deepBtn.addEventListener('click', () => start(3))
+    updBtn.addEventListener('click', () => updateLib())
+
+    function isOpen() { return el.classList.contains('on') }
+    function open() {
+      const first = !isOpen()
+      if (first && !el.dataset.moved) placeDefault()
+      el.classList.add('on')
+      el.setAttribute('aria-hidden', 'false')
+      setTimeout(() => { try { el.focus({ preventScroll: true }) } catch {} }, 0)
+      if (!busy) loadMeta()
+      else paint()
+    }
+    function close() {
+      el.classList.remove('on')
+      el.setAttribute('aria-hidden', 'true')
+    }
+    paint()
+    return { open, close, isOpen, reload: loadMeta, state: () => ({ meta, claim, result }) }
+  }
+
   function createWuwa(shadow, hooks) {
     const h = (s) => esc(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
     const api = (name, body) => {
@@ -2651,6 +3022,7 @@
       '<button class="row" data-k="focus"><span>专注模式</span><span class="val sw"></span></button>',
       '<button class="row" data-act="music"><span>音乐播放器</span><span class="val">♪</span></button>',
       '<button class="row" data-act="chat"><span>闲聊</span><span class="val">◌</span></button>',
+      '<button class="row" data-act="verifypage"><span>模型鉴别</span><span class="val qvval">◈</span></button>',
       '<div class="grp" data-grp="悬浮球设置">悬浮球设置<span class="gchev">▾</span></div>',
       '<button class="row" data-act="reset"><span>重置位置</span><span class="val">↺</span></button>',
       '<button class="row" data-act="collapse"><span>收起为悬浮球</span><span class="val">◍</span></button>',
@@ -4262,6 +4634,7 @@
       menu.scrollTop = 0
       if (typeof fitMenu === 'function') fitMenu()
     }
+
     // 分组折叠
     const GROUP_KEY = 'mn.groups.collapsed'
     let collapsedGroups = []
@@ -4642,6 +5015,9 @@
       stageEl: stage,
     })
     const openWuwa = (t) => { openMenu(false); wuwa.open(t) }
+    const verifyPanel = createVerify(shadow)
+    const qvRow = menu.querySelector('[data-act="verifypage"]')
+    if (qvRow) qvRow.addEventListener('click', () => { openMenu(false); verifyPanel.open() })
     menu.querySelector('.wwmini').addEventListener('click', () => openWuwa('today'))
     menu.querySelector('[data-act="wuwa"]').addEventListener('click', () => openWuwa())
     menu.querySelector('[data-act="wwacct"]').addEventListener('click', () => openWuwa('today'))
