@@ -2670,8 +2670,16 @@
       }
       task('weekly', d.weekly, '周本挑战')
       task('frame', d.frame, '周度游历')
-      task('rouge', d.rouge && d.rouge.total ? d.rouge : null, '千道门扉')
-      if (d.battlePass) tasks.push('<div class="task"><span>先约电台</span><span class="n">Lv.' + d.battlePass.level + (d.battlePass.exp && d.battlePass.exp.total ? ' · ' + d.battlePass.exp.cur + '/' + d.battlePass.exp.total : '') + '</span></div>')
+      // 千道门扉已移除，这个位置换成终焉矩阵的分数（接口 total 为 0，不是进度条，只显示分数）
+      if (d.matrix) {
+        const left = d.matrix.refresh ? d.matrix.refresh - Date.now() : 0
+        tasks.push('<div class="task"><span title="' + h(d.matrix.name || '终焉矩阵') + '">终焉矩阵</span><span class="n">' + d.matrix.cur + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
+      }
+      if (d.battlePass) {
+        // 先约电台满级 70 级，和别的周常一样显示「已完成」
+        const bpDone = d.battlePass.level >= 70
+        tasks.push('<div class="task' + (bpDone ? ' done' : '') + '"><span>先约电台</span><span class="n">' + (bpDone ? '已完成' : 'Lv.' + d.battlePass.level + (d.battlePass.exp && d.battlePass.exp.total ? ' · ' + d.battlePass.exp.cur + '/' + d.battlePass.exp.total : '')) + '</span></div>')
+      }
       for (const [key, label] of [['tower', '逆境深塔'], ['slash', '冥歌海墟']]) {
         const x = d[key]
         if (!x) continue
