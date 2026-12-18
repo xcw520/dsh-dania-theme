@@ -2204,6 +2204,15 @@
     '.ww-acct img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
     '.ww-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:4px}',
     '.ww-x:hover{color:#ffd2e5}',
+    // 弹窗拉伸把手：左右边缘 / 下边缘 / 右下角（右下角带握把），拖完尺寸记进 prefs.wuwaSize
+    '.ww .ww-rz{position:absolute;z-index:5;touch-action:none}',
+    '.ww .ww-rz-r{right:0;top:44px;bottom:14px;width:8px;cursor:ew-resize}',
+    '.ww .ww-rz-l{left:0;top:44px;bottom:14px;width:8px;cursor:ew-resize}',
+    '.ww .ww-rz-b{left:14px;right:14px;bottom:0;height:8px;cursor:ns-resize}',
+    '.ww .ww-rz-br{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}',
+    '.ww .ww-rz-br::after{content:"";position:absolute;right:4px;bottom:4px;width:7px;height:7px;border-right:1.5px solid rgba(255,143,190,.5);border-bottom:1.5px solid rgba(255,143,190,.5);border-bottom-right-radius:3px}',
+    '.ww .ww-rz-br:hover::after{border-color:#ffb3d4}',
+    '.ww.ww-rzing{user-select:none}',
     '.ww-tabs{position:relative;display:flex;gap:4px;padding:3px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(150,180,240,.14);margin-bottom:12px;flex:none}',
     '.ww-tabs button{flex:1;border:0;background:transparent;color:#e8aac8;font-family:inherit;font-size:11.5px;letter-spacing:.12em;padding:6px 0;border-radius:7px;cursor:pointer}',
     '.ww-tabs button[data-sel="1"]{background:linear-gradient(180deg,rgba(255,143,190,.22),rgba(255,143,190,.1));color:#ffd2e5;box-shadow:inset 0 0 0 1px rgba(255,143,190,.5)}',
@@ -2769,6 +2778,7 @@
       '<div class="ww-tabs"><button data-t="today">今日</button><button data-t="cal">日历</button><button data-t="gacha">唤取</button><button data-t="echo">声骸</button></div>',
       '<div class="ww-body"></div>',
       '<input class="ww-json" type="file" accept=".json,application/json" hidden>',
+      '<i class="ww-rz ww-rz-r" data-rz="r"></i><i class="ww-rz ww-rz-l" data-rz="l"></i><i class="ww-rz ww-rz-b" data-rz="b"></i><i class="ww-rz ww-rz-br" data-rz="br" title="拖动调整大小"></i>',
     ].join('')
     shadow.appendChild(el)
     const body = el.querySelector('.ww-body')
@@ -2801,17 +2811,108 @@
       } catch {}
       return T
     }
+    // 弹窗上下至少各留 120px；窗口太矮时先保证弹窗至少 240px 高
+    const GAP = 120
+    // ---- 拉伸：右 / 左 / 下边缘和右下角可拖，尺寸记进 prefs.wuwaSize；null = 默认 452 宽、自适应高 ----
+    const MIN_W = 320
+    const MIN_H = 200
+    let size = null
+    let sizeLoaded = false
+    function normSize(v) {
+      if (!v || typeof v !== 'object') return null
+      const w = Math.round(Number(v.w))
+      const h = Math.round(Number(v.h))
+      if (!(w > 0) || !(h > 0)) return null
+      return { w: Math.max(MIN_W, Math.min(1600, w)), h: Math.max(MIN_H, Math.min(1400, h)) }
+    }
+    function effSize() {
+      if (!size) return null
+      return {
+        w: Math.min(size.w, Math.max(MIN_W, window.innerWidth - 24)),
+        // 顶部至少留出标题栏 48px，底部留 8px，避免窗口变矮时底边被顶出视口
+        h: Math.min(size.h, Math.max(MIN_H, window.innerHeight - 56)),
+      }
+    }
+    function applySize() {
+      const s = effSize()
+      if (!s) { el.style.width = ''; el.style.height = ''; return }
+      el.style.width = Math.round(s.w) + 'px'
+      el.style.height = Math.round(s.h) + 'px'
+      el.style.maxHeight = 'none'
+    }
+    function loadSize() {
+      if (sizeLoaded) return
+      sizeLoaded = true
+      size = normSize(hooks && hooks.getSize ? hooks.getSize() : null)
+      applySize()
+    }
+    function saveSize() {
+      if (!size) return
+      try { if (hooks && hooks.saveSize) hooks.saveSize({ w: size.w, h: size.h }) } catch {}
+    }
+    for (const hz of el.querySelectorAll('.ww-rz')) {
+      hz.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return
+        e.preventDefault()
+        e.stopPropagation()
+        loadSize()
+        const dir = hz.dataset.rz || ''
+        const r = el.getBoundingClientRect()
+        const start = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top }
+        const right = start.left + start.w
+        try { hz.setPointerCapture(e.pointerId) } catch {}
+        let cur = { w: start.w, h: start.h, left: start.left }
+        const move = (ev) => {
+          const dx = ev.clientX - start.x
+          const dy = ev.clientY - start.y
+          let w = start.w
+          let h = start.h
+          let left = start.left
+          if (dir === 'r' || dir === 'br') w = Math.max(MIN_W, Math.min(window.innerWidth - start.left - 8, start.w + dx))
+          if (dir === 'l') {
+            left = Math.max(8, Math.min(right - MIN_W, start.left + dx))
+            w = right - left
+          }
+          if (dir === 'b' || dir === 'br') h = Math.max(MIN_H, Math.min(window.innerHeight - start.top - 8, start.h + dy))
+          cur = { w, h, left }
+          size = { w: Math.round(w), h: Math.round(h) }
+          el.dataset.moved = '1'
+          if (dir === 'l') el.style.left = Math.round(left) + 'px'
+          applySize()
+        }
+        const up = () => {
+          hz.removeEventListener('pointermove', move)
+          hz.removeEventListener('pointerup', up)
+          hz.removeEventListener('pointercancel', up)
+          el.classList.remove('ww-rzing')
+          size = normSize(cur) || size
+          applySize()
+          saveSize()
+        }
+        el.classList.add('ww-rzing')
+        hz.addEventListener('pointermove', move)
+        hz.addEventListener('pointerup', up)
+        hz.addEventListener('pointercancel', up)
+      })
+    }
     function placeAt(x, y) {
       const w = el.offsetWidth || 452
       const keep = 120
-      const left = Math.max(keep - w, Math.min(window.innerWidth - keep, x))
-      const top = Math.max(titleBarBottom(), Math.min(window.innerHeight - 60, y))
+      const minTop = titleBarBottom()
+      const s = effSize()
+      // 拉伸过的弹窗尽量整块留在窗口里；默认尺寸保持原来的松手范围（至少留 120px 可见）
+      const left = s ? Math.max(8, Math.min(window.innerWidth - w - 8, x)) : Math.max(keep - w, Math.min(window.innerWidth - keep, x))
+      // 拉伸过（固定高度）时别让底边被拖出窗口；默认自适应高度保持原来的范围
+      const topMax = s ? Math.max(minTop, window.innerHeight - Math.min(s.h, window.innerHeight - minTop) - 8) : window.innerHeight - 60
+      const top = Math.max(minTop, Math.min(topMax, y))
       el.style.left = Math.round(left) + 'px'
       el.style.top = Math.round(top) + 'px'
       el.style.transform = 'none'
-      el.style.maxHeight = Math.max(240, window.innerHeight - top - GAP) + 'px'
+      if (s) el.style.maxHeight = 'none'
+      else el.style.maxHeight = Math.max(240, window.innerHeight - top - GAP) + 'px'
     }
     window.addEventListener('resize', () => {
+      applySize()
       if (!el.dataset.moved) { placeDefault(); return }
       placeAt(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0)
     })
@@ -2825,18 +2926,20 @@
     for (const b of el.querySelectorAll('.ww-tabs button')) b.addEventListener('click', () => switchTab(b.dataset.t))
 
     function isOpen() { return el.classList.contains('on') }
-    // 弹窗上下至少各留 120px；窗口太矮时先保证弹窗至少 240px 高
-    const GAP = 120
     function placeDefault() {
       const H = window.innerHeight
-      const T = Math.max(titleBarBottom() + 8, Math.min(GAP, Math.max(8, (H - 240) / 2)))
-      const w = Math.min(452, window.innerWidth - 24)
+      const s = effSize()
+      const w = s ? s.w : Math.min(452, window.innerWidth - 24)
+      let T = Math.max(titleBarBottom() + 8, Math.min(GAP, Math.max(8, (H - 240) / 2)))
+      if (s) T = Math.max(titleBarBottom() + 8, Math.min(T, H - s.h - 8))
       el.style.left = Math.round((window.innerWidth - w) / 2) + 'px'
       el.style.top = Math.round(T) + 'px'
       el.style.transform = 'none'
-      el.style.maxHeight = Math.max(240, H - T - GAP) + 'px'
+      if (s) el.style.maxHeight = 'none'
+      else el.style.maxHeight = Math.max(240, H - T - GAP) + 'px'
     }
     function open(t) {
+      loadSize()
       const first = !isOpen()
       if (first && !el.dataset.moved) placeDefault()
       el.classList.add('on')
@@ -5427,6 +5530,8 @@
       thresholdBtns: Array.from(menu.querySelectorAll('.wwth button')),
       orbEl: orb,
       stageEl: stage,
+      getSize: () => prefs.wuwaSize || null,
+      saveSize: (v) => { savePrefs({ wuwaSize: v }) },
     })
     const openWuwa = (t) => { openMenu(false); wuwa.open(t) }
     const verifyPanel = createVerify(shadow)
