@@ -2312,6 +2312,11 @@
     '.ww .gold .wai{font-size:9px;color:#ff9d8a;border:1px solid rgba(255,157,138,.5);border-radius:5px;padding:0 3px}',
     '.ww .imp{display:flex;gap:6px;flex-wrap:wrap}',
     '.ww .linkrow{display:none;gap:6px;margin-top:8px}.ww .linkrow.on{display:flex}.ww .linkrow input{flex:1}',
+    // token 登录
+    '.ww .tkbox{display:flex;flex-direction:column;gap:6px;margin:10px auto 0;max-width:300px;text-align:left}',
+    '.ww .tkbox input.w-in{box-sizing:border-box;width:100%;padding:6px 9px}',
+    '.ww .tkbox .btn{align-self:stretch;padding:7px 12px;font-size:12px}',
+    '.ww .tkbox .tkhint{font-size:10px;line-height:1.6;color:#8e7f9d}',
     // 声骸
     '.ww .drop{border:1.5px dashed rgba(255,143,190,.45);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;',
     'background:repeating-linear-gradient(135deg,rgba(255,143,190,.04) 0 8px,transparent 8px 16px)}',
@@ -2704,6 +2709,10 @@
     let queue = []
     let queueTimer = 0
     let msgs = { today: '', gacha: '', echo: '', cal: '' }
+    // token 登录：输入区是否展开、是否正在验证、输入内容（跨重绘保留，轮询重绘不会把已输入的内容冲掉）
+    let tokenBox = false
+    let tokenBusy = false
+    let tokenDraft = { token: '', did: '' }
 
     function fmtLeft(ms) {
       if (!(ms > 0)) return '已结束'
@@ -2862,8 +2871,12 @@
     }
     async function onLoggedIn() {
       clearInterval(loginPoll)
+      tokenBox = false
+      tokenDraft = { token: '', did: '' }
       msgs.today = '登录成功'
       await refreshState(true, true)
+      // 后台轮询刚好在跑时 refreshState 会被 stateBusy 挡掉，稍等再拉一次，避免面板停在登录卡片上
+      if (!(st && st.account && st.account.logged)) { await new Promise((res) => setTimeout(res, 500)); await refreshState(true, true) }
       if (!isOpen()) open('today'); else render()
     }
     async function openLogin() {
@@ -2908,7 +2921,7 @@
         lastSeq = Math.max(lastSeq, n.seq || 0)
         pumpQueue()
         paintMini()
-        if (isOpen() && tab === 'today') render()
+        if (isOpen() && tab === 'today' && !tokenBox) render()
       } catch {} finally { stateBusy = false }
     }
     // 库街区给的体力是快照：cur 与 refresh 同一时刻生成，可能几小时不更新。
@@ -2990,10 +3003,19 @@
       if (!st) return '<div class="empty">正在读取…</div>'
       const a = st.account
       if (!a.logged || a.invalid) {
+        // 浏览器登录页要访问 DSH 本机端口，可能被 Host 鉴权拦成 401；这里再给一个不依赖浏览器的 token 登录入口
+        const tkbox = tokenBox ? '<div class="tkbox">' +
+          '<input class="w-in tk-token" placeholder="粘贴库街区 token" value="' + h(tokenDraft.token) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<input class="w-in tk-did" placeholder="did（设备 ID，可留空）" value="' + h(tokenDraft.did) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<button class="btn big" data-do="token-login"' + (tokenBusy ? ' disabled' : '') + '>' + (tokenBusy ? '验证中…' : '用 token 登录') + '</button>' +
+          '<div class="tkhint">token 只保存在本机 .dsh 目录，不会上传到别处；用 token 登录不会让手机上的库街区掉线。</div>' +
+          '</div>' : ''
         return '<div class="card"><div class="ct">库街区账号</div><div class="empty">' +
           (a.invalid ? '登录已经过期了，重新登录一下吧。' : '登录库街区以后，可以看体力、日常、周本，还能每天自动签到。') +
-          '<br><button class="btn big" data-do="login" style="margin-top:10px">登录库街区</button></div>' + msgLine('today') + '</div>' +
-          say('登录页会在浏览器里打开，填好手机号和验证码就行，剩下的交给我。')
+          '<br><button class="btn big" data-do="login" style="margin-top:10px">登录库街区</button>' +
+          '<button class="btn big ghost" data-do="token-toggle" style="margin-top:10px;margin-left:6px">' + (tokenBox ? '收起 token 登录' : '用 token 登录') + '</button>' +
+          tkbox + '</div>' + msgLine('today') + '</div>' +
+          say('登录页会在浏览器里打开，填好手机号和验证码就行；浏览器打不开的话，也可以点「用 token 登录」。')
       }
       const d = st.daily
       if (!d) {
@@ -3258,13 +3280,49 @@
       render()
     }
     body.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' && ev.target.classList.contains('g-link')) body.querySelector('[data-do="g-link"]').click()
+      if (ev.key !== 'Enter') return
+      if (ev.target.classList.contains('g-link')) { body.querySelector('[data-do="g-link"]').click(); return }
+      if (ev.target.classList.contains('tk-token') || ev.target.classList.contains('tk-did')) {
+        const b = body.querySelector('[data-do="token-login"]')
+        if (b && !b.disabled) b.click()
+      }
+    })
+    body.addEventListener('input', (ev) => {
+      const t = ev.target
+      if (!t || !t.classList || !t.classList.length) return
+      if (t.classList.contains('tk-token')) tokenDraft.token = t.value
+      else if (t.classList.contains('tk-did')) tokenDraft.did = t.value
     })
     body.addEventListener('click', async (ev) => {
       const t = ev.target.closest('[data-do]')
       if (!t) return
       const act = t.dataset.do
       if (act === 'login') openLogin()
+      else if (act === 'token-toggle') {
+        tokenBox = !tokenBox
+        msgs.today = ''
+        render()
+        if (tokenBox) { const i = body.querySelector('.tk-token'); if (i) i.focus() }
+      }
+      else if (act === 'token-login') {
+        if (tokenBusy) return
+        const token = (tokenDraft.token || '').trim()
+        const did = (tokenDraft.did || '').trim()
+        if (!token) {
+          msgs.today = '还没有粘贴 token'
+          render()
+          const i = body.querySelector('.tk-token'); if (i) i.focus()
+          return
+        }
+        tokenBusy = true
+        msgs.today = '正在验证 token…'
+        render()
+        let r = null
+        try { r = await api('token', { token, did }) } catch {}
+        tokenBusy = false
+        if (r && r.ok) await onLoggedIn()
+        else { msgs.today = '登录失败：' + ((r && r.error) || '网络错误'); render() }
+      }
       else if (act === 'reload') { msgs.today = ''; await refreshState(true); render() }
       else if (act === 'sign') doSign()
       else if (act === 'logout') {
