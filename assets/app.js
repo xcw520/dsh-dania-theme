@@ -1802,15 +1802,21 @@
     'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s ease;',
     'font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#ffe3ef;box-sizing:border-box}',
     '.gg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}',
-    '.gg-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:move;user-select:none;',
+    // 沿用鸣潮助手弹窗的外框装饰：右上角一片淡化的达妮娅面板图
+    '.gg::before{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:160px;background:url(' + BASE + '/asset/panel-bg.webp) center 18%/cover;opacity:.16;',
+    '-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);pointer-events:none}',
+    '.gg-head{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:move;user-select:none;',
     'border-bottom:1px solid rgba(255,143,190,.18)}',
-    '.gg-title{font-size:15px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
-    '.gg-sub{font-size:9px;letter-spacing:.24em;color:#c78aa9;margin-left:8px}',
-    '.gg-tools{display:flex;align-items:center;gap:6px}',
-    '.gg-tools button{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:3px 10px;font:inherit;font-size:11px;cursor:pointer}',
-    '.gg-tools button:hover{background:rgba(255,143,190,.2)}',
-    '.gg-tools .gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;padding:0 2px}',
-    '.gg-tools .gg-x:hover{color:#ffd2e5}',
+    '.gg-title{display:flex;align-items:baseline;white-space:nowrap}',
+    '.gg-title b{font-size:15px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
+    '.gg-title small{font-size:9px;letter-spacing:.24em;color:#c78aa9;margin-left:8px}',
+    '.gg-acct{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb0cf;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-who{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-who img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
+    '.gg-reload{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
+    '.gg-reload:hover{background:rgba(255,143,190,.2)}',
+    '.gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:2px;flex:none}',
+    '.gg-x:hover{color:#ffd2e5}',
     '.gg-body{position:relative;flex:1 1 auto;min-height:0;background:#0a0b12;overflow:hidden}',
     '.gg-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:none}',
     '.gg.ready .gg-frame{display:block}',
@@ -1832,8 +1838,9 @@
     const el = document.createElement('div')
     el.className = 'gg'
     el.setAttribute('aria-hidden', 'true')
-    el.innerHTML = '<div class="gg-head"><div><span class="gg-title">达妮娅 · Galgame</span><span class="gg-sub">ANIMAVN</span></div>' +
-      '<div class="gg-tools"><button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
+    el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>ANIMAVN · 视觉小说</small></div>' +
+      '<div class="gg-acct"><span class="gg-who"><img src="' + BASE + '/asset/icon.png" alt="">达妮娅</span>' +
+      '<button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
       '<div class="gg-body">' +
       '<div class="gg-load">正在打开 AnimaVN…</div>' +
       '<div class="gg-set"><div class="gg-tip">还没配置 AnimaVN 目录。填上 AnimaVN 仓库的根目录（里面有 AnimaBackend 和 frontend）。</div>' +
