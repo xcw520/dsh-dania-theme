@@ -14,6 +14,7 @@
 - **悬浮球**：可切换成系统级置顶悬浮球（独立窗口，浮在所有程序上面），右键菜单可打开 DSH、迷你播放器、退出等。
 - **唱片机**：自带《坠入虚无》《直到下次再见》两首角色曲，可播放本地曲目，也能搜索 B 站、试听后下载。
 - **拉海洛方块**：控制面板「系统」分组里的俄罗斯方块小游戏，弹窗形式，可拖动，记录最高分。
+- **达妮娅 Galgame**：控制面板「系统」分组、拉海洛方块下面。弹窗（不是全屏，可拖动、可拉大）里嵌入 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开的视觉小说 —— 和达妮娅实时对话、立绘表情随台词切换、背景 / BGM / 存档都走 AnimaVN。第一次用时在弹出的窗口里填 AnimaVN 目录即可。
 - **鸣潮助手**：控制面板「鸣潮」分组，点「鸣潮助手」打开可拖动的弹窗，分四页：
   - **今日**：结晶波片、结晶单质、活跃度、周本、周度游历、电台、深塔 / 海墟进度，加上游戏签到和库街区社区签到。可以开机自动签到。需要登录库街区（手机验证码或 token）。
   - **日历**：当期角色 / 武器卡池（官方立绘和图标）、版本活动甘特图、深塔 / 海墟换期。数据来自库街区 wiki，不需要登录。
@@ -50,6 +51,16 @@
 | 鸣潮助手设置、库街区登录态 | `%USERPROFILE%\.dsh\.dania-wuwa.json` | 助手里退出登录即清除 token |
 | 唤取记录、图片缓存 | `%USERPROFILE%\.dsh\dania-wuwa\` | — |
 | 模型鉴别的参考指纹库缓存 | `%USERPROFILE%\.dsh\dania-verify\` | 环境变量 `DANIA_VERIFY_DIR` |
+| Galgame 的 AnimaVN 目录 / 端口 | `%USERPROFILE%\.dsh\.dania.json` 的 `galgameRoot` / `galgamePort` | 弹窗第一次打开时填写，或环境变量 `DANIA_GALGAME_ROOT` |
+| Galgame 子进程日志 | `%USERPROFILE%\.dsh\.dania-galgame.log` | — |
+
+## 达妮娅 Galgame 怎么用
+
+1. 准备一份 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开目录：装好 `AnimaBackend/.venv`，构建过 `frontend/dist`（构建时把 `VITE_API_BASE_URL` 设成空串走同源）。
+2. 控制面板 →「系统」→「达妮娅 Galgame」（在拉海洛方块下面）。
+3. 第一次打开时弹窗会让你填 AnimaVN 目录；填完点「保存并打开」。插件会在 `127.0.0.1:5181`（`galgamePort`）拉起 AnimaVN，然后把 `debug.html?play=1` 嵌进弹窗。
+4. 拖动标题栏可以挪位置，右下角可以拉大；「刷新」重载游戏页面，「×」关闭弹窗（后台服务继续留着，下次秒开）。
+5. 模型连接、语音和存档在 AnimaVN 自己页面里配，数据在 `AnimaVN/AnimaBackend/data/`。插件卸载 / 重载时会收掉自己拉起的 AnimaVN 进程。
 
 鸣潮助手的接口地址和请求格式参考了 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID) / [RoverSign](https://github.com/Loping151/RoverSign) 公开的调用方式，代码为独立实现。声骸评分是本插件自己的简化权重，不等同于上述项目的评分。
 

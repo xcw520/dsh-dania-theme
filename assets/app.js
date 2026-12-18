@@ -1792,6 +1792,159 @@
     return { open, close, isOpen: isOn }
   }
   // -------------------------------------------------------------------------
+  // [本地修改] 达妮娅 Galgame（AnimaVN）：控制面板「系统」分组 → 弹窗里嵌 AnimaVN
+  // -------------------------------------------------------------------------
+  const GALGAME_CSS = [
+    '.gg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);z-index:2147482950;display:flex;flex-direction:column;',
+    'width:min(1040px,92vw);height:min(720px,86vh);min-width:520px;min-height:380px;max-width:96vw;max-height:92vh;resize:both;overflow:hidden;',
+    'border-radius:16px;border:1px solid rgba(255,143,190,.42);outline:none;',
+    'background:linear-gradient(160deg,rgba(26,22,50,.98),rgba(8,10,22,.98));box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 36px rgba(211,155,255,.14);',
+    'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s ease;',
+    'font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#ffe3ef;box-sizing:border-box}',
+    '.gg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}',
+    '.gg-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:move;user-select:none;',
+    'border-bottom:1px solid rgba(255,143,190,.18)}',
+    '.gg-title{font-size:15px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
+    '.gg-sub{font-size:9px;letter-spacing:.24em;color:#c78aa9;margin-left:8px}',
+    '.gg-tools{display:flex;align-items:center;gap:6px}',
+    '.gg-tools button{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:3px 10px;font:inherit;font-size:11px;cursor:pointer}',
+    '.gg-tools button:hover{background:rgba(255,143,190,.2)}',
+    '.gg-tools .gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;padding:0 2px}',
+    '.gg-tools .gg-x:hover{color:#ffd2e5}',
+    '.gg-body{position:relative;flex:1 1 auto;min-height:0;background:#0a0b12;overflow:hidden}',
+    '.gg-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:none}',
+    '.gg.ready .gg-frame{display:block}',
+    '.gg-load,.gg-set{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;font-size:12px;color:#cfd8f0;box-sizing:border-box}',
+    '.gg-set{display:none;align-items:stretch;text-align:left;gap:8px;padding:24px 28px}',
+    '.gg.needcfg .gg-set{display:flex}',
+    '.gg.needcfg .gg-load{display:none}',
+    '.gg.ready .gg-load{display:none}',
+    '.gg-tip{font-size:12px;color:#ffd2e5;letter-spacing:.08em;line-height:1.7}',
+    '.gg-root{width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-root:focus{border-color:rgba(255,143,190,.6)}',
+    '.gg-row{display:flex;gap:8px}',
+    '.gg-row button{padding:7px 16px;border-radius:9px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:12px;cursor:pointer}',
+    '.gg-row button:hover{background:rgba(255,143,190,.2)}',
+    '.gg-msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;word-break:break-all}',
+  ].join('')
+
+  function createGalgame(root, hooks) {
+    const el = document.createElement('div')
+    el.className = 'gg'
+    el.setAttribute('aria-hidden', 'true')
+    el.innerHTML = '<div class="gg-head"><div><span class="gg-title">达妮娅 · Galgame</span><span class="gg-sub">ANIMAVN</span></div>' +
+      '<div class="gg-tools"><button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
+      '<div class="gg-body">' +
+      '<div class="gg-load">正在打开 AnimaVN…</div>' +
+      '<div class="gg-set"><div class="gg-tip">还没配置 AnimaVN 目录。填上 AnimaVN 仓库的根目录（里面有 AnimaBackend 和 frontend）。</div>' +
+      '<input class="gg-root" type="text" spellcheck="false" autocomplete="off" placeholder="例如 F:\\dsh-downloads\\AnimaVN">' +
+      '<div class="gg-row"><button class="gg-save">保存并打开</button></div><div class="gg-msg"></div></div>' +
+      '<iframe class="gg-frame" title="达妮娅 Galgame" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>' +
+      '</div>'
+    root.appendChild(el)
+    const q = (s) => el.querySelector(s)
+    const frame = q('.gg-frame')
+    const rootInput = q('.gg-root')
+    const msgEl = q('.gg-msg')
+    const loadEl = q('.gg-load')
+    const isOn = () => el.classList.contains('on')
+    let currentUrl = ''
+    let booting = false
+
+    async function start() {
+      if (booting) return
+      booting = true
+      el.classList.remove('needcfg')
+      el.classList.remove('ready')
+      loadEl.textContent = '正在启动 AnimaVN…'
+      try {
+        const res = await fetch(BASE + '/api/galgame/start', {
+          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}',
+        })
+        const data = await res.json().catch(() => null)
+        if (!data || !data.ok) {
+          if (data && data.code === 'unconfigured') {
+            try {
+              const st = await fetch(BASE + '/api/galgame/status', { credentials: 'same-origin' }).then((r) => r.json())
+              rootInput.value = (st && st.root) || ''
+            } catch {}
+            msgEl.textContent = (data && data.error) || '还没配置 AnimaVN 目录'
+            msgEl.className = 'gg-msg'
+            el.classList.add('needcfg')
+          } else {
+            loadEl.textContent = '没启动起来：' + ((data && data.error) || '未知错误')
+          }
+          booting = false
+          return
+        }
+        currentUrl = data.url || ('http://127.0.0.1:' + (data.port || 5181) + '/debug.html?play=1')
+        if (frame.getAttribute('src') !== currentUrl) frame.setAttribute('src', currentUrl)
+        el.classList.add('ready')
+        try { hooks && hooks.onEvent && hooks.onEvent('open') } catch {}
+      } catch (err) {
+        loadEl.textContent = '启动失败：' + String((err && err.message) || err)
+      }
+      booting = false
+    }
+    function open() {
+      el.classList.add('on')
+      el.setAttribute('aria-hidden', 'false')
+      if (el.classList.contains('ready') && currentUrl) return
+      start()
+    }
+    function close() {
+      el.classList.remove('on')
+      el.setAttribute('aria-hidden', 'true')
+      try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
+    }
+    // 拖动标题栏移动弹窗
+    const head = q('.gg-head')
+    head.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return
+      const r = el.getBoundingClientRect()
+      const ox = e.clientX - r.left
+      const oy = e.clientY - r.top
+      head.setPointerCapture(e.pointerId)
+      const move = (ev) => {
+        const x = Math.max(0, Math.min(window.innerWidth - r.width, ev.clientX - ox))
+        const y = Math.max(0, Math.min(window.innerHeight - r.height, ev.clientY - oy))
+        el.style.left = x + 'px'
+        el.style.top = y + 'px'
+        el.style.transform = 'none'
+      }
+      const up = () => { head.removeEventListener('pointermove', move); head.removeEventListener('pointerup', up) }
+      head.addEventListener('pointermove', move)
+      head.addEventListener('pointerup', up)
+    })
+    q('.gg-x').addEventListener('click', close)
+    q('.gg-reload').addEventListener('click', () => {
+      if (!currentUrl) return
+      frame.setAttribute('src', currentUrl + (currentUrl.includes('?') ? '&' : '?') + '_r=' + Date.now())
+    })
+    q('.gg-save').addEventListener('click', async () => {
+      const rootPath = rootInput.value.trim()
+      if (!rootPath) { msgEl.textContent = '先填 AnimaVN 目录'; msgEl.className = 'gg-msg'; return }
+      msgEl.textContent = '正在保存…'
+      msgEl.className = 'gg-msg'
+      try {
+        const res = await fetch(BASE + '/api/galgame/config', {
+          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ root: rootPath }),
+        })
+        const data = await res.json().catch(() => null)
+        if (!data || !data.ok) throw new Error((data && data.error) || '保存失败')
+        msgEl.textContent = ''
+        start()
+      } catch (err) {
+        msgEl.textContent = String((err && err.message) || err)
+        msgEl.className = 'gg-msg'
+      }
+    })
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() } })
+    return { open, close, isOpen: isOn }
+  }
+
+  // -------------------------------------------------------------------------
   // [本地修改] 鸣潮助手：控制面板「鸣潮」分组、助手弹窗（今日 / 日历 / 唤取 / 声骸）、主动提醒
   // -------------------------------------------------------------------------
   const WUWA_LINES = {
@@ -2974,7 +3127,7 @@
     document.body.appendChild(host)
     const shadow = host.attachShadow({ mode: 'open' })
     const style = document.createElement('style')
-    style.textContent = WIDGET_CSS + GALLERY_CSS + TETRIS_CSS + WUWA_CSS
+    style.textContent = WIDGET_CSS + GALLERY_CSS + TETRIS_CSS + WUWA_CSS + GALGAME_CSS
     shadow.appendChild(style)
     const wrap = document.createElement('div')
     wrap.className = 'wrap'
@@ -3030,6 +3183,7 @@
       '<button class="row" data-act="hotkey"><span>快捷键</span><span class="val hk">Alt+Shift+D</span></button>',
       '<div class="grp" data-grp="系统">系统<span class="gchev">▾</span></div>',
       '<button class="row" data-act="tetris"><span>拉海洛方块</span><span class="val">▦</span></button>',
+      '<button class="row" data-act="galgame"><span>达妮娅 Galgame</span><span class="val">▣</span></button>',
       '<button class="row" data-act="delsession"><span>删除对话</span><span class="val">✕</span></button>',
       '<button class="row" data-act="restart"><span>重启 DSH</span><span class="val">⟳</span></button>',
       '<button class="row" data-act="quit"><span>退出 DSH</span><span class="val">⏻</span></button>',
@@ -5032,6 +5186,15 @@
     for (const b of menu.querySelectorAll('.wwth button')) b.addEventListener('click', () => wuwa.saveSetting({ threshold: Number(b.dataset.wth) }))
     const tetrisRow = menu.querySelector('[data-act="tetris"]')
     if (tetrisRow) tetrisRow.addEventListener('click', () => { openMenu(false); tetris.open() })
+    // [本地修改] 达妮娅 Galgame（AnimaVN）弹窗
+    const galgame = createGalgame(shadow, {
+      onEvent: (type) => {
+        if (type === 'open') setSprite('greet', 0)
+        else if (type === 'close') setSprite('idle', 0)
+      },
+    })
+    const galgameRow = menu.querySelector('[data-act="galgame"]')
+    if (galgameRow) galgameRow.addEventListener('click', () => { openMenu(false); galgame.open() })
     const restartRow = menu.querySelector('[data-act="restart"]')
     const restartVal = restartRow ? restartRow.querySelector('.val') : null
     if (restartRow) {
