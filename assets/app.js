@@ -2022,6 +2022,58 @@
     '.ww .five div.none{border-style:dashed;color:#5e5870}',
     '.ww .five .rm{position:absolute;right:2px;top:0;border:0;background:transparent;color:#8e7f9d;cursor:pointer;font-size:11px;padding:0 3px}',
     '.ww .five .rm:hover{color:#ffd2e5}',
+    // 战绩详情 + 终焉矩阵分数品质（灰 / 蓝 / 紫 / 金 / 红 / 彩色，区间前闭后开）
+    '.ww .task.go{cursor:pointer}',
+    '.ww .task.go:hover{border-color:rgba(255,143,190,.55);background:rgba(255,143,190,.08)}',
+    '.ww .bt-go{font-style:normal;color:#8e7f9d;margin-left:3px;font-size:11px}',
+    '.ww .mt{font-weight:600;font-variant-numeric:tabular-nums}',
+    '.ww .mt-t0{color:#9aa3b8}',
+    '.ww .mt-t1{color:#5fb4ff}',
+    '.ww .mt-t2{color:#c08cff}',
+    '.ww .mt-t3{color:#ffd166}',
+    '.ww .mt-t4{color:#ff6b6b}',
+    '.ww .mt-t5{background:linear-gradient(90deg,#ff7ab8,#ffd166,#7fe0b0,#6fc3ff,#c08cff,#ff7ab8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ww-prism 3.2s linear infinite;filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}',
+    '@keyframes ww-prism{to{background-position:300% 0}}',
+    '.ww .bt-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
+    '.ww .bt-name{flex:1;min-width:0;font-size:13px;color:#fff;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .bt-name small{display:block;font-size:9.5px;color:#d99bbb;letter-spacing:.12em;font-weight:400;margin-top:2px}',
+    '.ww .bt-tower + .bt-tower{margin-top:10px}',
+    '.ww .bt-tt{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#fff;padding:6px 9px;border-radius:8px;background:rgba(255,143,190,.08);border:1px solid rgba(255,143,190,.22);margin-bottom:5px}',
+    '.ww .bt-tt b{font-weight:500;letter-spacing:.08em}',
+    '.ww .bt-tt span{font-size:11px;color:#ffd166;font-variant-numeric:tabular-nums}',
+    '.ww .bt-floor,.ww .bt-half,.ww .bt-mteam{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.12);min-height:34px}',
+    '.ww .bt-floor + .bt-floor,.ww .bt-half + .bt-half,.ww .bt-mteam + .bt-mteam{margin-top:4px}',
+    '.ww .bt-fl{width:38px;flex:none;font-size:11px;color:#e9eefc}',
+    '.ww .bt-stars{display:flex;gap:2px;font-size:12px;flex:1;min-width:0}',
+    '.ww .bt-stars i{font-style:normal;color:#ffd166;text-shadow:0 0 6px rgba(255,209,102,.5)}',
+    '.ww .bt-stars i.off{color:rgba(150,180,240,.22);text-shadow:none}',
+    '.ww .bt-avs{display:flex;gap:3px;flex:none}',
+    '.ww .bt-av{position:relative;width:30px;height:30px;border-radius:7px;overflow:hidden;flex:none;background:linear-gradient(160deg,rgba(198,164,255,.3),rgba(10,14,30,.7));border:1px solid rgba(198,164,255,.35)}',
+    '.ww .bt-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.ww .bt-av em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:8px;line-height:11px;text-align:center;background:rgba(6,8,20,.72);color:#ffd2e5}',
+    '.ww .bt-ch + .bt-ch{margin-top:8px}',
+    '.ww .bt-chh{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:linear-gradient(90deg,rgba(255,143,190,.14),rgba(10,14,30,.4));border:1px solid rgba(255,143,190,.28);margin-bottom:6px}',
+    '.ww .bt-rank{font-size:22px;font-weight:800;font-style:italic;background:linear-gradient(180deg,#fff3c4,#ffd166 60%,#ff9d5c);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none;line-height:1}',
+    '.ww .bt-chname{flex:1;min-width:0;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .bt-chname small{display:block;font-size:9.5px;color:#d99bbb;margin-top:2px}',
+    '.ww .bt-hn{width:44px;flex:none;font-size:11px;color:#e9eefc;line-height:1.35}',
+    '.ww .bt-hn b{display:block;font-weight:500}',
+    '.ww .bt-hn small{font-size:10px;color:#ffb3d4;font-variant-numeric:tabular-nums}',
+    '.ww .bt-half .bt-avs{flex:1}',
+    '.ww .bt-buff{width:26px;height:26px;flex:none;border-radius:6px;border:1px solid rgba(198,164,255,.4);background:rgba(198,164,255,.12);overflow:hidden;display:grid;place-items:center;font-size:10px;color:#d9c6ff}',
+    '.ww .bt-buff img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.ww .bt-buff.q3{border-color:rgba(198,164,255,.65)}',
+    '.ww .bt-buff.q4{border-color:rgba(255,209,102,.7);box-shadow:0 0 8px rgba(255,209,102,.25)}',
+    '.ww .bt-mtop{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}',
+    '.ww .bt-sum small,.ww .bt-mprog small{display:block;font-size:9.5px;letter-spacing:.16em;color:#d99bbb}',
+    '.ww .bt-sum b{font-size:24px;font-weight:700;line-height:1.2}',
+    '.ww .bt-mprog{text-align:right}',
+    '.ww .bt-mprog b{font-size:16px;color:#ffb3d4;font-weight:600;font-variant-numeric:tabular-nums}',
+    '.ww .bt-midx{width:18px;flex:none;font-size:10px;color:#8e7f9d;font-variant-numeric:tabular-nums}',
+    '.ww .bt-mbuff{flex:1;min-width:0;font-size:10px;color:#cfd8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .bt-mmeta{flex:none;text-align:right;font-size:9.5px;color:#9fb0cf;line-height:1.35}',
+    '.ww .bt-mmeta b{display:block;font-size:10.5px;color:#e9eefc;font-weight:500}',
+    '.ww .bt-mscore{flex:none;width:54px;text-align:right;font-size:12px;color:#ffb3d4;font-weight:600;font-variant-numeric:tabular-nums}',
   ].join('')
   // 模型鉴别弹窗：沿用「鸣潮助手」的外框（.ww），内容换成检测流程
   function createVerify(shadow) {
@@ -2375,6 +2427,12 @@
     let tokenBox = false
     let tokenBusy = false
     let tokenDraft = { token: '', did: '' }
+    // 战绩详情：点「日常与周本」里的深塔 / 海墟 / 矩阵进入，battle 为当前打开的类型
+    let battle = null
+    let battleBusy = ''
+    let battleSeq = 0
+    let battleErr = ''
+    let battleData = { tower: null, slash: null, matrix: null }
 
     function fmtLeft(ms) {
       if (!(ms > 0)) return '已结束'
@@ -2597,6 +2655,8 @@
       if (first && !el.dataset.moved) placeDefault()
       el.classList.add('on')
       el.setAttribute('aria-hidden', 'false')
+      battle = null
+      battleErr = ''
       switchTab(t || tab)
       if (first && !t) speak('ww-open', '', { ms: 4200 })
       setTimeout(() => { try { el.focus({ preventScroll: true }) } catch {} }, 0)
@@ -2607,6 +2667,8 @@
     }
     function switchTab(t) {
       tab = t
+      battle = null
+      battleErr = ''
       for (const b of el.querySelectorAll('.ww-tabs button')) b.dataset.sel = b.dataset.t === t ? '1' : '0'
       render()
       if (t === 'today') refreshState(true)
@@ -2629,6 +2691,9 @@
       clearInterval(loginPoll)
       tokenBox = false
       tokenDraft = { token: '', did: '' }
+      battle = null
+      battleErr = ''
+      battleData = { tower: null, slash: null, matrix: null }
       msgs.today = '登录成功'
       await refreshState(true, true)
       // 后台轮询刚好在跑时 refreshState 会被 stateBusy 挡掉，稍等再拉一次，避免面板停在登录卡片上
@@ -2749,7 +2814,7 @@
       const a = st && st.account
       who.innerHTML = a && a.logged ? '<img src="' + AVATAR + '" alt="">' + h(a.roleName + (a.level ? ' · Lv.' + a.level : '')) : (tab === 'cal' ? '数据来自库街区 wiki' : '')
       const scroll = body.scrollTop
-      if (tab === 'today') body.innerHTML = viewToday()
+      if (tab === 'today') body.innerHTML = battle ? viewBattle() : viewToday()
       else if (tab === 'cal') body.innerHTML = viewCal()
       else if (tab === 'gacha') body.innerHTML = viewGacha()
       else body.innerHTML = viewEcho()
@@ -2798,7 +2863,8 @@
       // 千道门扉已移除，这个位置换成终焉矩阵的分数（接口 total 为 0，不是进度条，只显示分数）
       if (d.matrix) {
         const left = d.matrix.refresh ? d.matrix.refresh - Date.now() : 0
-        tasks.push('<div class="task"><span title="' + h(d.matrix.name || '终焉矩阵') + '">终焉矩阵</span><span class="n">' + d.matrix.cur + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
+        // 总分按品质档位着色：10000 以下灰、1 万蓝、2.5 万紫、5.8 万金、10 万红、15 万以上彩色
+        tasks.push('<div class="task go" data-do="battle" data-k="matrix"><span title="' + h(d.matrix.name || '终焉矩阵') + '">终焉矩阵<i class="bt-go">›</i></span><span class="n"><b class="mt ' + matrixTier(d.matrix.cur) + '">' + d.matrix.cur + '</b>' + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
       }
       if (d.battlePass) {
         // 先约电台满级 70 级，和别的周常一样显示「已完成」
@@ -2809,7 +2875,7 @@
         const x = d[key]
         if (!x) continue
         const left = x.refresh ? x.refresh - Date.now() : 0
-        tasks.push('<div class="task' + (x.total && x.cur >= x.total ? ' done' : '') + '"><span>' + label + '</span><span class="n">' + x.cur + '/' + x.total + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
+        tasks.push('<div class="task go' + (x.total && x.cur >= x.total ? ' done' : '') + '" data-do="battle" data-k="' + key + '"><span>' + label + '<i class="bt-go">›</i></span><span class="n">' + x.cur + '/' + x.total + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
       }
       const resetLeft = (() => { const t = new Date(); const day = t.getDay(); const add = ((8 - day) % 7) || 7; const r = new Date(t); r.setDate(t.getDate() + (day === 1 && t.getHours() < 4 ? 0 : add)); r.setHours(4, 0, 0, 0); return r.getTime() - Date.now() })()
       // 库街区给的是快照时，「刷新于」只是本地拉取时间，会让人以为数据是新的；把快照时间一起标出来
@@ -2820,6 +2886,113 @@
         viewSign() + msgLine('today') +
         '<div class="w-foot"><span>' + h((a.serverName ? a.serverName + ' · ' : '') + (a.roleId || '')) + '</span><a class="btn ghost" data-do="logout">退出登录</a></div>' +
         say(d.liveness && d.liveness.cur < d.liveness.total ? WUWA_LINES['ww-daily1'].text : WUWA_LINES['ww-daily2'].text)
+    }
+    // ---- 战绩详情：深塔 / 海墟 / 矩阵 ----
+    const NUM_CN = ['一', '二', '三', '四', '五', '六']
+    const CHAIN_CN = ['零', '一', '二', '三', '四', '五', '六']
+    function floorName(n) { return '第' + (NUM_CN[n - 1] || n) + '层' }
+    // 终焉矩阵总分品质：区间前闭后开（10000 以下灰，1 万蓝，2.5 万紫，5.8 万金，10 万红，15 万以上彩色）
+    function matrixTier(n) {
+      n = Number(n) || 0
+      if (n < 10000) return 'mt-t0'
+      if (n < 25000) return 'mt-t1'
+      if (n < 58000) return 'mt-t2'
+      if (n < 100000) return 'mt-t3'
+      if (n < 150000) return 'mt-t4'
+      return 'mt-t5'
+    }
+    function btAvatar(r, roleMap) {
+      const info = (r.id && roleMap && roleMap[r.id]) || null
+      const icon = r.icon || (info && info.icon) || ''
+      const chain = info && Number.isFinite(Number(info.chain)) ? Number(info.chain) : -1
+      const chainTxt = chain >= 0 ? (CHAIN_CN[chain] || String(chain)) + '链' : ''
+      const tip = ((info && info.name) || '角色') + (info && info.level ? ' Lv.' + info.level : '') + (chainTxt ? ' · ' + chainTxt : '')
+      return '<span class="bt-av" title="' + h(tip) + '">' + (icon ? '<img src="' + imgUrl(icon) + '" alt="" loading="lazy">' : '') + (chainTxt ? '<em>' + h(chainTxt) + '</em>' : '') + '</span>'
+    }
+    function btAvatars(roles, roleMap) {
+      return '<span class="bt-avs">' + (roles || []).map((r) => btAvatar(r, roleMap)).join('') + '</span>'
+    }
+    function btBuff(buff) {
+      if (!buff || (!buff.name && !buff.icon)) return ''
+      const tip = buff.name + (buff.desc ? '：' + buff.desc : '')
+      const q = buff.quality >= 4 ? ' q4' : buff.quality === 3 ? ' q3' : ''
+      return '<span class="bt-buff' + q + '" title="' + h(tip) + '">' + (buff.icon ? '<img src="' + imgUrl(buff.icon) + '" alt="" loading="lazy">' : h(String(buff.name || '').slice(0, 1))) + '</span>'
+    }
+    async function loadBattleView(type, force) {
+      if (battleBusy === type) return
+      const seq = ++battleSeq
+      battleBusy = type; battleErr = ''; render()
+      try {
+        const r = await api('battle?type=' + encodeURIComponent(type) + (force ? '&force=1' : ''))
+        if (seq !== battleSeq) return
+        if (r && r.ok) battleData[type] = r.data
+        else battleErr = (r && r.error) || '读取战绩失败'
+      } catch { if (seq !== battleSeq) return; battleErr = '读取战绩失败：网络错误' }
+      battleBusy = ''; render()
+    }
+    function viewBattle() {
+      const type = battle
+      const meta = {
+        tower: ['逆境深塔', '深境区 · 残响 / 深境 / 回音之塔'],
+        slash: ['冥歌海墟', '再生海域 · 湍渊'],
+        matrix: ['终焉矩阵', '奇点扩张'],
+      }[type] || ['战绩', '']
+      const head = '<div class="bt-head"><button class="btn ghost" data-do="battle-back">‹ 返回</button>' +
+        '<div class="bt-name">' + meta[0] + '<small>' + meta[1] + '</small></div>' +
+        '<button class="btn ghost" data-do="battle-reload"' + (battleBusy ? ' disabled' : '') + '>' + (battleBusy ? '读取中…' : '⟳ 刷新') + '</button></div>'
+      const d = battleData[type]
+      if (!d) {
+        return head + '<div class="card"><div class="empty">' + (battleErr ? h(battleErr) : '正在读取战绩…') +
+          (battleErr ? '<br><button class="btn" data-do="battle-reload" style="margin-top:10px">重试</button>' : '') + '</div></div>'
+      }
+      let inner = ''
+      if (type === 'tower') inner = viewTowerBattle(d)
+      else if (type === 'slash') inner = viewSlashBattle(d)
+      else inner = viewMatrixBattle(d)
+      return head + inner + (battleErr ? '<div class="msg err">' + h(battleErr) + '</div>' : '')
+    }
+    function viewTowerBattle(d) {
+      if (!d.unlocked) return '<div class="card"><div class="empty">深塔还没解锁，通关前面的关卡后再来看看吧。</div></div>'
+      if (!d.areas.length) return '<div class="card"><div class="empty">本期还没有深塔记录</div></div>'
+      const roleMap = d.roleMap || {}
+      return '<div class="card"><div class="ct">' + h(d.name || '深境区') + '<span>★ ' + d.star + ' / ' + d.maxStar + '</span></div>' +
+        d.areas.map((a) => {
+          const floors = a.floors.map((f) => {
+            const stars = [0, 1, 2].map((i) => '<i' + (i < f.star ? '' : ' class="off"') + '>★</i>').join('')
+            return '<div class="bt-floor"><span class="bt-fl">' + h(floorName(f.floor)) + '</span><span class="bt-stars">' + stars + '</span>' + btAvatars(f.roles, roleMap) + '</div>'
+          }).join('')
+          return '<div class="bt-tower"><div class="bt-tt"><b>' + h(a.name) + '</b><span>★ ' + a.star + ' / ' + a.maxStar + '</span></div>' + floors + '</div>'
+        }).join('') + '</div>'
+    }
+    function viewSlashBattle(d) {
+      if (!d.unlocked) return '<div class="card"><div class="empty">海墟还没解锁。</div></div>'
+      if (!d.challenges.length) return '<div class="card"><div class="empty">本期还没有海墟记录</div></div>'
+      const roleMap = d.roleMap || {}
+      return '<div class="card"><div class="ct">' + h(d.name || '再生海域-湍渊') + '<span>总积分 ' + d.score + '</span></div>' +
+        d.challenges.map((c) => {
+          const halves = c.halves.map((hf, i) => '<div class="bt-half"><span class="bt-hn"><b>队伍' + (NUM_CN[i] || i + 1) + '</b><small>' + hf.score + '</small></span>' +
+            btAvatars(hf.roles, roleMap) + btBuff({ name: hf.buff, icon: hf.icon, desc: hf.desc, quality: hf.quality }) + '</div>').join('')
+          return '<div class="bt-ch"><div class="bt-chh">' + (c.rank ? '<span class="bt-rank">' + h(c.rank) + '</span>' : '') +
+            '<span class="bt-chname">' + (c.id ? c.id + ' ' : '') + h(c.name) + '<small>挑战分数 ' + c.score + '</small></span></div>' + halves + '</div>'
+        }).join('') + '</div>'
+    }
+    function viewMatrixBattle(d) {
+      if (!d.unlocked) return '<div class="card"><div class="empty">终焉矩阵还没解锁。</div></div>'
+      const roleMap = d.roleMap || {}
+      const left = d.seasonEnd ? d.seasonEnd - Date.now() : 0
+      const prog = d.bossCount ? d.passBoss + ' / ' + d.bossCount : (d.round ? '第 ' + d.round + ' 轮' : '—')
+      const top = '<div class="card"><div class="ct">奇点扩张' + (d.cycle ? ' · 第 ' + d.cycle + ' 期' : '') + '<span>' + (left > 0 ? '还剩 ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>' +
+        '<div class="bt-mtop"><div class="bt-sum"><small>累计积分</small><b class="mt ' + matrixTier(d.score) + '">' + d.score + '</b></div>' +
+        '<div class="bt-mprog"><small>挑战进度</small><b>' + h(prog) + '</b></div></div></div>'
+      if (!d.teams.length) return top + '<div class="card"><div class="empty">本期还没有挑战记录</div></div>'
+      const rows = d.teams.map((t, i) => {
+        const buff = (t.buffs && t.buffs[0]) || null
+        return '<div class="bt-mteam"><span class="bt-midx">' + String(i + 1).padStart(2, '0') + '</span>' + btAvatars(t.roles, roleMap) +
+          btBuff(buff) + '<span class="bt-mbuff">' + h((buff && buff.name) || '') + '</span>' +
+          '<span class="bt-mmeta"><b>第' + t.round + '轮</b>' + t.passBoss + '/' + t.bossCount + '</span>' +
+          '<span class="bt-mscore">+' + t.score + '</span></div>'
+      }).join('')
+      return top + '<div class="card"><div class="ct">挑战队伍<span>' + d.teams.length + ' 支</span></div>' + rows + '</div>'
     }
     function viewSign() {
       const s = st.sign || {}
@@ -3080,11 +3253,24 @@
         else { msgs.today = '登录失败：' + ((r && r.error) || '网络错误'); render() }
       }
       else if (act === 'reload') { msgs.today = ''; await refreshState(true); render() }
+      else if (act === 'battle') {
+        const k = t.dataset.k
+        if (!k) return
+        battle = k
+        battleErr = ''
+        render()
+        loadBattleView(k, false)
+      }
+      else if (act === 'battle-back') { battle = null; battleErr = ''; render() }
+      else if (act === 'battle-reload') { if (battle && battleBusy !== battle) loadBattleView(battle, true) }
       else if (act === 'sign') doSign()
       else if (act === 'logout') {
         if (!window.confirm('退出库街区登录？本机保存的 token 会被删除。')) return
         try { await api('logout', {}) } catch {}
         msgs.today = ''
+        battle = null
+        battleErr = ''
+        battleData = { tower: null, slash: null, matrix: null }
         await refreshState(false)
         render()
       }
