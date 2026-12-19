@@ -352,6 +352,26 @@ test('预设：块开关影响提示词，导入/切换接口可用', async () =
   assert.equal(sel.body.currentId, imported.body.id)
 })
 
+test('备份：导出包含对话/设置且不含 API Key，导入到新目录可恢复', async () => {
+  const { gal } = makeGal()
+  await call(gal, '/chats/new', { method: 'POST', body: { cardId: 'dania' } })
+  const exported = await call(gal, '/backup/export')
+  assert.equal(exported.body.ok, true)
+  assert.equal(exported.body.data.format, 'dania-galgame-backup')
+  assert.ok(exported.body.data.chats.length >= 1)
+  assert.ok(exported.body.data.settings)
+  assert.ok(exported.body.data.connections.every((c) => c.apiKey === ''))
+
+  const { gal: gal2 } = makeGal()
+  const imported = await call(gal2, '/backup/import', { method: 'POST', body: { data: exported.body.data } })
+  assert.equal(imported.body.ok, true)
+  assert.ok(imported.body.counts.chats >= 1)
+  const chats = await call(gal2, '/chats')
+  assert.ok(chats.body.chats.length >= 1)
+  const settings = await call(gal2, '/status')
+  assert.equal(settings.body.ok, true)
+})
+
 test('连接缺 Key / 缺地址时给可读错误', async () => {
   const { gal } = makeGal()
   const bad = await call(gal, '/connections', { method: 'POST', body: { name: 'x', apiType: 'openai_compatible', baseUrl: '', apiKey: '', model: 'm' } })

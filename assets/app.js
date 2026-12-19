@@ -1796,6 +1796,12 @@
   // 模型走 /dsh-dania/api/galgame；角色卡/立绘/背景/音乐来自素材库
   // -------------------------------------------------------------------------
   const GALGAME_API = BASE + '/api/galgame'
+  const GALGAME_FONTS = {
+    sans: '"PingFang SC","Microsoft YaHei",system-ui,sans-serif',
+    serif: '"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif',
+    round: '"YouYuan","Yuanti SC","PingFang SC",sans-serif',
+    kai: '"KaiTi","STKaiti","Kaiti SC",serif',
+  }
 
   const GALGAME_CSS = [
     '.gg{position:fixed;left:50%;top:calc(50% + 16px);transform:translate(-50%,-50%) scale(.97);z-index:2147482950;display:flex;flex-direction:column;',
@@ -1895,6 +1901,11 @@
     'background:rgba(10,10,24,var(--gg-box,.86));border:1px solid rgba(255,143,190,.35);box-shadow:0 16px 40px rgba(0,0,0,.5)}',
     '.gg-name{font-size:13px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px;min-height:18px}',
     '.gg-name.you{-webkit-text-fill-color:#9fb0cf;color:#9fb0cf;background:none}',
+    '.gg-dialog.skin-classic{background:rgba(10,10,24,var(--gg-box,.86));border:1px solid rgba(255,143,190,.35)}',
+    '.gg-dialog.skin-glass-dark{background:rgba(10,10,24,var(--gg-box,.86));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px)}',
+    '.gg-dialog.skin-glass-light{background:rgba(246,242,255,calc(var(--gg-box,.86)*.95));border:1px solid rgba(255,255,255,.55)}',
+    '.gg-dialog.skin-glass-light .gg-text{color:#2a2233}',
+    '.gg-dialog.skin-glass-light .gg-name{-webkit-text-fill-color:#a04c7a;color:#a04c7a;background:none}',
     '.gg-text{font-size:15px;line-height:1.9;color:#f4eef8;min-height:28px;white-space:pre-wrap;word-break:break-word}',
     '.gg-text.thinking{color:#c78aa9;letter-spacing:.1em}',
     '.gg-more{position:absolute;right:12px;bottom:8px;font-size:12px;color:#ffb3d4;opacity:0;transition:opacity .2s}',
@@ -1953,6 +1964,14 @@
     '.gg-psblock .ps-bhead button{padding:1px 7px;border-radius:6px;border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;font:inherit;font-size:10px;cursor:pointer;flex:none}',
     '.gg-psblock textarea{width:100%;min-height:50px;margin-top:6px;padding:7px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.2);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;line-height:1.6;box-sizing:border-box;resize:vertical}',
     '.gg-psblock .ps-marker{font-size:10.5px;color:#8fa3c8;margin-top:4px}',
+    '.gg-libgroup{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}',
+    '.gg-libgroup > b{width:100%;font-size:11px;color:#ffb3d4;font-weight:500;letter-spacing:.1em}',
+    '.gg-libitem{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:10px;color:#cfd8f0}',
+    '.gg-libitem img{width:84px;height:58px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,143,190,.25);background:rgba(6,8,18,.6);display:block}',
+    '.gg-libitem.sprite img{height:72px;object-fit:contain;background:rgba(255,255,255,.03)}',
+    '.gg-libitem span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-libmusic button{margin:0 5px 5px 0;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;font:inherit;font-size:11px;cursor:pointer}',
+    '.gg-libmusic button:hover{background:rgba(255,143,190,.18)}',
     '.gg-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
     '.gg-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
     '.gg-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
@@ -1980,6 +1999,7 @@
       '<button data-t="cards"><span>角色</span><small>Heroine</small></button>' +
       '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
       '<button data-t="presets"><span>预设</span><small>Preset</small></button>' +
+      '<button data-t="library"><span>素材</span><small>Library</small></button>' +
       '<button data-t="debug"><span>调试台</span><small>Console</small></button>' +
       '</div>' +
       '<div class="gg-thint"><span class="gg-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
@@ -2008,6 +2028,9 @@
       '<div class="row"><span>文字速度</span><input class="gs-speed" type="number" min="0" max="120" step="1"><span class="hint">ms/字，0 = 瞬间</span></div>' +
       '<div class="row"><span>自动播放间隔</span><input class="gs-autodelay" type="number" min="0.2" max="10" step="0.2"><span class="hint">秒</span></div>' +
       '<div class="row"><span>台词字号</span><input class="gs-fontsize" type="number" min="12" max="22" step="1"><span class="hint">px</span></div>' +
+      '<div class="row"><span>对话框皮肤</span><select class="gs-skin"><option value="glass-dark">黑玻璃</option><option value="glass-light">白玻璃</option><option value="classic">经典</option></select></div>' +
+      '<div class="row"><span>台词字体</span><select class="gs-font"><option value="sans">黑体</option><option value="serif">宋体</option><option value="round">圆体</option><option value="kai">楷体</option></select></div>' +
+      '<div class="row"><span>语音时压低 BGM</span><select class="gs-duck"><option value="1">开</option><option value="0">关</option></select></div>' +
       '<div class="row"><span>对话框不透明度</span><input class="gs-opacity" type="number" min="0.2" max="1" step="0.02"></div>' +
       '<div class="row"><span>BGM 音量</span><input class="gs-bgmvol" type="number" min="0" max="1" step="0.05"></div>' +
       '<div class="row"><span>语音朗读</span><select class="gs-voice"><option value="1">开（GPT-SoVITS）</option><option value="0">关</option></select></div>' +
@@ -2030,7 +2053,10 @@
       '<input type="hidden" class="gs-id">' +
       '<div class="btns"><button class="gs-connsave">保存连接</button><button class="gs-conntest">测试连接</button><button class="gs-conndel">删除连接</button></div>' +
       '<div class="msg gs-connmsg"></div>' +
-      '<h4>数据</h4><div class="hint">对话在 ~/.dsh/dania-galgame/chats/current.json；API Key 只留在本机（connections.json），不会被导出。</div>' +
+      '<h4>数据与备份</h4>' +
+      '<div class="hint">对话、角色卡、预设、设置可以打包导出；API Key 只留在本机，不进备份。</div>' +
+      '<div class="btns"><button class="gs-backup">导出备份</button><button class="gs-restore">导入备份</button><input class="gs-restorefile" type="file" accept=".json,application/json" style="display:none"></div>' +
+      '<div class="msg gs-datamsg"></div>' +
       '</div>' +
       // 预设
       '<div class="gg-panel gg-presets"><button class="pclose">×</button><h3>预设 · Preset</h3>' +
@@ -2072,6 +2098,13 @@
       '<div class="btns"><button class="cd-save">保存角色卡</button><button class="cd-delete">删除（恢复素材卡）</button></div>' +
       '<div class="msg cd-msg"></div>' +
       '</div>' +
+      // 素材库
+      '<div class="gg-panel gg-library"><button class="pclose">×</button><h3>素材库 · Library</h3>' +
+      '<div class="hint gg-libinfo">来自 AnimaVN 素材副本与主题自带，只读。</div>' +
+      '<h4>角色立绘</h4><div class="gg-libsprites"></div>' +
+      '<h4>背景</h4><div class="gg-libscenes"></div>' +
+      '<h4>音乐</h4><div class="gg-libmusic"></div>' +
+      '</div>' +
       '</div>'
     root.appendChild(el)
 
@@ -2092,6 +2125,7 @@
     const savesEl = q('.gg-saves')
     const cardEditorEl = q('.gg-cardeditor')
     const presetEl = q('.gg-presets')
+    const libraryEl = q('.gg-library')
     const titleEl = q('.gg-titlescreen')
     const selectEl = q('.gg-select')
     const cardGrid = q('.gg-cardgrid')
@@ -2100,7 +2134,7 @@
     let chat = { cardId: 'dania', messages: [], scene: '', sprite: '', updatedAt: 0 }
     let cards = []
     let status = null
-    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35, voiceEnabled: true, voiceVolume: 1, voiceSpeed: 1 }
+    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35, voiceEnabled: true, voiceVolume: 1, voiceSpeed: 1, boxSkin: 'glass-dark', textFont: 'sans', duckMusic: true, maxContext: 16384 }
     let activeCard = null
     let selectedCardId = 'dania'
     let loaded = false
@@ -2246,9 +2280,18 @@
       updateMore()
       if (autoPlay && queue.length > 0) scheduleAuto()
     }
+    function bgmTargetVolume(duck) {
+      const base = Number(settings.bgmVolume)
+      const vol = Number.isFinite(base) ? Math.max(0, Math.min(1, base)) : 0.35
+      return settings.duckMusic !== false && duck ? vol * 0.35 : vol
+    }
+    function applyBgmVolume(duck) {
+      if (baseAudio) baseAudio.volume = bgmTargetVolume(duck)
+    }
     function stopVoice() {
       if (voiceAudio) { try { voiceAudio.pause() } catch {} }
       voiceAudio = null
+      applyBgmVolume(false)
     }
     async function speakLine(text) {
       if (!settings.voiceEnabled) return
@@ -2262,6 +2305,10 @@
         const audio = new Audio(data.url)
         audio.volume = Math.max(0, Math.min(1, vol))
         voiceAudio = audio
+        applyBgmVolume(true)
+        const release = () => { if (voiceAudio === audio) { voiceAudio = null; applyBgmVolume(false) } }
+        audio.onended = release
+        audio.onerror = release
         audio.play().catch(() => {})
       } catch (err) { /* 语音失败不打断对话 */ }
     }
@@ -2323,11 +2370,11 @@
     }
     function applySettingsToUi() {
       dialog.style.setProperty('--gg-box', String(Number(settings.boxOpacity) || 0.86))
+      dialog.classList.remove('skin-classic', 'skin-glass-dark', 'skin-glass-light')
+      dialog.classList.add('skin-' + (['classic', 'glass-dark', 'glass-light'].includes(settings.boxSkin) ? settings.boxSkin : 'glass-dark'))
       textEl.style.fontSize = (Number(settings.fontSize) || 15) + 'px'
-      if (baseAudio) {
-        const vol = Number(settings.bgmVolume)
-        baseAudio.volume = Number.isFinite(vol) ? Math.max(0, Math.min(1, vol)) : 0.35
-      }
+      textEl.style.fontFamily = GALGAME_FONTS[settings.textFont] || GALGAME_FONTS.sans
+      if (baseAudio) baseAudio.volume = bgmTargetVolume(!!voiceAudio)
     }
 
     async function sendMessage() {
@@ -2635,6 +2682,9 @@
       q('.gs-voicevol').value = String(settings.voiceVolume == null ? 1 : settings.voiceVolume)
       q('.gs-voicespeed').value = String(settings.voiceSpeed == null ? 1 : settings.voiceSpeed)
       q('.gs-maxctx').value = String(settings.maxContext == null ? 16384 : settings.maxContext)
+      q('.gs-skin').value = ['classic', 'glass-dark', 'glass-light'].includes(settings.boxSkin) ? settings.boxSkin : 'glass-dark'
+      q('.gs-font').value = ['serif', 'sans', 'round', 'kai'].includes(settings.textFont) ? settings.textFont : 'sans'
+      q('.gs-duck').value = settings.duckMusic === false ? '0' : '1'
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
     }
     function fillConnectionForm() {
@@ -2715,6 +2765,61 @@
         list.innerHTML = '<div class="hint">读取存档失败：' + esc(String((err && err.message) || err)) + '</div>'
       }
     }
+    // ---- 素材库（角色立绘 / 背景 / 音乐试听）----
+    let libAudio = null
+    let libAudioUrl = ''
+    function stopLibAudio() {
+      if (libAudio) { try { libAudio.pause() } catch {} }
+      libAudio = null
+      libAudioUrl = ''
+      libraryEl.querySelectorAll('[data-libmusic]').forEach((b) => { b.textContent = '▶ ' + (b.dataset.label || '') })
+    }
+    async function openLibrary() {
+      libraryEl.classList.add('on')
+      q('.gg-libinfo').textContent = '正在读取…'
+      try {
+        const lib = await api('/library')
+        const list = lib.cards || []
+        const groups = []
+        for (const c of list) {
+          const sp = c.sprites || []
+          if (!sp.length) continue
+          groups.push('<div class="gg-libgroup"><b>' + esc(c.name) + ' · ' + sp.length + ' 张</b>' +
+            sp.map((s) => '<div class="gg-libitem sprite" title="' + esc(s.label) + '"><img loading="lazy" src="' + esc(s.url) + '" alt=""><span>' + esc(s.label) + '</span></div>').join('') + '</div>')
+        }
+        q('.gg-libsprites').innerHTML = groups.join('') || '<div class="hint">还没有立绘。</div>'
+        const seen = new Set()
+        const scenes = []
+        for (const c of list) for (const s of (c.scenes || [])) if (s.url && !seen.has(s.url)) { seen.add(s.url); scenes.push(s) }
+        q('.gg-libscenes').innerHTML = scenes.map((s) => '<div class="gg-libitem" title="' + esc(s.label) + '"><img loading="lazy" src="' + esc(s.url) + '" alt=""><span>' + esc(s.label) + '</span></div>').join('') || '<div class="hint">还没有背景。</div>'
+        const seenM = new Set()
+        const musics = []
+        for (const c of list) for (const m of (c.bgms || [])) if (m.url && !seenM.has(m.url)) { seenM.add(m.url); musics.push(m) }
+        q('.gg-libmusic').innerHTML = musics.map((m) => '<button data-libmusic="' + esc(m.url) + '" data-label="' + esc(m.label) + '">▶ ' + esc(m.label) + '</button>').join('') || '<div class="hint">还没有音乐。</div>'
+        q('.gg-libinfo').textContent = '共 ' + list.length + ' 张角色卡 · ' + scenes.length + ' 张背景 · ' + musics.length + ' 首音乐（只读；点音乐试听，再点暂停）'
+      } catch (err) {
+        q('.gg-libinfo').textContent = '读取失败：' + String((err && err.message) || err)
+      }
+    }
+    libraryEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-libmusic]')
+      if (!btn) return
+      const url = btn.dataset.libmusic
+      if (libAudio && libAudioUrl === url) {
+        if (libAudio.paused) { libAudio.play().catch(() => {}); btn.textContent = '⏸ ' + (btn.dataset.label || '') }
+        else { libAudio.pause(); btn.textContent = '▶ ' + (btn.dataset.label || '') }
+        return
+      }
+      stopLibAudio()
+      libAudio = new Audio(url)
+      libAudioUrl = url
+      libAudio.loop = true
+      const vol = Number(settings.bgmVolume)
+      libAudio.volume = Number.isFinite(vol) ? Math.max(0, Math.min(1, vol)) : 0.35
+      libAudio.play().catch(() => {})
+      btn.textContent = '⏸ ' + (btn.dataset.label || '')
+    })
+
     // ---- 预设（块开关 / 排序 / 编辑 / 导入） ----
     let presetData = null
     async function togglePresets(force) {
@@ -2832,7 +2937,7 @@
     }
 
     function bindPanels() {
-      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl, presetEl]) {
+      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl, presetEl, libraryEl]) {
         const close = panel.querySelector('.pclose')
         if (close) close.addEventListener('click', () => panel.classList.remove('on'))
       }
@@ -3007,6 +3112,8 @@
         toggleSettings(true)
       } else if (action === 'presets') {
         togglePresets(true)
+      } else if (action === 'library') {
+        openLibrary()
       } else if (action === 'debug') {
         toggleDebug(true)
       }
@@ -3091,6 +3198,9 @@
           voiceVolume: Number(q('.gs-voicevol').value),
           voiceSpeed: Number(q('.gs-voicespeed').value),
           maxContext: Number(q('.gs-maxctx').value),
+          boxSkin: q('.gs-skin').value,
+          textFont: q('.gs-font').value,
+          duckMusic: q('.gs-duck').value === '1',
         })
         settings = data.settings
         applySettingsToUi()
@@ -3150,6 +3260,44 @@
         showMsg('.gs-connmsg', '删除失败：' + String((err && err.message) || err))
       }
     })
+    q('.gs-backup').addEventListener('click', async () => {
+      try {
+        const data = await api('/backup/export')
+        const blob = new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'dania-galgame-backup-' + new Date().toISOString().slice(0, 10) + '.json'
+        document.body.appendChild(a)
+        a.click()
+        setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url) } catch {} }, 1500)
+        showMsg('.gs-datamsg', '已导出备份（不含 API Key）。', true)
+      } catch (err) {
+        showMsg('.gs-datamsg', '导出失败：' + String((err && err.message) || err))
+      }
+    })
+    q('.gs-restore').addEventListener('click', () => q('.gs-restorefile').click())
+    q('.gs-restorefile').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0]
+      e.target.value = ''
+      if (!file) return
+      try {
+        const text = await file.text()
+        const parsed = JSON.parse(text)
+        const data = parsed && parsed.data && parsed.format === 'dania-galgame-backup' ? parsed.data : parsed
+        const res = await postJson('/backup/import', { data })
+        showMsg('.gs-datamsg', '已导入：对话 ' + res.counts.chats + ' · 角色卡 ' + res.counts.cards + ' · 预设 ' + res.counts.presets + ' · 连接 ' + res.counts.connections, true)
+        await refreshStatus()
+        const [lib, c] = await Promise.all([api('/library'), api('/chat')])
+        cards = lib.cards || []
+        chat = c.chat || chat
+        if (activeCard) activeCard = cards.find((x) => x.id === activeCard.id) || cards[0] || activeCard
+        renderTitle()
+        if (screen === 'select') renderSelect()
+      } catch (err) {
+        showMsg('.gs-datamsg', '导入失败：' + String((err && err.message) || err))
+      }
+    })
 
     // 拖动标题栏
     const head = q('.gg-head')
@@ -3191,6 +3339,7 @@
       clearAuto()
       stopMusic()
       stopVoice()
+      stopLibAudio()
       try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
     }
     return { open, close, isOpen: isOn }
