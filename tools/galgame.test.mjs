@@ -327,6 +327,31 @@ test('提示词组装：宏、世界书命中、Token 预算裁剪', () => {
   assert.ok(applyMacros('{{char}} 和 {{user}} 的 {{random:甲,乙}}', { char: 'A', user: 'B' }).includes('A'))
 })
 
+test('预设：块开关影响提示词，导入/切换接口可用', async () => {
+  const { gal } = makeGal()
+  const got = await call(gal, '/presets')
+  assert.equal(got.body.ok, true)
+  assert.ok(got.body.preset.prompts.length > 0)
+  const before = await call(gal, '/debug?cardId=dania')
+  assert.match(before.body.system, /视觉小说（galgame）式的角色扮演/)
+
+  const preset = JSON.parse(JSON.stringify(got.body.preset))
+  const main = preset.prompts.find((p) => p.identifier === 'main')
+  main.enabled = false
+  const orderItem = preset.prompt_order[0].order.find((o) => o.identifier === 'main')
+  orderItem.enabled = false
+  const saved = await call(gal, '/presets/save', { method: 'POST', body: { id: got.body.currentId, preset } })
+  assert.equal(saved.body.ok, true)
+  const after = await call(gal, '/debug?cardId=dania')
+  assert.doesNotMatch(after.body.system, /视觉小说（galgame）式的角色扮演/)
+  assert.match(after.body.system, /立绘|表情/)
+
+  const imported = await call(gal, '/presets/import', { method: 'POST', body: { name: 'x', data: Buffer.from(JSON.stringify(preset)).toString('base64') } })
+  assert.ok(imported.body.id.startsWith('preset-'))
+  const sel = await call(gal, '/presets/select', { method: 'POST', body: { id: imported.body.id } })
+  assert.equal(sel.body.currentId, imported.body.id)
+})
+
 test('连接缺 Key / 缺地址时给可读错误', async () => {
   const { gal } = makeGal()
   const bad = await call(gal, '/connections', { method: 'POST', body: { name: 'x', apiType: 'openai_compatible', baseUrl: '', apiKey: '', model: 'm' } })

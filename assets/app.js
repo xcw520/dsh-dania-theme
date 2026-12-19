@@ -1941,6 +1941,18 @@
     '.gg-cardeditor .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
     '.gg-cardeditor .row > span{flex:none;width:104px;color:#9fb0cf}',
     '.gg-cardeditor input{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-presets .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
+    '.gg-presets .row > span{flex:none;width:104px;color:#9fb0cf}',
+    '.gg-presets select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-presets select option{background:#141228}',
+    '.gg-psblock{border:1px solid rgba(255,143,190,.2);border-radius:10px;background:rgba(255,255,255,.02);padding:8px 10px;margin-bottom:8px}',
+    '.gg-psblock .ps-bhead{display:flex;align-items:center;gap:6px;font-size:12px;color:#ffd6e8}',
+    '.gg-psblock .ps-bhead label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden}',
+    '.gg-psblock .ps-bhead input[type=checkbox]{flex:none;width:auto;margin:0}',
+    '.gg-psblock .ps-bhead small{color:#b58da6;font-size:10px;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-psblock .ps-bhead button{padding:1px 7px;border-radius:6px;border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;font:inherit;font-size:10px;cursor:pointer;flex:none}',
+    '.gg-psblock textarea{width:100%;min-height:50px;margin-top:6px;padding:7px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.2);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;line-height:1.6;box-sizing:border-box;resize:vertical}',
+    '.gg-psblock .ps-marker{font-size:10.5px;color:#8fa3c8;margin-top:4px}',
     '.gg-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
     '.gg-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
     '.gg-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
@@ -1967,6 +1979,7 @@
       '<button data-t="load"><span>读档</span><small>Load</small></button>' +
       '<button data-t="cards"><span>角色</span><small>Heroine</small></button>' +
       '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
+      '<button data-t="presets"><span>预设</span><small>Preset</small></button>' +
       '<button data-t="debug"><span>调试台</span><small>Console</small></button>' +
       '</div>' +
       '<div class="gg-thint"><span class="gg-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
@@ -2019,6 +2032,14 @@
       '<div class="msg gs-connmsg"></div>' +
       '<h4>数据</h4><div class="hint">对话在 ~/.dsh/dania-galgame/chats/current.json；API Key 只留在本机（connections.json），不会被导出。</div>' +
       '</div>' +
+      // 预设
+      '<div class="gg-panel gg-presets"><button class="pclose">×</button><h3>预设 · Preset</h3>' +
+      '<div class="row"><span>当前预设</span><select class="ps-select"></select></div>' +
+      '<div class="hint ps-info"></div>' +
+      '<div class="btns"><button class="ps-save">保存预设</button><button class="ps-import">导入预设</button><input class="ps-importfile" type="file" accept=".json,application/json" style="display:none"><button class="ps-reset">恢复默认</button><button class="ps-delete">删除预设</button></div>' +
+      '<div class="ps-blocks"></div>' +
+      '<div class="msg ps-msg"></div>' +
+      '</div>' +
       // 调试台
       '<div class="gg-panel gg-debug"><button class="pclose">×</button><h3>调试台 · Console</h3>' +
       '<div class="row gs-dbgmeta"></div>' +
@@ -2070,6 +2091,7 @@
     const debugEl = q('.gg-debug')
     const savesEl = q('.gg-saves')
     const cardEditorEl = q('.gg-cardeditor')
+    const presetEl = q('.gg-presets')
     const titleEl = q('.gg-titlescreen')
     const selectEl = q('.gg-select')
     const cardGrid = q('.gg-cardgrid')
@@ -2693,8 +2715,124 @@
         list.innerHTML = '<div class="hint">读取存档失败：' + esc(String((err && err.message) || err)) + '</div>'
       }
     }
+    // ---- 预设（块开关 / 排序 / 编辑 / 导入） ----
+    let presetData = null
+    async function togglePresets(force) {
+      const on = typeof force === 'boolean' ? force : !presetEl.classList.contains('on')
+      presetEl.classList.toggle('on', on)
+      if (on) refreshPresets().catch((err) => showMsg('.ps-msg', '读取预设失败：' + String((err && err.message) || err)))
+    }
+    async function refreshPresets() {
+      presetData = await api('/presets')
+      renderPreset()
+    }
+    function renderPreset() {
+      if (!presetData) return
+      const sel = q('.ps-select')
+      sel.innerHTML = (presetData.presets || []).map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + '（' + p.blocks + ' 块）' + (p.id === presetData.currentId ? ' · 当前' : '') + '</option>').join('')
+      sel.value = presetData.currentId
+      const P = presetData.preset
+      q('.ps-info').textContent = P ? ('当前：' + (P.name || '') + ' · ' + P.prompt_order[0].order.length + ' 块（勾选启用，▲▼ 调顺序；标记块的内容由角色卡/世界书/画面指令自动生成）') : ''
+      const byId = new Map((P?.prompts || []).map((p) => [p.identifier, p]))
+      q('.ps-blocks').innerHTML = (P?.prompt_order[0].order || []).map((item, idx) => {
+        const def = byId.get(item.identifier) || { name: item.identifier, marker: true, content: '' }
+        return '<div class="gg-psblock" data-idx="' + idx + '" data-ident="' + esc(item.identifier) + '">' +
+          '<div class="ps-bhead"><label><input type="checkbox" class="ps-enabled"' + (item.enabled !== false ? ' checked' : '') + '>' + esc(def.name || item.identifier) + ' <small>' + esc(item.identifier) + '</small></label>' +
+          '<button class="ps-up" title="上移">▲</button><button class="ps-down" title="下移">▼</button></div>' +
+          (def.marker ? '<div class="ps-marker">自动内容（角色卡 / 世界书 / 画面指令）</div>' : '<textarea class="ps-content" spellcheck="false">' + esc(def.content || '') + '</textarea>') +
+          '</div>'
+      }).join('')
+    }
+    function syncPresetFromDom() {
+      if (!presetData || !presetData.preset) return
+      const P = presetData.preset
+      const byId = new Map(P.prompts.map((p) => [p.identifier, p]))
+      presetEl.querySelectorAll('.gg-psblock').forEach((block) => {
+        const idx = Number(block.dataset.idx)
+        const ident = block.dataset.ident
+        const item = P.prompt_order[0].order[idx]
+        if (!item) return
+        const cb = block.querySelector('.ps-enabled')
+        if (cb) item.enabled = cb.checked
+        const def = byId.get(ident)
+        if (def) {
+          if (cb) def.enabled = cb.checked
+          const ta = block.querySelector('.ps-content')
+          if (ta) def.content = ta.value
+        }
+      })
+    }
+    async function savePreset() {
+      syncPresetFromDom()
+      try {
+        await postJson('/presets/save', { id: presetData.currentId, preset: presetData.preset })
+        showMsg('.ps-msg', '预设已保存。', true)
+        await refreshPresets()
+        showMsg('.ps-msg', '预设已保存。', true)
+      } catch (err) {
+        showMsg('.ps-msg', '保存失败：' + String((err && err.message) || err))
+      }
+    }
+    function bindPresetEvents() {
+      presetEl.addEventListener('change', async (e) => {
+        if (!e.target.closest('.ps-select')) return
+        try {
+          await postJson('/presets/select', { id: q('.ps-select').value })
+          await refreshPresets()
+          showMsg('.ps-msg', '已切换预设。', true)
+        } catch (err) { showMsg('.ps-msg', '切换失败：' + String((err && err.message) || err)) }
+      })
+      presetEl.addEventListener('click', async (e) => {
+        const up = e.target.closest('.ps-up')
+        const down = e.target.closest('.ps-down')
+        if (up || down) {
+          syncPresetFromDom()
+          const block = e.target.closest('.gg-psblock')
+          const idx = Number(block.dataset.idx)
+          const order = presetData.preset.prompt_order[0].order
+          const j = up ? idx - 1 : idx + 1
+          if (j >= 0 && j < order.length) {
+            const t = order[idx]; order[idx] = order[j]; order[j] = t
+            renderPreset()
+          }
+          return
+        }
+        if (e.target.closest('.ps-save')) { savePreset(); return }
+        if (e.target.closest('.ps-import')) { q('.ps-importfile').click(); return }
+        if (e.target.closest('.ps-reset')) {
+          if (!presetData || !presetData.currentId) return
+          try {
+            await postJson('/presets/reset', { id: presetData.currentId })
+            await refreshPresets()
+            showMsg('.ps-msg', '已恢复默认块。', true)
+          } catch (err) { showMsg('.ps-msg', '恢复失败：' + String((err && err.message) || err)) }
+          return
+        }
+        if (e.target.closest('.ps-delete')) {
+          if (!presetData || !presetData.currentId) return
+          try {
+            await postJson('/presets/delete', { id: presetData.currentId })
+            await refreshPresets()
+            showMsg('.ps-msg', '已删除预设。', true)
+          } catch (err) { showMsg('.ps-msg', '删除失败：' + String((err && err.message) || err)) }
+        }
+      })
+      q('.ps-importfile').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0]
+        e.target.value = ''
+        if (!file) return
+        try {
+          const data = await readFileBase64(file)
+          const res = await postJson('/presets/import', { name: file.name.replace(/\.json$/i, ''), data })
+          try { await postJson('/presets/select', { id: res.id }) } catch {}
+          await refreshPresets()
+          showMsg('.ps-msg', '已导入预设。', true)
+        } catch (err) { showMsg('.ps-msg', '导入失败：' + String((err && err.message) || err)) }
+      })
+    }
+
     function bindPanels() {
-      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl]) {
+      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl, presetEl]) {
         const close = panel.querySelector('.pclose')
         if (close) close.addEventListener('click', () => panel.classList.remove('on'))
       }
@@ -2867,6 +3005,8 @@
         toggleSaves(true)
       } else if (action === 'settings') {
         toggleSettings(true)
+      } else if (action === 'presets') {
+        togglePresets(true)
       } else if (action === 'debug') {
         toggleDebug(true)
       }
@@ -3033,6 +3173,7 @@
     })
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() } })
     bindPanels()
+    bindPresetEvents()
 
     async function open() {
       el.classList.add('on')
