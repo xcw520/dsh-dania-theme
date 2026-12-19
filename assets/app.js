@@ -1792,64 +1792,25 @@
     return { open, close, isOpen: isOn }
   }
   // -------------------------------------------------------------------------
-  // [本地修改] 达妮娅 Galgame（原生前端）：自己画的弹窗 VN，模型走 /dsh-dania/api/galgame
+  // [本地修改] 达妮娅 Galgame（原生前端）：标题页 / 角色选择 / 游戏 / 设置 / 调试台
+  // 模型走 /dsh-dania/api/galgame；角色卡/立绘/背景/音乐来自素材库
   // -------------------------------------------------------------------------
   const GALGAME_API = BASE + '/api/galgame'
-  const GALGAME_EMO = {
-    待机: 'idle', 默认: 'idle', 平静: 'idle',
-    微笑: 'greet', 打招呼: 'greet', 招呼: 'greet', 开心: 'greet', 高兴: 'greet', 友好: 'greet', 笑: 'greet',
-    撒娇: 'grab', 抓住: 'grab', 粘人: 'grab',
-    醒来: 'wake', 迷糊: 'wake',
-    认真: 'read', 看书: 'read',
-    得意: 'idea', 灵光: 'idea', 想到: 'idea', 兴奋: 'idea',
-    贪吃: 'eat', 吃东西: 'eat',
-    调皮: 'bubble', 吹泡泡: 'bubble',
-    难过: 'gloom', 低落: 'gloom', 失落: 'gloom', 沮丧: 'gloom',
-    无聊: 'lock', 捏泡泡纸: 'lock', 放松: 'lock',
-    悠闲: 'drink', 喝水: 'drink',
-    睡觉: 'sleep', 困: 'sleep', 累了: 'sleep',
-    困倦: 'yawn', 打哈欠: 'yawn',
-    疑惑: 'doubt', 怀疑: 'doubt', 不解: 'doubt',
-    吐槽: 'teach', 指: 'teach', 提醒: 'teach',
-    生气: 'angry', 恼火: 'angry',
-    含泪: 'tear', 委屈: 'tear', 想哭: 'tear',
-    慌张: 'panic', 紧张: 'panic', 慌了: 'panic',
-    大哭: 'cry', 哭: 'cry', 崩溃: 'cry',
-    摸鱼: 'tetris', 玩方块: 'tetris', 发呆: 'tetris',
-  }
-  const GALGAME_SCENES = {
-    仲夏午后: 'dania-summer.webp',
-    晨曦的泡: 'dania-dawn.webp',
-    泡影的梦: 'dania-bubble.webp',
-    光影双生: 'dania-twins.webp',
-    绮丽幻梦: 'dania-fantasy.webp',
-  }
-  const GALGAME_MUSIC = {
-    坠入虚无: '坠入虚无.mp3',
-    直到下次再见: '直到下次再见.mp3',
-  }
-  const GALGAME_GREETING = [
-    '[场景:仲夏午后]',
-    '[表情:微笑]',
-    '「漂泊者同学，你终于来了。」',
-    '[表情:调皮]',
-    '「我还以为你把我一个人丢在星炬学院，自己偷偷溜掉呢。……Meow~ 开个玩笑。」',
-    '[表情:待机]',
-    '「那么，今天想聊什么？我待会儿还有事，所以——趁现在，把想说的都说出来吧。」',
-  ].join('\n')
 
   const GALGAME_CSS = [
     '.gg{position:fixed;left:50%;top:calc(50% + 16px);transform:translate(-50%,-50%) scale(.97);z-index:2147482950;display:flex;flex-direction:column;',
-    'width:min(1040px,92vw);height:min(720px,86vh);min-width:520px;min-height:380px;max-width:96vw;max-height:92vh;resize:both;overflow:hidden;',
+    'width:min(1060px,92vw);height:min(730px,86vh);min-width:520px;min-height:380px;max-width:96vw;max-height:92vh;resize:both;overflow:hidden;',
     'border-radius:16px;border:1px solid rgba(255,143,190,.42);outline:none;',
     'background:linear-gradient(160deg,rgba(26,22,50,.98),rgba(8,10,22,.98));box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 36px rgba(211,155,255,.14);',
     'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s ease;',
     'font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#ffe3ef;box-sizing:border-box}',
     '.gg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}',
+    '.gg.max{left:0;top:0;width:100vw;height:100vh;max-width:none;max-height:none;min-width:0;min-height:0;border-radius:0;border:0;resize:none}',
+    '.gg.max.on{transform:none}',
     '.gg::before{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:160px;background:url(' + BASE + '/asset/panel-bg.webp) center 18%/cover;opacity:.16;',
-    '-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);pointer-events:none}',
+    '-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);pointer-events:none;z-index:0}',
     '.gg-head{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:move;user-select:none;',
-    'border-bottom:1px solid rgba(255,143,190,.18);z-index:6}',
+    'border-bottom:1px solid rgba(255,143,190,.18);z-index:9}',
     '.gg-title{display:flex;align-items:baseline;white-space:nowrap}',
     '.gg-title b{font-size:15px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
     '.gg-title small{font-size:9px;letter-spacing:.24em;color:#c78aa9;margin-left:8px}',
@@ -1858,18 +1819,79 @@
     '.gg-who img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
     '.gg-tool{border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;border-radius:8px;padding:2px 8px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
     '.gg-tool:hover{background:rgba(255,143,190,.18)}',
+    '.gg-maxbtn{padding:2px 6px}',
     '.gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:2px;flex:none}',
     '.gg-x:hover{color:#ffd2e5}',
-    '.gg-body{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+    '.gg-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}',
+    '.gg-screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}',
+    '.gg-screen.on{display:flex}',
+    // 标题页
+    '.gg-titlescreen{position:absolute;inset:0;overflow:hidden}',
+    '.gg-tbg{position:absolute;inset:-4%;background:url(' + BASE + '/asset/dania-dawn.webp) center 30%/cover no-repeat;filter:brightness(.62) saturate(.92)}',
+    '.gg-tshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,18,.9) 0%,rgba(6,8,18,.55) 42%,rgba(6,8,18,.12) 100%),linear-gradient(180deg,rgba(6,8,18,.35),rgba(6,8,18,.75))}',
+    '.gg-tlogo{position:absolute;left:6%;top:9%;display:flex;align-items:center;gap:14px;z-index:2}',
+    '.gg-tlogo img{width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,143,190,.55);box-shadow:0 0 24px rgba(255,143,190,.25)}',
+    '.gg-tlogo h2{margin:0;font-size:30px;font-weight:600;letter-spacing:.22em;background:linear-gradient(90deg,#ffd6e8,#c6a4ff 58%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
+    '.gg-tlogo p{margin:6px 0 0;font-size:10px;letter-spacing:.34em;color:#c9a7bb}',
+    '.gg-tmenu{position:absolute;left:7%;top:36%;display:flex;flex-direction:column;gap:6px;z-index:2}',
+    '.gg-tmenu button{display:flex;align-items:baseline;gap:12px;padding:7px 18px 7px 10px;border:0;border-left:2px solid transparent;background:transparent;color:#f1e6f2;cursor:pointer;text-align:left;font-family:inherit;transition:border-color .15s ease,color .15s ease,transform .15s ease}',
+    '.gg-tmenu button:hover{border-left-color:#ff9cc7;color:#ffd6e8;transform:translateX(4px)}',
+    '.gg-tmenu button:disabled{opacity:.35;cursor:default;transform:none;border-left-color:transparent}',
+    '.gg-tmenu button span{font-size:20px;letter-spacing:.14em}',
+    '.gg-tmenu button small{font-size:10px;letter-spacing:.16em;color:#b58da6;text-transform:uppercase}',
+    '.gg-thint{position:absolute;right:5%;bottom:7%;z-index:2;display:flex;flex-direction:column;gap:8px;align-items:flex-end;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,143,190,.25);background:rgba(8,10,22,.66);backdrop-filter:blur(6px);font-size:12px;color:#e6d9ea}',
+    '.gg-thint button{margin-top:2px;padding:5px 14px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-thint button:hover{background:rgba(255,143,190,.2)}',
+    // 角色选择
+    '.gg-select{background:linear-gradient(160deg,rgba(18,16,38,.96),rgba(8,10,22,.98))}',
+    '.gg-phead{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,143,190,.16)}',
+    '.gg-phead .gg-back{border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;border-radius:8px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-phead .gg-back:hover{background:rgba(255,143,190,.18)}',
+    '.gg-phead b{font-size:16px;letter-spacing:.2em;color:#ffd6e8}',
+    '.gg-phead .gg-psub{font-size:10px;letter-spacing:.24em;color:#c78aa9;text-transform:uppercase}',
+    '.gg-searchin{margin-left:auto;width:200px;padding:5px 10px;border-radius:9px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.6);color:#fff;font:inherit;font-size:12px;outline:none}',
+    '.gg-searchin:focus{border-color:rgba(255,143,190,.6)}',
+    '.gg-selectbody{flex:1 1 auto;min-height:0;display:flex;gap:14px;padding:14px 16px;overflow:hidden}',
+    '.gg-cardgrid{flex:1 1 auto;min-width:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;align-content:start;padding-right:4px}',
+    '.gg-card{border:1px solid rgba(255,143,190,.22);background:rgba(255,255,255,.03);border-radius:12px;padding:8px;cursor:pointer;text-align:left;color:#f1e6f2;font-family:inherit;overflow:hidden;transition:border-color .15s ease,background .15s ease,transform .15s ease}',
+    '.gg-card:hover{border-color:rgba(255,143,190,.55);background:rgba(255,143,190,.08);transform:translateY(-2px)}',
+    '.gg-card.on{border-color:rgba(255,143,190,.85);box-shadow:0 0 0 1px rgba(255,143,190,.35),0 0 18px rgba(255,143,190,.2);background:rgba(255,143,190,.1)}',
+    '.gg-cardimg{height:120px;border-radius:9px;background:rgba(6,8,18,.6) center/contain no-repeat;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:6px}',
+    '.gg-cardimg img{max-width:100%;max-height:100%;object-fit:contain;display:block}',
+    '.gg-card b{display:block;font-size:13px;color:#ffe3ef;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-card small{display:block;margin-top:2px;font-size:10px;color:#b58da6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-carddetail{width:270px;flex:none;display:flex;flex-direction:column;gap:8px;border-left:1px solid rgba(255,143,190,.14);padding-left:14px;overflow-y:auto}',
+    '.gg-davatar{width:96px;height:96px;border-radius:14px;border:1px solid rgba(255,143,190,.45);object-fit:cover;background:rgba(6,8,18,.6)}',
+    '.gg-dname{margin:2px 0 0;font-size:20px;letter-spacing:.14em;color:#ffe3ef;font-weight:600}',
+    '.gg-dmeta{font-size:11px;color:#b58da6}',
+    '.gg-dtags{display:flex;flex-wrap:wrap;gap:5px}',
+    '.gg-dtags span{padding:1px 7px;border-radius:6px;border:1px solid rgba(255,143,190,.35);background:rgba(255,143,190,.08);color:#ffb3d4;font-size:10px}',
+    '.gg-dnotes{margin:0;font-size:11.5px;line-height:1.8;color:#cfd8f0;white-space:pre-wrap;word-break:break-word}',
+    '.gg-dstats{font-size:11px;color:#9fb0cf}',
+    '.gg-dbtns{display:flex;gap:8px;margin-top:auto;padding-top:8px}',
+    '.gg-dbtns button{flex:1;padding:8px 0;border-radius:9px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.12);color:#ffd2e5;font:inherit;font-size:12px;cursor:pointer}',
+    '.gg-dbtns button:hover{background:rgba(255,143,190,.22)}',
+    // 游戏页
+    '.gg-game{display:none;flex-direction:column}',
+    '.gg-game.on{display:flex}',
+    '.gg-gamebar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;background:rgba(10,12,24,.92);border-bottom:1px solid rgba(255,143,190,.12);font-size:11px;color:#cfd8f0}',
+    '.gg-gamename{font-size:12.5px;letter-spacing:.14em;color:#ffd6e8}',
+    '.gg-gameinfo{font-size:10px;color:#9fb0cf;margin-left:8px}',
+    '.gg-gameact{display:flex;gap:6px;align-items:center}',
+    '.gg-gameact button{border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer}',
+    '.gg-gameact button:hover{background:rgba(255,143,190,.18)}',
+    '.gg-gameact button.on{border-color:rgba(255,143,190,.8);background:rgba(255,143,190,.2);color:#fff}',
     '.gg-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#0a0b12;cursor:pointer}',
-    '.gg-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(7px) brightness(.5) saturate(.85);transform:scale(1.06);opacity:0;transition:opacity .6s ease}',
+    '.gg-bg{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:brightness(.78) saturate(.95);transform:scale(1.03);opacity:0;transition:opacity .5s ease}',
     '.gg-bg.on{opacity:1}',
-    '.gg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,22,.12) 0%,rgba(8,10,22,.02) 42%,rgba(8,10,22,.74) 100%);pointer-events:none}',
-    '.gg-sprite{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);max-height:84%;max-width:58%;object-fit:contain;',
+    '.gg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,22,.18) 0%,rgba(8,10,22,.02) 42%,rgba(8,10,22,.66) 100%);pointer-events:none}',
+    '.gg-sprite{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-height:88%;max-width:72%;object-fit:contain;',
     'filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:none;user-select:none}',
     '.gg-sprite.on{opacity:1}',
+    '.gg-sprite.bump{animation:ggbump .28s ease}',
+    '@keyframes ggbump{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) translateY(-8px) scale(1.02)}100%{transform:translateX(-50%) scale(1)}}',
     '.gg-dialog{position:absolute;left:4%;right:4%;bottom:3%;min-height:94px;padding:14px 20px 16px;box-sizing:border-box;border-radius:14px;cursor:pointer;',
-    'background:linear-gradient(180deg,rgba(14,12,32,.84),rgba(8,8,20,.92));border:1px solid rgba(255,143,190,.35);box-shadow:0 16px 40px rgba(0,0,0,.5)}',
+    'background:rgba(10,10,24,var(--gg-box,.86));border:1px solid rgba(255,143,190,.35);box-shadow:0 16px 40px rgba(0,0,0,.5)}',
     '.gg-name{font-size:13px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px;min-height:18px}',
     '.gg-name.you{-webkit-text-fill-color:#9fb0cf;color:#9fb0cf;background:none}',
     '.gg-text{font-size:15px;line-height:1.9;color:#f4eef8;min-height:28px;white-space:pre-wrap;word-break:break-word}',
@@ -1878,6 +1900,8 @@
     '.gg-more.on{opacity:.9;animation:ggbob 1.2s ease-in-out infinite}',
     '@keyframes ggbob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}',
     '.gg-bar{flex:none;display:flex;gap:8px;padding:10px 14px;background:rgba(10,12,24,.96);border-top:1px solid rgba(255,143,190,.14);position:relative;z-index:5}',
+    '.gg-bar .gg-auto{padding:8px 10px;border-radius:10px;border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;font:inherit;font-size:11px;cursor:pointer;flex:none}',
+    '.gg-bar .gg-auto.on{background:rgba(255,143,190,.2);border-color:rgba(255,143,190,.75);color:#fff}',
     '.gg-input{flex:1;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.22);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:13px;outline:none}',
     '.gg-input:focus{border-color:rgba(255,143,190,.6)}',
     '.gg-send{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.12);color:#ffd2e5;font:inherit;font-size:12px;cursor:pointer;flex:none}',
@@ -1889,38 +1913,80 @@
     '.gg-logline b{display:block;font-size:11px;letter-spacing:.1em;color:#ffb3d4;font-weight:500;margin-bottom:2px}',
     '.gg-logline.you b{color:#9fb0cf}',
     '.gg-logline span{white-space:pre-wrap;word-break:break-word}',
-    '.gg-settings{position:absolute;inset:0;background:rgba(8,8,20,.96);padding:18px 22px;overflow-y:auto;display:none;z-index:4}',
-    '.gg-settings.on{display:block}',
-    '.gg-settings h4{font-size:12px;letter-spacing:.2em;color:#ffb3d4;font-weight:500;margin:14px 0 8px}',
-    '.gg-settings h4:first-child{margin-top:0}',
-    '.gg-settings .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
-    '.gg-settings .row > span{flex:none;width:92px;color:#9fb0cf}',
+    // 覆盖层（设置 / 调试 / 读档）
+    '.gg-panel{position:absolute;inset:0;background:rgba(8,8,20,.97);padding:18px 22px;overflow-y:auto;display:none;z-index:8}',
+    '.gg-panel.on{display:block}',
+    '.gg-panel h3{margin:0 0 12px;font-size:15px;letter-spacing:.18em;color:#ffd6e8}',
+    '.gg-panel h4{font-size:12px;letter-spacing:.2em;color:#ffb3d4;font-weight:500;margin:14px 0 8px}',
+    '.gg-panel h4:first-of-type{margin-top:0}',
+    '.gg-panel .pclose{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#d99bbb;font-size:20px;cursor:pointer;line-height:1}',
+    '.gg-panel .pclose:hover{color:#ffd2e5}',
+    '.gg-settings .row,.gg-debug .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
+    '.gg-settings .row > span{flex:none;width:104px;color:#9fb0cf}',
     '.gg-settings input,.gg-settings select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
     '.gg-settings input:focus,.gg-settings select:focus{border-color:rgba(255,143,190,.6)}',
     '.gg-settings select option{background:#141228}',
-    '.gg-settings .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
-    '.gg-settings .btns button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
-    '.gg-settings .btns button:hover{background:rgba(255,143,190,.2)}',
-    '.gg-settings .msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}',
-    '.gg-settings .msg.ok{color:#7fe0b0}',
-    '.gg-settings .hint{font-size:11px;color:#8fa3c8;line-height:1.8}',
+    '.gg-panel .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
+    '.gg-panel .btns button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-panel .btns button:hover{background:rgba(255,143,190,.2)}',
+    '.gg-panel .msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}',
+    '.gg-panel .msg.ok{color:#7fe0b0}',
+    '.gg-panel .hint{font-size:11px;color:#8fa3c8;line-height:1.8}',
+    '.gg-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
+    '.gg-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
+    '.gg-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
+    '.gg-saveitem b{display:block;font-size:13px}',
+    '.gg-saveitem small{display:block;margin-top:2px;font-size:10.5px;color:#b58da6}',
   ].join('')
 
   function createGalgame(root, hooks) {
     const el = document.createElement('div')
     el.className = 'gg'
     el.setAttribute('aria-hidden', 'true')
-    el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>星炬学院 · 虚质科学部</small></div>' +
+    el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>ANIMAVN · 视觉小说</small></div>' +
       '<div class="gg-acct"><span class="gg-who"><img src="' + BASE + '/asset/icon.png" alt="">达妮娅</span>' +
-      '<button class="gg-tool gg-setbtn">设置</button><button class="gg-tool gg-logbtn">历史</button><button class="gg-tool gg-resetbtn">重来</button>' +
+      '<button class="gg-tool gg-setbtn">设置</button><button class="gg-tool gg-logbtn">历史</button>' +
+      '<button class="gg-tool gg-maxbtn" title="最大化 / 还原">⤢</button>' +
       '<button class="gg-x" aria-label="关闭">×</button></div></div>' +
       '<div class="gg-body">' +
-      '<div class="gg-stage">' +
-      '<div class="gg-bg"></div><div class="gg-shade"></div>' +
-      '<img class="gg-sprite" alt="达妮娅" src="' + BASE + '/asset/' + SPRITES.idle + '.webp">' +
+      // 标题页
+      '<div class="gg-screen gg-titlescreen" data-screen="title"><div class="gg-tbg"></div><div class="gg-tshade"></div>' +
+      '<div class="gg-tlogo"><img src="' + BASE + '/asset/icon.png" alt=""><div><h2>达妮娅 Galgame</h2><p>STARLIGHT ACADEMY · VIRTUAL NOVEL</p></div></div>' +
+      '<div class="gg-tmenu">' +
+      '<button data-t="continue"><span>继续</span><small>Continue</small></button>' +
+      '<button data-t="new"><span>新的故事</span><small>New Story</small></button>' +
+      '<button data-t="load"><span>读档</span><small>Load</small></button>' +
+      '<button data-t="cards"><span>角色</span><small>Heroine</small></button>' +
+      '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
+      '<button data-t="debug"><span>调试台</span><small>Console</small></button>' +
+      '</div>' +
+      '<div class="gg-thint"><span class="gg-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
+      '</div>' +
+      // 角色选择
+      '<div class="gg-screen gg-select" data-screen="select">' +
+      '<div class="gg-phead"><button class="gg-back">‹ 返回</button><b>角色</b><span class="gg-psub">Heroine</span><input class="gg-searchin" placeholder="搜索名字、作者、版本" spellcheck="false" autocomplete="off"></div>' +
+      '<div class="gg-selectbody"><div class="gg-cardgrid"></div>' +
+      '<div class="gg-carddetail"><img class="gg-davatar" alt=""><h3 class="gg-dname"></h3><div class="gg-dmeta"></div><div class="gg-dtags"></div>' +
+      '<p class="gg-dnotes"></p><div class="gg-dstats"></div><div class="gg-dbtns"><button class="gg-dstart">开始</button></div></div></div>' +
+      '</div>' +
+      // 游戏
+      '<div class="gg-screen gg-game" data-screen="game">' +
+      '<div class="gg-gamebar"><div><span class="gg-gamename"></span><span class="gg-gameinfo"></span></div>' +
+      '<div class="gg-gameact"><button class="gg-gauto">自动</button><button class="gg-gtitle">返回标题</button></div></div>' +
+      '<div class="gg-stage"><div class="gg-bg"></div><div class="gg-shade"></div>' +
+      '<img class="gg-sprite" alt="" src="' + BASE + '/asset/' + SPRITES.idle + '.webp">' +
       '<div class="gg-dialog"><div class="gg-name">达妮娅</div><div class="gg-text"></div><div class="gg-more">▾</div></div>' +
-      '<div class="gg-log"><div class="gg-loglist"></div></div>' +
-      '<div class="gg-settings">' +
+      '<div class="gg-log"><div class="gg-loglist"></div></div></div>' +
+      '<div class="gg-bar"><button class="gg-auto">自动</button><input class="gg-input" placeholder="说点什么……（回车发送）" autocomplete="off" spellcheck="false"><button class="gg-send">发送</button></div>' +
+      '</div>' +
+      // 设置
+      '<div class="gg-panel gg-settings"><button class="pclose">×</button><h3>设置 · Config</h3>' +
+      '<h4>画面与文字</h4>' +
+      '<div class="row"><span>文字速度</span><input class="gs-speed" type="number" min="0" max="120" step="1"><span class="hint">ms/字，0 = 瞬间</span></div>' +
+      '<div class="row"><span>自动播放间隔</span><input class="gs-autodelay" type="number" min="0.2" max="10" step="0.2"><span class="hint">秒</span></div>' +
+      '<div class="row"><span>台词字号</span><input class="gs-fontsize" type="number" min="12" max="22" step="1"><span class="hint">px</span></div>' +
+      '<div class="row"><span>对话框不透明度</span><input class="gs-opacity" type="number" min="0.2" max="1" step="0.02"></div>' +
+      '<div class="row"><span>BGM 音量</span><input class="gs-bgmvol" type="number" min="0" max="1" step="0.05"></div>' +
       '<h4>模型来源</h4>' +
       '<div class="row"><span>来源</span><select class="gs-source"><option value="dsh">DSH 当前会话</option><option value="custom">自定义连接</option></select></div>' +
       '<div class="hint gs-dshinfo">正在读取…</div>' +
@@ -1939,13 +2005,22 @@
       '<div class="msg gs-connmsg"></div>' +
       '<h4>数据</h4><div class="hint">对话在 ~/.dsh/dania-galgame/chats/current.json；API Key 只留在本机（connections.json），不会被导出。</div>' +
       '</div>' +
+      // 调试台
+      '<div class="gg-panel gg-debug"><button class="pclose">×</button><h3>调试台 · Console</h3>' +
+      '<div class="row gs-dbgmeta"></div>' +
+      '<h4>当前系统提示词（System Prompt）</h4><pre class="gg-debugpre gg-dbgsys"></pre>' +
+      '<h4>当前会话</h4><pre class="gg-debugpre gg-dbgchat"></pre>' +
       '</div>' +
-      '<div class="gg-bar"><input class="gg-input" placeholder="说点什么……（回车发送）" autocomplete="off" spellcheck="false"><button class="gg-send">发送</button></div>' +
+      // 读档
+      '<div class="gg-panel gg-saves"><button class="pclose">×</button><h3>读档 · Load</h3>' +
+      '<div class="hint">当前只有单档；多存档位（每段对话独立分格、缩略图）在 P1 里补。这里先列出当前对话。</div>' +
+      '<div class="gg-savelist" style="margin-top:12px"></div>' +
+      '</div>' +
       '</div>'
     root.appendChild(el)
 
     const q = (s) => el.querySelector(s)
-    const stage = q('.gg-stage')
+    const screens = Array.from(el.querySelectorAll('.gg-screen'))
     const bgEl = q('.gg-bg')
     const spriteEl = q('.gg-sprite')
     const dialog = q('.gg-dialog')
@@ -1957,19 +2032,31 @@
     const logEl = q('.gg-log')
     const logList = q('.gg-loglist')
     const settingsEl = q('.gg-settings')
+    const debugEl = q('.gg-debug')
+    const savesEl = q('.gg-saves')
+    const titleEl = q('.gg-titlescreen')
+    const selectEl = q('.gg-select')
+    const cardGrid = q('.gg-cardgrid')
     const isOn = () => el.classList.contains('on')
 
-    let chat = { messages: [], scene: '', sprite: 'idle', updatedAt: 0 }
-    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 800 }
+    let chat = { cardId: 'dania', messages: [], scene: '', sprite: '', updatedAt: 0 }
+    let cards = []
     let status = null
+    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35 }
+    let activeCard = null
+    let selectedCardId = 'dania'
     let loaded = false
-    let queue = []
+    let screen = 'title'
     let busy = false
+    let queue = []
     let typing = null
-    let currentUi = { scene: '仲夏午后', sprite: 'idle' }
+    let currentUi = { scene: '', sprite: '' }
     let musicName = ''
     let baseAudio = null
+    let autoPlay = false
+    let autoTimer = 0
     let resetArmedAt = 0
+    let debugData = null
 
     function esc(value) {
       return String(value == null ? '' : value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -1980,44 +2067,58 @@
       if (!res.ok || !data || data.ok !== true) throw new Error((data && data.error) || ('HTTP ' + res.status))
       return data
     }
-    function emoKey(value) {
-      const v = String(value || '').trim().replace(/[。.!！\s]+$/g, '')
-      if (!v) return ''
-      if (GALGAME_EMO[v]) return GALGAME_EMO[v]
-      if (SPRITES[v]) return v
-      return ''
+    function postJson(path, body) {
+      return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
     }
-    function sceneKey(value) {
+
+    // ---- 素材查找（按当前角色卡） ----
+    function findEntry(list, value) {
       const v = String(value || '').trim()
-      if (!v) return ''
-      if (GALGAME_SCENES[v]) return v
-      for (const k of Object.keys(GALGAME_SCENES)) {
-        if (v.includes(k) || k.includes(v)) return k
+      if (!v || !Array.isArray(list)) return null
+      let hit = list.find((x) => x.label === v)
+      if (!hit) hit = list.find((x) => Array.isArray(x.aliases) && x.aliases.includes(v))
+      if (!hit) {
+        const low = v.toLowerCase()
+        hit = list.find((x) => String(x.label).toLowerCase() === low ||
+          (Array.isArray(x.aliases) && x.aliases.some((a) => String(a).toLowerCase() === low)))
       }
-      if (/晨|早|日出/.test(v)) return '晨曦的泡'
-      if (/夜|晚|星/.test(v)) return '泡影的梦'
-      if (/梦|幻/.test(v)) return '绮丽幻梦'
-      if (/双|影/.test(v)) return '光影双生'
-      if (/夏|午后|日常|晴/.test(v)) return '仲夏午后'
-      return ''
+      if (!hit) hit = list.find((x) => {
+        const label = String(x.label)
+        return value.includes(label) || label.includes(v)
+      })
+      return hit || null
     }
+    function findSprite(value) { return activeCard ? findEntry(activeCard.sprites, value) : null }
+    function findScene(value) { return activeCard ? findEntry(activeCard.scenes, value) : null }
+    function findMusic(value) { return activeCard ? findEntry(activeCard.bgms, value) : null }
+    function defaultSpriteLabel() { return (activeCard && activeCard.sprites && activeCard.sprites[0] && activeCard.sprites[0].label) || '' }
+    function defaultSceneLabel() { return (activeCard && (activeCard.defaultScene || (activeCard.scenes && activeCard.scenes[0] && activeCard.scenes[0].label))) || '' }
+
     function parseReply(raw, start) {
       const state = {
-        sprite: (start && start.sprite) || currentUi.sprite || 'idle',
-        scene: (start && start.scene) || currentUi.scene || '仲夏午后',
+        sprite: (start && start.sprite) || currentUi.sprite || defaultSpriteLabel(),
+        scene: (start && start.scene) || currentUi.scene || defaultSceneLabel(),
         music: '',
       }
       const lines = []
       for (const rawLine of String(raw || '').split(/\r?\n/)) {
+        const line = rawLine
+          .replace(/<sprite\s*[:：]\s*([^>]+)>/g, '[表情:$1]')
+          .replace(/<bg\s*[:：]\s*([^>]+)>/g, '[场景:$1]')
+          .replace(/<bgm\s*[:：]\s*([^>]+)>/g, '[音乐:$1]')
+          .replace(/<我\s*>/g, '')
         const re = /[\[【]\s*(表情|场景|音乐)\s*[:：]\s*([^\]】]+?)\s*[\]】]/g
         const tags = []
         let m
-        while ((m = re.exec(rawLine))) tags.push([m[1], m[2].trim()])
-        let text = rawLine.replace(re, '').trim()
+        while ((m = re.exec(line))) tags.push([m[1], m[2].trim()])
+        let text = line.replace(re, '').trim()
         for (const [kind, value] of tags) {
-          if (kind === '表情') { const key = emoKey(value); if (key) state.sprite = key }
-          else if (kind === '场景') { const sc = sceneKey(value); if (sc) state.scene = sc }
-          else if (kind === '音乐') { state.music = value }
+          if (kind === '表情') { const sp = findSprite(value); if (sp) state.sprite = sp.label }
+          else if (kind === '场景') { const sc = findScene(value); if (sc) state.scene = sc.label }
+          else if (kind === '音乐') {
+            if (value === '安静' || value === '停止') state.music = '安静'
+            else { const mu = findMusic(value); if (mu) state.music = mu.label }
+          }
         }
         if (!text) continue
         text = text.replace(/^[「『]([\s\S]*)[」』]$/, '$1')
@@ -2025,58 +2126,85 @@
       }
       return lines
     }
+
     function applyStage() {
-      const scene = GALGAME_SCENES[currentUi.scene] ? currentUi.scene : '仲夏午后'
-      bgEl.style.backgroundImage = 'url("' + BASE + '/asset/' + GALGAME_SCENES[scene] + '")'
-      bgEl.classList.add('on')
-      const key = SPRITES[currentUi.sprite] ? currentUi.sprite : 'idle'
-      const src = BASE + '/asset/' + SPRITES[key] + '.webp'
-      if (spriteEl.getAttribute('src') !== src) spriteEl.setAttribute('src', src)
-      spriteEl.classList.add('on')
-    }
-    function playMusic(name) {
-      const v = String(name || '').trim()
-      if (!v) return
-      if (v === '安静' || v === '停止') {
-        if (baseAudio) baseAudio.pause()
-        musicName = ''
-        return
+      if (!activeCard) return
+      const scene = findScene(currentUi.scene) || (activeCard.scenes && activeCard.scenes[0])
+      if (scene) { bgEl.style.backgroundImage = 'url("' + scene.url + '")'; bgEl.classList.add('on') }
+      const sp = findSprite(currentUi.sprite) || (activeCard.sprites && activeCard.sprites[0])
+      if (sp) {
+        if (spriteEl.getAttribute('src') !== sp.url) {
+          spriteEl.setAttribute('src', sp.url)
+          spriteEl.classList.remove('bump')
+          void spriteEl.offsetWidth
+          spriteEl.classList.add('bump')
+        }
+        spriteEl.classList.add('on')
+      } else {
+        spriteEl.classList.remove('on')
       }
-      const file = GALGAME_MUSIC[v]
-      if (!file) return
-      if (baseAudio && musicName === v) {
+    }
+    function playMusic(value) {
+      const name = String(value || '').trim()
+      if (!name) return
+      if (name === '安静' || name === '停止') { stopMusic(); return }
+      const music = findMusic(name)
+      if (!music) return
+      if (baseAudio && musicName === music.label) {
         if (baseAudio.paused) baseAudio.play().catch(() => {})
         return
       }
-      if (baseAudio) baseAudio.pause()
-      musicName = v
-      baseAudio = new Audio(BASE + '/asset/' + encodeURIComponent(file))
+      stopMusic()
+      musicName = music.label
+      baseAudio = new Audio(music.url)
       baseAudio.loop = true
-      const prefVol = Number(prefs && prefs.musicVolume)
-      baseAudio.volume = Number.isFinite(prefVol) ? Math.max(0, Math.min(0.5, prefVol * 0.45)) : 0.3
+      const vol = Number(settings.bgmVolume)
+      baseAudio.volume = Number.isFinite(vol) ? Math.max(0, Math.min(1, vol)) : 0.35
       baseAudio.play().catch(() => {})
     }
-    function stopTyping() {
-      if (typing) { clearInterval(typing.timer); typing = null }
+    function stopMusic() {
+      if (baseAudio) { try { baseAudio.pause() } catch {} }
+      baseAudio = null
+      musicName = ''
     }
+    function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0 } }
+    function stopTyping() { if (typing) { clearInterval(typing.timer); typing = null } }
     function updateMore() {
       moreEl.classList.toggle('on', queue.length > 0 && !busy)
+    }
+    function scheduleAuto() {
+      clearAuto()
+      if (!autoPlay || busy || queue.length === 0) return
+      const delay = Math.max(200, (Number(settings.autoDelay) || 1.6) * 1000)
+      autoTimer = setTimeout(() => {
+        autoTimer = 0
+        if (!autoPlay || busy) return
+        if (typing) { const full = typing.full; stopTyping(); textEl.textContent = full; lineDone(); return }
+        if (queue.length) { showLine(queue.shift()); updateMore() }
+      }, delay)
+    }
+    function lineDone() {
+      updateMore()
+      if (autoPlay && queue.length > 0) scheduleAuto()
     }
     function showLine(line, opts) {
       opts = opts || {}
       stopTyping()
-      if (line.scene && GALGAME_SCENES[line.scene]) currentUi.scene = line.scene
-      if (line.sprite && SPRITES[line.sprite]) currentUi.sprite = line.sprite
+      clearAuto()
+      if (line.scene && findScene(line.scene)) currentUi.scene = findScene(line.scene).label
+      if (line.sprite && findSprite(line.sprite)) currentUi.sprite = findSprite(line.sprite).label
       applyStage()
       if (line.music) playMusic(line.music)
-      nameEl.textContent = opts.name || '达妮娅'
+      nameEl.textContent = opts.name || (activeCard ? activeCard.name : '达妮娅')
       nameEl.className = 'gg-name' + (opts.you ? ' you' : '')
       textEl.className = 'gg-text'
+      textEl.style.fontSize = (Number(settings.fontSize) || 15) + 'px'
       const full = String(line.text || '')
       moreEl.classList.remove('on')
-      if (opts.static || full.length <= 1) {
+      const speed = Number(settings.textSpeed)
+      if (opts.static || !Number.isFinite(speed) || speed <= 0 || full.length <= 1) {
         textEl.textContent = full
-        updateMore()
+        if (opts.noAuto) updateMore(); else lineDone()
         return
       }
       let i = 0
@@ -2085,56 +2213,61 @@
       typing.timer = setInterval(() => {
         i += 1
         textEl.textContent = full.slice(0, i)
-        if (i >= full.length) { stopTyping(); updateMore() }
-      }, 24)
+        if (i >= full.length) { stopTyping(); if (opts.noAuto) updateMore(); else lineDone() }
+      }, speed)
     }
     function showThinking() {
       stopTyping()
-      nameEl.textContent = '达妮娅'
+      clearAuto()
+      nameEl.textContent = activeCard ? activeCard.name : '达妮娅'
       nameEl.className = 'gg-name'
       textEl.className = 'gg-text thinking'
       textEl.textContent = '……'
       moreEl.classList.remove('on')
     }
     function advance() {
+      clearAuto()
       if (typing) {
         const full = typing.full
         stopTyping()
         textEl.textContent = full
         updateMore()
+        if (autoPlay && queue.length) scheduleAuto()
         return
       }
-      if (queue.length) {
-        showLine(queue.shift())
-        updateMore()
-      }
+      if (queue.length) { showLine(queue.shift()); updateMore() }
     }
     function saveUiState() {
-      api('/chat/save', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scene: currentUi.scene, sprite: currentUi.sprite }),
-      }).catch(() => {})
+      if (!activeCard) return
+      postJson('/chat/save', { cardId: activeCard.id, scene: currentUi.scene, sprite: currentUi.sprite }).catch(() => {})
     }
+    function applySettingsToUi() {
+      dialog.style.setProperty('--gg-box', String(Number(settings.boxOpacity) || 0.86))
+      textEl.style.fontSize = (Number(settings.fontSize) || 15) + 'px'
+      if (baseAudio) {
+        const vol = Number(settings.bgmVolume)
+        baseAudio.volume = Number.isFinite(vol) ? Math.max(0, Math.min(1, vol)) : 0.35
+      }
+    }
+
     async function sendMessage() {
       const text = inputEl.value.trim()
-      if (!text || busy) return
+      if (!text || busy || !activeCard) return
       busy = true
       inputEl.value = ''
       sendBtn.disabled = true
       queue = []
-      showLine({ scene: currentUi.scene, sprite: currentUi.sprite, text }, { name: '漂泊者同学', you: true, static: true })
+      clearAuto()
+      showLine({ scene: currentUi.scene, sprite: currentUi.sprite, text }, { name: '漂泊者同学', you: true, static: true, noAuto: true })
       showThinking()
       try {
-        const data = await api('/chat/send', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
-        })
+        const data = await postJson('/chat/send', { text })
         chat = data.chat
         const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene })
         busy = false
         if (lines.length) {
           queue = lines.slice(1)
           showLine(lines[0])
-          updateMore()
           saveUiState()
         } else {
           showLine({ scene: currentUi.scene, sprite: currentUi.sprite, text: '（她没说话。）' }, { static: true })
@@ -2154,14 +2287,15 @@
         try { inputEl.focus({ preventScroll: true }) } catch {}
       }
     }
+
     function renderLog() {
       const parts = []
       for (const m of chat.messages) {
         if (m.role === 'user') {
           parts.push('<div class="gg-logline you"><b>漂泊者同学</b><span>' + esc(m.content) + '</span></div>')
         } else {
-          const lines = parseReply(m.content, { sprite: 'idle', scene: '仲夏午后' })
-          for (const line of lines) parts.push('<div class="gg-logline"><b>达妮娅</b><span>' + esc(line.text) + '</span></div>')
+          const lines = parseReply(m.content, { sprite: defaultSpriteLabel(), scene: defaultSceneLabel() })
+          for (const line of lines) parts.push('<div class="gg-logline"><b>' + esc(activeCard ? activeCard.name : '角色') + '</b><span>' + esc(line.text) + '</span></div>')
         }
       }
       logList.innerHTML = parts.join('') || '<div class="gg-logline"><span>还没有对话。</span></div>'
@@ -2169,14 +2303,150 @@
     }
     function toggleLog(force) {
       const on = typeof force === 'boolean' ? force : !logEl.classList.contains('on')
+      if (on && screen !== 'game') return
       logEl.classList.toggle('on', on)
       if (on) renderLog()
     }
-    function toggleSettings(force) {
-      const on = typeof force === 'boolean' ? force : !settingsEl.classList.contains('on')
-      settingsEl.classList.toggle('on', on)
-      if (on) refreshStatus().catch(() => {})
+    function showScreen(name) {
+      screen = name
+      for (const s of screens) s.classList.toggle('on', s.dataset.screen === name)
+      if (name !== 'game') toggleLog(false)
     }
+
+    // ---- 标题页 ----
+    function renderTitle() {
+      const cont = titleEl.querySelector('[data-t="continue"]')
+      if (cont) cont.disabled = !(chat.messages && chat.messages.length > 0)
+      const hint = q('.gg-thintcard')
+      if (hint) {
+        if (activeCard && chat.messages && chat.messages.length > 0) hint.textContent = '上次：' + activeCard.name + ' · ' + new Date(chat.updatedAt || Date.now()).toLocaleString()
+        else if (activeCard) hint.textContent = '当前角色：' + activeCard.name
+        else hint.textContent = '先选一个角色，开始你们的故事'
+      }
+      const tbg = q('.gg-tbg')
+      if (tbg) {
+        const src = activeCard && activeCard.avatarUrl ? activeCard.avatarUrl : BASE + '/asset/dania-dawn.webp'
+        tbg.style.backgroundImage = 'url("' + src + '")'
+      }
+    }
+
+    function cardMatches(card, filter) {
+      const f = String(filter || '').trim().toLowerCase()
+      if (!f) return true
+      return [card.name, card.creator, card.version, ...(card.tags || [])].some((v) => String(v || '').toLowerCase().includes(f))
+    }
+    function renderSelect() {
+      const filter = q('.gg-searchin').value || ''
+      const list = cards.filter((c) => cardMatches(c, filter))
+      cardGrid.innerHTML = list.map((c) =>
+        '<button class="gg-card' + (c.id === selectedCardId ? ' on' : '') + '" data-id="' + esc(c.id) + '">' +
+        '<div class="gg-cardimg"><img src="' + esc(c.avatarUrl || '') + '" alt=""></div>' +
+        '<b>' + esc(c.name) + '</b><small>' + esc(c.creator || '') + (c.version ? ' · ' + esc(c.version) : '') + '</small></button>').join('') ||
+        '<div class="gg-hint" style="grid-column:1/-1;font-size:12px;color:#9fb0cf">没有匹配的角色。</div>'
+      renderDetail()
+    }
+    function renderDetail() {
+      const card = cards.find((c) => c.id === selectedCardId) || cards[0]
+      if (!card) return
+      const av = q('.gg-davatar')
+      if (av) av.src = card.avatarUrl || ''
+      q('.gg-dname').textContent = card.name || ''
+      q('.gg-dmeta').textContent = (card.source === 'builtin' ? '内置角色' : 'AnimaVN 素材') + (card.version ? ' · ' + card.version : '') + (card.creator ? ' · ' + card.creator : '')
+      q('.gg-dtags').innerHTML = (card.tags || []).slice(0, 10).map((t) => '<span>' + esc(t) + '</span>').join('')
+      q('.gg-dnotes').textContent = card.creatorNotes || card.description || ''
+      q('.gg-dstats').textContent = '立绘 ' + ((card.sprites || []).length) + ' · 场景 ' + ((card.scenes || []).length) + ' · 音乐 ' + ((card.bgms || []).length)
+    }
+
+    async function startNewChat(card) {
+      try {
+        const greeting = card.firstMes || (card.alternateGreetings && card.alternateGreetings[0]) || '……'
+        const base = { scene: card.defaultScene || (card.scenes && card.scenes[0] && card.scenes[0].label) || '', sprite: (card.sprites && card.sprites[0] && card.sprites[0].label) || '' }
+        await postJson('/chat/reset', { cardId: card.id })
+        const saved = await postJson('/chat/save', {
+          cardId: card.id, messages: [{ role: 'assistant', content: greeting }], scene: base.scene, sprite: base.sprite,
+        })
+        chat = saved.chat
+        activeCard = card
+        selectedCardId = card.id
+        currentUi = { scene: base.scene, sprite: base.sprite }
+        const lines = parseReply(greeting, { sprite: base.sprite, scene: base.scene })
+        enterGame(lines.length ? lines : [{ sprite: base.sprite, scene: base.scene, text: greeting }])
+      } catch (err) {
+        const hint = q('.gg-thintcard')
+        if (hint) hint.textContent = '开始失败：' + String((err && err.message) || err)
+      }
+    }
+    function startCard(card) {
+      if (!card) return
+      if (chat.cardId === card.id && chat.messages && chat.messages.length > 0) {
+        activeCard = card
+        enterGame()
+      } else {
+        startNewChat(card)
+      }
+    }
+    function reconstructLast() {
+      let last = null
+      for (let i = chat.messages.length - 1; i >= 0; i--) {
+        if (chat.messages[i].role === 'assistant') { last = chat.messages[i]; break }
+      }
+      stopTyping()
+      queue = []
+      if (last) {
+        const lines = parseReply(last.content, { sprite: currentUi.sprite || defaultSpriteLabel(), scene: currentUi.scene || defaultSceneLabel() })
+        const finalLine = lines[lines.length - 1]
+        if (finalLine) {
+          nameEl.textContent = activeCard ? activeCard.name : '达妮娅'
+          nameEl.className = 'gg-name'
+          textEl.className = 'gg-text'
+          textEl.style.fontSize = (Number(settings.fontSize) || 15) + 'px'
+          textEl.textContent = finalLine.text
+          moreEl.classList.remove('on')
+          return
+        }
+      }
+      nameEl.textContent = activeCard ? activeCard.name : '达妮娅'
+      nameEl.className = 'gg-name'
+      textEl.className = 'gg-text'
+      textEl.textContent = '……'
+    }
+    function enterGame(initialLines) {
+      if (!activeCard) activeCard = cards.find((c) => c.id === chat.cardId) || cards[0] || null
+      if (!activeCard) return
+      showScreen('game')
+      q('.gg-gamename').textContent = activeCard.name || ''
+      q('.gg-gameinfo').textContent = (activeCard.source === 'builtin' ? '内置角色' : '素材库角色') + ' · ' + (activeCard.version || '')
+      applySettingsToUi()
+      stopTyping()
+      clearAuto()
+      queue = []
+      currentUi = {
+        scene: (findScene(chat.scene) && chat.scene) || defaultSceneLabel(),
+        sprite: (findSprite(chat.sprite) && chat.sprite) || defaultSpriteLabel(),
+      }
+      applyStage()
+      renderTitle()
+      if (Array.isArray(initialLines) && initialLines.length) {
+        queue = initialLines.slice(1)
+        showLine(initialLines[0])
+        updateMore()
+        saveUiState()
+      } else {
+        reconstructLast()
+      }
+      updateAutoButton()
+    }
+    function updateAutoButton() {
+      for (const b of el.querySelectorAll('.gg-auto, .gg-gauto')) b.classList.toggle('on', autoPlay)
+    }
+    function toggleAuto() {
+      autoPlay = !autoPlay
+      updateAutoButton()
+      if (autoPlay) { if (queue.length && !typing) scheduleAuto(); else if (typing) lineDone() }
+      else clearAuto()
+    }
+
+    // ---- 设置 ----
     function renderSettings() {
       if (!status) return
       q('.gs-source').value = settings.source === 'custom' ? 'custom' : 'dsh'
@@ -2189,6 +2459,11 @@
       connSel.innerHTML = list.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.model ? ' · ' + esc(c.model) : '') + '</option>').join('') || '<option value="">（还没有连接）</option>'
       if (settings.connectionId && list.some((c) => c.id === settings.connectionId)) connSel.value = settings.connectionId
       q('.gs-temp').value = String(settings.temperature == null ? 0.9 : settings.temperature)
+      q('.gs-speed').value = String(settings.textSpeed == null ? 24 : settings.textSpeed)
+      q('.gs-autodelay').value = String(settings.autoDelay == null ? 1.6 : settings.autoDelay)
+      q('.gs-fontsize').value = String(settings.fontSize == null ? 15 : settings.fontSize)
+      q('.gs-opacity').value = String(settings.boxOpacity == null ? 0.86 : settings.boxOpacity)
+      q('.gs-bgmvol').value = String(settings.bgmVolume == null ? 0.35 : settings.bgmVolume)
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
     }
     function fillConnectionForm() {
@@ -2206,6 +2481,7 @@
       status = await api('/status')
       settings = status.settings || settings
       renderSettings()
+      applySettingsToUi()
     }
     function showMsg(sel, text, ok) {
       const node = q(sel)
@@ -2213,84 +2489,78 @@
       node.textContent = text
       node.classList.toggle('ok', !!ok)
     }
+    function toggleSettings(force) {
+      const on = typeof force === 'boolean' ? force : !settingsEl.classList.contains('on')
+      settingsEl.classList.toggle('on', on)
+      if (on) refreshStatus().catch(() => {})
+    }
+    function toggleDebug(force) {
+      const on = typeof force === 'boolean' ? force : !debugEl.classList.contains('on')
+      debugEl.classList.toggle('on', on)
+      if (on) openDebug().catch(() => {})
+    }
+    async function openDebug() {
+      debugData = await api('/debug?cardId=' + encodeURIComponent(activeCard ? activeCard.id : 'dania'))
+      q('.gg-dbgmeta').textContent = (debugData.card.name || '') + ' · 立绘 ' + debugData.card.sprites + ' · 场景 ' + debugData.card.scenes + ' · 音乐 ' + debugData.card.bgms
+      q('.gg-dbgsys').textContent = debugData.system || ''
+      q('.gg-dbgchat').textContent = (chat.messages || []).map((m) => m.role + ': ' + m.content).join('\n\n') || '（空）'
+    }
+    async function toggleSaves(force) {
+      const on = typeof force === 'boolean' ? force : !savesEl.classList.contains('on')
+      savesEl.classList.toggle('on', on)
+      if (!on) return
+      const list = q('.gg-savelist')
+      const card = cards.find((c) => c.id === chat.cardId) || activeCard
+      if (chat.messages && chat.messages.length > 0) {
+        list.innerHTML = '<button class="gg-saveitem" data-save="current"><img src="' + esc(card ? card.avatarUrl : '') + '" style="width:42px;height:42px;border-radius:9px;object-fit:cover" alt=""><div><b>' + esc(card ? card.name : '对话') + '</b><small>' + new Date(chat.updatedAt || Date.now()).toLocaleString() + ' · ' + chat.messages.length + ' 条</small></div></button>'
+        const btn = list.querySelector('[data-save="current"]')
+        if (btn) btn.addEventListener('click', () => { if (card) activeCard = card; savesEl.classList.remove('on'); enterGame() })
+      } else {
+        list.innerHTML = '<div class="hint">还没有对话。</div>'
+      }
+    }
+    function bindPanels() {
+      for (const panel of [settingsEl, debugEl, savesEl]) {
+        const close = panel.querySelector('.pclose')
+        if (close) close.addEventListener('click', () => panel.classList.remove('on'))
+      }
+    }
+
     async function loadAll() {
       try {
-        const st = await api('/status')
+        const [st, lib, chatData] = await Promise.all([api('/status'), api('/library'), api('/chat')])
         status = st
         settings = st.settings || settings
-        const c = await api('/chat')
-        chat = c.chat || chat
-        if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
-          chat = {
-            messages: [{ role: 'assistant', content: GALGAME_GREETING }],
-            scene: '仲夏午后', sprite: 'idle', updatedAt: 0,
-          }
-          const saved = await api('/chat/save', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: chat.messages, scene: chat.scene, sprite: chat.sprite }),
-          })
-          chat = saved.chat
-        }
+        cards = lib.cards || []
+        chat = chatData.chat || chat
+        activeCard = cards.find((c) => c.id === chat.cardId) || cards.find((c) => c.id === 'dania') || cards[0] || null
+        selectedCardId = activeCard ? activeCard.id : (cards[0] ? cards[0].id : 'dania')
         loaded = true
-        currentUi = {
-          scene: GALGAME_SCENES[chat.scene] ? chat.scene : '仲夏午后',
-          sprite: SPRITES[chat.sprite] ? chat.sprite : 'idle',
-        }
-        applyStage()
-        reconstructLast()
-        renderSettings()
+        renderTitle()
+        showScreen('title')
+        applySettingsToUi()
       } catch (err) {
         loaded = true
-        stopTyping()
-        nameEl.textContent = '系统'
-        nameEl.className = 'gg-name you'
-        textEl.className = 'gg-text'
-        textEl.textContent = '连接不上 galgame 后端：' + String((err && err.message) || err)
+        const hint = q('.gg-thintcard')
+        if (hint) hint.textContent = '连接不上 galgame 后端：' + String((err && err.message) || err)
       }
     }
-    function reconstructLast() {
-      let last = null
-      for (let i = chat.messages.length - 1; i >= 0; i--) {
-        if (chat.messages[i].role === 'assistant') { last = chat.messages[i]; break }
-      }
-      stopTyping()
-      queue = []
-      if (last) {
-        const lines = parseReply(last.content, { sprite: 'idle', scene: '仲夏午后' })
-        const finalLine = lines[lines.length - 1]
-        if (finalLine) {
-          nameEl.textContent = '达妮娅'
-          nameEl.className = 'gg-name'
-          textEl.className = 'gg-text'
-          textEl.textContent = finalLine.text
-          moreEl.classList.remove('on')
-          return
-        }
-      }
-      nameEl.textContent = '达妮娅'
-      nameEl.className = 'gg-name'
-      textEl.className = 'gg-text'
-      textEl.textContent = '……'
-    }
+
     async function resetChat() {
-      if (busy) return
+      if (busy || !activeCard) return
       queue = []
-      getMusicStop()
+      stopMusic()
       try {
-        await api('/chat/reset', { method: 'POST' })
-        const saved = await api('/chat/save', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: [{ role: 'assistant', content: GALGAME_GREETING }], scene: '仲夏午后', sprite: 'idle' }),
+        await postJson('/chat/reset', { cardId: activeCard.id })
+        const greeting = activeCard.firstMes || (activeCard.alternateGreetings && activeCard.alternateGreetings[0]) || '……'
+        const base = { scene: activeCard.defaultScene || '', sprite: (activeCard.sprites && activeCard.sprites[0] && activeCard.sprites[0].label) || '' }
+        const saved = await postJson('/chat/save', {
+          cardId: activeCard.id, messages: [{ role: 'assistant', content: greeting }], scene: base.scene, sprite: base.sprite,
         })
         chat = saved.chat
-        currentUi = { scene: '仲夏午后', sprite: 'idle' }
-        applyStage()
-        const lines = parseReply(GALGAME_GREETING, { sprite: 'idle', scene: '仲夏午后' })
-        queue = lines.slice(1)
-        showLine(lines[0] || { text: '……' })
-        updateMore()
-        toggleLog(false)
-        toggleSettings(false)
+        currentUi = { scene: base.scene, sprite: base.sprite }
+        const lines = parseReply(greeting, { sprite: base.sprite, scene: base.scene })
+        enterGame(lines.length ? lines : [{ sprite: base.sprite, scene: base.scene, text: greeting }])
       } catch (err) {
         stopTyping()
         nameEl.textContent = '系统'
@@ -2299,39 +2569,67 @@
         textEl.textContent = '重来失败：' + String((err && err.message) || err)
       }
     }
-    function getMusicStop() {
-      if (baseAudio) { baseAudio.pause() }
-      musicName = ''
-    }
 
-    // 事件
+    // ---- 事件 ----
+    titleEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-t]')
+      if (!btn) return
+      const action = btn.dataset.t
+      if (action === 'continue') {
+        if (chat.messages && chat.messages.length > 0) enterGame()
+      } else if (action === 'new' || action === 'cards') {
+        renderSelect(); showScreen('select')
+      } else if (action === 'load') {
+        toggleSaves(true)
+      } else if (action === 'settings') {
+        toggleSettings(true)
+      } else if (action === 'debug') {
+        toggleDebug(true)
+      }
+    })
+    selectEl.addEventListener('click', (e) => {
+      const back = e.target.closest('.gg-back')
+      if (back) { showScreen('title'); return }
+      const cardEl = e.target.closest('.gg-card')
+      if (cardEl) { selectedCardId = cardEl.dataset.id; renderSelect(); return }
+      const startBtn = e.target.closest('.gg-dstart')
+      if (startBtn) {
+        const card = cards.find((c) => c.id === selectedCardId) || cards[0]
+        if (card) startCard(card)
+      }
+    })
+    q('.gg-searchin').addEventListener('input', () => renderSelect())
+    selectEl.addEventListener('dblclick', (e) => {
+      const cardEl = e.target.closest('.gg-card')
+      if (cardEl) { selectedCardId = cardEl.dataset.id; const card = cards.find((c) => c.id === selectedCardId); if (card) startCard(card) }
+    })
     dialog.addEventListener('click', (e) => { e.stopPropagation(); advance() })
-    stage.addEventListener('click', (e) => {
-      if (e.target.closest('.gg-log, .gg-settings, .gg-dialog')) return
-      advance()
+    q('.gg-stage').addEventListener('click', (e) => {
+      if (e.target.closest('.gg-log, .gg-dialog')) return
+      if (screen === 'game') advance()
     })
     sendBtn.addEventListener('click', () => sendMessage())
     inputEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() }
     })
+    for (const b of el.querySelectorAll('.gg-auto, .gg-gauto')) b.addEventListener('click', () => toggleAuto())
+    q('.gg-gtitle').addEventListener('click', () => {
+      stopTyping(); clearAuto(); stopMusic(); autoPlay = false; updateAutoButton()
+      renderTitle(); showScreen('title')
+    })
     q('.gg-setbtn').addEventListener('click', () => toggleSettings())
     q('.gg-logbtn').addEventListener('click', () => toggleLog())
-    q('.gg-resetbtn').addEventListener('click', () => {
-      const btn = q('.gg-resetbtn')
-      const now = Date.now()
-      if (now - resetArmedAt > 4000) {
-        resetArmedAt = now
-        btn.textContent = '再点一次'
-        setTimeout(() => { if (Date.now() - resetArmedAt >= 4000) btn.textContent = '重来' }, 4200)
-        return
+    q('.gg-maxbtn').addEventListener('click', () => {
+      el.classList.toggle('max')
+      if (el.classList.contains('max')) {
+        el.style.left = '0px'; el.style.top = '0px'; el.style.transform = 'none'
+      } else {
+        el.style.left = ''; el.style.top = ''; el.style.transform = ''
       }
-      resetArmedAt = 0
-      btn.textContent = '重来'
-      resetChat()
     })
     q('.gg-x').addEventListener('click', () => close())
 
-    // 设置页
+    // 设置页事件
     q('.gs-source').addEventListener('change', () => {
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
       if (q('.gs-source').value === 'custom') fillConnectionForm()
@@ -2339,15 +2637,18 @@
     q('.gs-conn').addEventListener('change', () => fillConnectionForm())
     q('.gs-save').addEventListener('click', async () => {
       try {
-        const data = await api('/settings', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            source: q('.gs-source').value,
-            connectionId: q('.gs-conn').value,
-            temperature: Number(q('.gs-temp').value),
-          }),
+        const data = await postJson('/settings', {
+          source: q('.gs-source').value,
+          connectionId: q('.gs-conn').value,
+          temperature: Number(q('.gs-temp').value),
+          textSpeed: Number(q('.gs-speed').value),
+          autoDelay: Number(q('.gs-autodelay').value),
+          fontSize: Number(q('.gs-fontsize').value),
+          boxOpacity: Number(q('.gs-opacity').value),
+          bgmVolume: Number(q('.gs-bgmvol').value),
         })
         settings = data.settings
+        applySettingsToUi()
         showMsg('.gs-msg', '设置已保存。', true)
         await refreshStatus()
       } catch (err) {
@@ -2357,16 +2658,13 @@
     q('.gs-connsave').addEventListener('click', async () => {
       const id = q('.gs-id').value
       try {
-        const data = await api('/connections', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: id || undefined,
-            name: q('.gs-name').value,
-            apiType: q('.gs-type').value,
-            baseUrl: q('.gs-url').value,
-            apiKey: q('.gs-key').value,
-            model: q('.gs-model').value,
-          }),
+        const data = await postJson('/connections', {
+          id: id || undefined,
+          name: q('.gs-name').value,
+          apiType: q('.gs-type').value,
+          baseUrl: q('.gs-url').value,
+          apiKey: q('.gs-key').value,
+          model: q('.gs-model').value,
         })
         showMsg('.gs-connmsg', '连接已保存。', true)
         await refreshStatus()
@@ -2387,11 +2685,8 @@
       showMsg('.gs-connmsg', '正在测试…', true)
       try {
         const id = q('.gs-id').value
-        const data = await api('/connections/test', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(id ? { id } : {
-            apiType: q('.gs-type').value, baseUrl: q('.gs-url').value, apiKey: q('.gs-key').value,
-          }),
+        const data = await postJson('/connections/test', id ? { id } : {
+          apiType: q('.gs-type').value, baseUrl: q('.gs-url').value, apiKey: q('.gs-key').value,
         })
         showMsg('.gs-connmsg', data.ok ? '连接可用。' : '连接返回异常。', true)
       } catch (err) {
@@ -2402,9 +2697,7 @@
       const id = q('.gs-conn').value
       if (!id) return
       try {
-        await api('/connections/delete', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
-        })
+        await postJson('/connections/delete', { id })
         showMsg('.gs-connmsg', '已删除。', true)
         await refreshStatus()
         fillConnectionForm()
@@ -2417,6 +2710,7 @@
     const head = q('.gg-head')
     head.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return
+      if (el.classList.contains('max')) return
       const r = el.getBoundingClientRect()
       const ox = e.clientX - r.left
       const oy = e.clientY - r.top
@@ -2433,12 +2727,14 @@
       head.addEventListener('pointerup', up)
     })
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() } })
+    bindPanels()
 
     async function open() {
       el.classList.add('on')
       el.setAttribute('aria-hidden', 'false')
       if (!loaded) await loadAll()
       else refreshStatus().catch(() => {})
+      if (!el.querySelector('.gg-screen.on')) showScreen('title')
       setTimeout(() => { try { inputEl.focus({ preventScroll: true }) } catch {} }, 60)
       try { hooks && hooks.onEvent && hooks.onEvent('open') } catch {}
     }
@@ -2446,7 +2742,8 @@
       el.classList.remove('on')
       el.setAttribute('aria-hidden', 'true')
       stopTyping()
-      getMusicStop()
+      clearAuto()
+      stopMusic()
       try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
     }
     return { open, close, isOpen: isOn }

@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createGalgame, GALGAME_MOUNT } from '../lib/galgame-server.js'
 
@@ -198,6 +198,37 @@ test('自定义 Anthropic 连接：请求头与消息格式', async () => {
     assert.equal(seen.body.messages[0].content, '你好')
   } finally {
     await new Promise((resolve) => server.close(resolve))
+  }
+})
+
+test('素材库：内置达妮娅 + AnimaVN 角色卡/场景/音乐（如有）', async () => {
+  const realHome = process.env.DSH_HOME || join(homedir(), '.dsh')
+  const gal = createGalgame({
+    dshHome: realHome,
+    getLlm: () => null,
+    getModel: () => ({ provider: 'p', model: 'm' }),
+    readBody,
+    log: () => {},
+  })
+  const res = await call(gal, '/library')
+  const cards = res.body.cards
+  const dania = cards.find((c) => c.id === 'dania')
+  assert.ok(dania, 'builtin Dania card')
+  assert.equal(dania.sprites.length, 20)
+  assert.ok(dania.scenes.length >= 5)
+  assert.ok(dania.bgms.length >= 2)
+  assert.match(dania.firstMes, /\[场景:/)
+  assert.ok(dania.scenes.every((s) => /^(\/dsh-dania\/|\/dsh-dania\/api\/galgame\/library-file\?p=)/.test(s.url)))
+
+  const dbg = await call(gal, '/debug?cardId=dania')
+  assert.match(dbg.body.system, /达妮娅/)
+  assert.match(dbg.body.system, /\[表情:/)
+  assert.match(dbg.body.system, /\[场景:/)
+
+  const anima = cards.filter((c) => c.id.startsWith('animavn-'))
+  for (const card of anima) {
+    assert.ok(card.scenes.length > 0, card.id + ' scenes')
+    assert.ok(card.sprites.length > 0, card.id + ' sprites')
   }
 })
 
