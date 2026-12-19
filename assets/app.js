@@ -1881,6 +1881,7 @@
     '.gg-gameact button{border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer}',
     '.gg-gameact button:hover{background:rgba(255,143,190,.18)}',
     '.gg-gameact button.on{border-color:rgba(255,143,190,.8);background:rgba(255,143,190,.2);color:#fff}',
+    '.gg-vcount{margin-left:10px;font-size:10px;color:#c78aa9}',
     '.gg-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#0a0b12;cursor:pointer}',
     '.gg-bg{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:brightness(.78) saturate(.95);transform:scale(1.03);opacity:0;transition:opacity .5s ease}',
     '.gg-bg.on{opacity:1}',
@@ -1971,8 +1972,8 @@
       '</div>' +
       // 游戏
       '<div class="gg-screen gg-game" data-screen="game">' +
-      '<div class="gg-gamebar"><div><span class="gg-gamename"></span><span class="gg-gameinfo"></span></div>' +
-      '<div class="gg-gameact"><button class="gg-gauto">自动</button><button class="gg-gtitle">返回标题</button></div></div>' +
+      '<div class="gg-gamebar"><div><span class="gg-gamename"></span><span class="gg-gameinfo"></span><span class="gg-vcount"></span></div>' +
+      '<div class="gg-gameact"><button class="gg-gauto">自动</button><button class="gg-gprev" title="上一版回复">上一版</button><button class="gg-gnext" title="下一版回复">下一版</button><button class="gg-gregen" title="让达妮娅重新回答">重来</button><button class="gg-gtitle">返回标题</button></div></div>' +
       '<div class="gg-stage"><div class="gg-bg"></div><div class="gg-shade"></div>' +
       '<img class="gg-sprite" alt="" src="' + BASE + '/asset/' + SPRITES.idle + '.webp">' +
       '<div class="gg-dialog"><div class="gg-name">达妮娅</div><div class="gg-text"></div><div class="gg-more">▾</div></div>' +
@@ -1987,6 +1988,9 @@
       '<div class="row"><span>台词字号</span><input class="gs-fontsize" type="number" min="12" max="22" step="1"><span class="hint">px</span></div>' +
       '<div class="row"><span>对话框不透明度</span><input class="gs-opacity" type="number" min="0.2" max="1" step="0.02"></div>' +
       '<div class="row"><span>BGM 音量</span><input class="gs-bgmvol" type="number" min="0" max="1" step="0.05"></div>' +
+      '<div class="row"><span>语音朗读</span><select class="gs-voice"><option value="1">开（GPT-SoVITS）</option><option value="0">关</option></select></div>' +
+      '<div class="row"><span>语音音量</span><input class="gs-voicevol" type="number" min="0" max="1" step="0.05"></div>' +
+      '<div class="row"><span>语音语速</span><input class="gs-voicespeed" type="number" min="0.5" max="2" step="0.05"></div>' +
       '<h4>模型来源</h4>' +
       '<div class="row"><span>来源</span><select class="gs-source"><option value="dsh">DSH 当前会话</option><option value="custom">自定义连接</option></select></div>' +
       '<div class="hint gs-dshinfo">正在读取…</div>' +
@@ -2042,7 +2046,7 @@
     let chat = { cardId: 'dania', messages: [], scene: '', sprite: '', updatedAt: 0 }
     let cards = []
     let status = null
-    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35 }
+    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35, voiceEnabled: true, voiceVolume: 1, voiceSpeed: 1 }
     let activeCard = null
     let selectedCardId = 'dania'
     let loaded = false
@@ -2053,6 +2057,7 @@
     let currentUi = { scene: '', sprite: '' }
     let musicName = ''
     let baseAudio = null
+    let voiceAudio = null
     let autoPlay = false
     let autoTimer = 0
     let resetArmedAt = 0
@@ -2187,10 +2192,30 @@
       updateMore()
       if (autoPlay && queue.length > 0) scheduleAuto()
     }
+    function stopVoice() {
+      if (voiceAudio) { try { voiceAudio.pause() } catch {} }
+      voiceAudio = null
+    }
+    async function speakLine(text) {
+      if (!settings.voiceEnabled) return
+      const vol = Number(settings.voiceVolume)
+      if (!(vol > 0)) return
+      const clean = String(text || '').replace(/[「」『』“”"]/g, '').trim()
+      if (!clean) return
+      stopVoice()
+      try {
+        const data = await postJson('/tts', { text: clean })
+        const audio = new Audio(data.url)
+        audio.volume = Math.max(0, Math.min(1, vol))
+        voiceAudio = audio
+        audio.play().catch(() => {})
+      } catch (err) { /* 语音失败不打断对话 */ }
+    }
     function showLine(line, opts) {
       opts = opts || {}
       stopTyping()
       clearAuto()
+      stopVoice()
       if (line.scene && findScene(line.scene)) currentUi.scene = findScene(line.scene).label
       if (line.sprite && findSprite(line.sprite)) currentUi.sprite = findSprite(line.sprite).label
       applyStage()
@@ -2200,6 +2225,7 @@
       textEl.className = 'gg-text'
       textEl.style.fontSize = (Number(settings.fontSize) || 15) + 'px'
       const full = String(line.text || '')
+      if (!opts.you && !opts.noVoice) speakLine(full)
       moreEl.classList.remove('on')
       const speed = Number(settings.textSpeed)
       if (opts.static || !Number.isFinite(speed) || speed <= 0 || full.length <= 1) {
@@ -2268,6 +2294,7 @@
         if (lines.length) {
           queue = lines.slice(1)
           showLine(lines[0])
+          updateVariantInfo()
           saveUiState()
         } else {
           showLine({ scene: currentUi.scene, sprite: currentUi.sprite, text: '（她没说话。）' }, { static: true })
@@ -2290,14 +2317,16 @@
 
     function renderLog() {
       const parts = []
-      for (const m of chat.messages) {
+      chat.messages.forEach((m, idx) => {
         if (m.role === 'user') {
           parts.push('<div class="gg-logline you"><b>漂泊者同学</b><span>' + esc(m.content) + '</span></div>')
         } else {
           const lines = parseReply(m.content, { sprite: defaultSpriteLabel(), scene: defaultSceneLabel() })
-          for (const line of lines) parts.push('<div class="gg-logline"><b>' + esc(activeCard ? activeCard.name : '角色') + '</b><span>' + esc(line.text) + '</span></div>')
+          const shown = lines.length ? lines : [{ text: m.content }]
+          for (const line of shown) parts.push('<div class="gg-logline"><b>' + esc(activeCard ? activeCard.name : '角色') + '</b><span>' + esc(line.text) + '</span></div>')
+          parts.push('<div class="gg-logline" style="margin-top:-4px"><button class="gg-branchbtn" data-branch="' + idx + '" style="border:1px solid rgba(255,143,190,.35);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:7px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer">在这里分叉</button></div>')
         }
-      }
+      })
       logList.innerHTML = parts.join('') || '<div class="gg-logline"><span>还没有对话。</span></div>'
       logEl.scrollTop = logEl.scrollHeight
     }
@@ -2359,18 +2388,17 @@
 
     async function startNewChat(card) {
       try {
-        const greeting = card.firstMes || (card.alternateGreetings && card.alternateGreetings[0]) || '……'
-        const base = { scene: card.defaultScene || (card.scenes && card.scenes[0] && card.scenes[0].label) || '', sprite: (card.sprites && card.sprites[0] && card.sprites[0].label) || '' }
-        await postJson('/chat/reset', { cardId: card.id })
-        const saved = await postJson('/chat/save', {
-          cardId: card.id, messages: [{ role: 'assistant', content: greeting }], scene: base.scene, sprite: base.sprite,
-        })
-        chat = saved.chat
+        const data = await postJson('/chats/new', { cardId: card.id })
+        chat = data.chat
         activeCard = card
         selectedCardId = card.id
-        currentUi = { scene: base.scene, sprite: base.sprite }
-        const lines = parseReply(greeting, { sprite: base.sprite, scene: base.scene })
-        enterGame(lines.length ? lines : [{ sprite: base.sprite, scene: base.scene, text: greeting }])
+        currentUi = {
+          scene: (findScene(chat.scene) && chat.scene) || card.defaultScene || (card.scenes && card.scenes[0] && card.scenes[0].label) || '',
+          sprite: (findSprite(chat.sprite) && chat.sprite) || (card.sprites && card.sprites[0] && card.sprites[0].label) || '',
+        }
+        const greeting = (chat.messages[0] && chat.messages[0].content) || '……'
+        const lines = parseReply(greeting, { sprite: currentUi.sprite, scene: currentUi.scene })
+        enterGame(lines.length ? lines : [{ sprite: currentUi.sprite, scene: currentUi.scene, text: greeting }])
       } catch (err) {
         const hint = q('.gg-thintcard')
         if (hint) hint.textContent = '开始失败：' + String((err && err.message) || err)
@@ -2435,6 +2463,7 @@
         reconstructLast()
       }
       updateAutoButton()
+      updateVariantInfo()
     }
     function updateAutoButton() {
       for (const b of el.querySelectorAll('.gg-auto, .gg-gauto')) b.classList.toggle('on', autoPlay)
@@ -2444,6 +2473,89 @@
       updateAutoButton()
       if (autoPlay) { if (queue.length && !typing) scheduleAuto(); else if (typing) lineDone() }
       else clearAuto()
+    }
+
+    // ---- 上一版 / 下一版 / 重来 / 分叉 ----
+    function lastAssistant() {
+      for (let i = chat.messages.length - 1; i >= 0; i--) {
+        if (chat.messages[i].role === 'assistant') return chat.messages[i]
+      }
+      return null
+    }
+    function updateVariantInfo() {
+      const node = q('.gg-vcount')
+      if (!node) return
+      const msg = lastAssistant()
+      if (msg && Array.isArray(msg.variants) && msg.variants.length > 1) {
+        node.textContent = '版本 ' + ((msg.variantIndex || 0) + 1) + '/' + msg.variants.length
+      } else if (msg && Array.isArray(msg.variants) && msg.variants.length === 1) {
+        node.textContent = ''
+      } else {
+        node.textContent = ''
+      }
+    }
+    async function switchVariant(dir) {
+      if (busy) return
+      try {
+        const data = await postJson('/chat/variant', { dir })
+        chat = data.chat
+        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene })
+        clearAuto()
+        queue = lines.slice(1)
+        busy = false
+        showLine(lines[0] || { sprite: currentUi.sprite, scene: currentUi.scene, text: data.reply })
+        updateMore()
+        updateVariantInfo()
+        saveUiState()
+      } catch (err) {
+        nameEl.textContent = '系统'
+        nameEl.className = 'gg-name you'
+        textEl.className = 'gg-text'
+        textEl.textContent = String((err && err.message) || err)
+      }
+    }
+    async function regenerateLast() {
+      if (busy) return
+      busy = true
+      sendBtn.disabled = true
+      clearAuto()
+      const msg = lastAssistant()
+      if (!msg) { busy = false; sendBtn.disabled = false; return }
+      showThinking()
+      try {
+        const data = await postJson('/chat/regenerate')
+        chat = data.chat
+        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene })
+        busy = false
+        queue = lines.slice(1)
+        showLine(lines[0] || { sprite: currentUi.sprite, scene: currentUi.scene, text: data.reply })
+        updateMore()
+        updateVariantInfo()
+        saveUiState()
+      } catch (err) {
+        busy = false
+        nameEl.textContent = '系统'
+        nameEl.className = 'gg-name you'
+        textEl.className = 'gg-text'
+        textEl.textContent = '重来失败：' + String((err && err.message) || err)
+      } finally {
+        busy = false
+        sendBtn.disabled = false
+      }
+    }
+    async function branchFrom(index) {
+      if (busy) return
+      try {
+        const data = await postJson('/chat/branch', { index })
+        chat = data.chat
+        activeCard = cards.find((c) => c.id === chat.cardId) || activeCard
+        selectedCardId = activeCard ? activeCard.id : selectedCardId
+        queue = []
+        toggleLog(false)
+        enterGame()
+      } catch (err) {
+        logList.insertAdjacentHTML('beforeend', '<div class="gg-logline" style="color:#ff9d8a">分叉失败：' + esc(String((err && err.message) || err)) + '</div>')
+      }
     }
 
     // ---- 设置 ----
@@ -2464,6 +2576,9 @@
       q('.gs-fontsize').value = String(settings.fontSize == null ? 15 : settings.fontSize)
       q('.gs-opacity').value = String(settings.boxOpacity == null ? 0.86 : settings.boxOpacity)
       q('.gs-bgmvol').value = String(settings.bgmVolume == null ? 0.35 : settings.bgmVolume)
+      q('.gs-voice').value = settings.voiceEnabled === false ? '0' : '1'
+      q('.gs-voicevol').value = String(settings.voiceVolume == null ? 1 : settings.voiceVolume)
+      q('.gs-voicespeed').value = String(settings.voiceSpeed == null ? 1 : settings.voiceSpeed)
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
     }
     function fillConnectionForm() {
@@ -2510,13 +2625,36 @@
       savesEl.classList.toggle('on', on)
       if (!on) return
       const list = q('.gg-savelist')
-      const card = cards.find((c) => c.id === chat.cardId) || activeCard
-      if (chat.messages && chat.messages.length > 0) {
-        list.innerHTML = '<button class="gg-saveitem" data-save="current"><img src="' + esc(card ? card.avatarUrl : '') + '" style="width:42px;height:42px;border-radius:9px;object-fit:cover" alt=""><div><b>' + esc(card ? card.name : '对话') + '</b><small>' + new Date(chat.updatedAt || Date.now()).toLocaleString() + ' · ' + chat.messages.length + ' 条</small></div></button>'
-        const btn = list.querySelector('[data-save="current"]')
-        if (btn) btn.addEventListener('click', () => { if (card) activeCard = card; savesEl.classList.remove('on'); enterGame() })
-      } else {
-        list.innerHTML = '<div class="hint">还没有对话。</div>'
+      list.innerHTML = '<div class="hint">正在读取…</div>'
+      try {
+        const data = await api('/chats')
+        const chats = data.chats || []
+        if (!chats.length) { list.innerHTML = '<div class="hint">还没有对话。</div>'; return }
+        list.innerHTML = chats.map((c) =>
+          '<button class="gg-saveitem" data-chat="' + esc(c.id) + '">' +
+          '<img src="' + esc(c.avatarUrl || '') + '" style="width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none" alt="">' +
+          '<div style="min-width:0"><b>' + esc(c.title || c.cardName || '对话') + (data.currentId === c.id ? ' · 当前' : '') + '</b>' +
+          '<small>' + esc(c.cardName || '') + ' · ' + esc(new Date(c.updatedAt || Date.now()).toLocaleString()) + ' · ' + (c.count || 0) + ' 条</small>' +
+          '<small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c.preview || '') + '</small></div>' +
+          '<span style="margin-left:auto;flex:none;color:#b58da6">›</span></button>').join('')
+        list.querySelectorAll('[data-chat]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              const res = await postJson('/chats/switch', { id: btn.dataset.chat })
+              chat = res.chat
+              activeCard = cards.find((c) => c.id === chat.cardId) || cards.find((c) => c.id === 'dania') || cards[0] || null
+              selectedCardId = activeCard ? activeCard.id : selectedCardId
+              currentUi = {
+                scene: (findScene(chat.scene) && chat.scene) || defaultSceneLabel(),
+                sprite: (findSprite(chat.sprite) && chat.sprite) || defaultSpriteLabel(),
+              }
+              savesEl.classList.remove('on')
+              enterGame()
+            } catch (err) { list.innerHTML = '<div class="hint">读取失败：' + esc(String((err && err.message) || err)) + '</div>' }
+          })
+        })
+      } catch (err) {
+        list.innerHTML = '<div class="hint">读取存档失败：' + esc(String((err && err.message) || err)) + '</div>'
       }
     }
     function bindPanels() {
@@ -2613,8 +2751,15 @@
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() }
     })
     for (const b of el.querySelectorAll('.gg-auto, .gg-gauto')) b.addEventListener('click', () => toggleAuto())
+    q('.gg-gprev').addEventListener('click', () => switchVariant(-1))
+    q('.gg-gnext').addEventListener('click', () => switchVariant(1))
+    q('.gg-gregen').addEventListener('click', () => regenerateLast())
+    logList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-branch]')
+      if (btn) branchFrom(Number(btn.dataset.branch))
+    })
     q('.gg-gtitle').addEventListener('click', () => {
-      stopTyping(); clearAuto(); stopMusic(); autoPlay = false; updateAutoButton()
+      stopTyping(); clearAuto(); stopMusic(); stopVoice(); autoPlay = false; updateAutoButton()
       renderTitle(); showScreen('title')
     })
     q('.gg-setbtn').addEventListener('click', () => toggleSettings())
@@ -2646,6 +2791,9 @@
           fontSize: Number(q('.gs-fontsize').value),
           boxOpacity: Number(q('.gs-opacity').value),
           bgmVolume: Number(q('.gs-bgmvol').value),
+          voiceEnabled: q('.gs-voice').value === '1',
+          voiceVolume: Number(q('.gs-voicevol').value),
+          voiceSpeed: Number(q('.gs-voicespeed').value),
         })
         settings = data.settings
         applySettingsToUi()
@@ -2744,6 +2892,7 @@
       stopTyping()
       clearAuto()
       stopMusic()
+      stopVoice()
       try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
     }
     return { open, close, isOpen: isOn }

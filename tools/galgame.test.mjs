@@ -201,6 +201,48 @@ test('自定义 Anthropic 连接：请求头与消息格式', async () => {
   }
 })
 
+test('多存档：新对话、分叉、上一版/下一版、重来、列表与删除', async () => {
+  const { gal } = makeGal()
+  const created = await call(gal, '/chats/new', { method: 'POST', body: { cardId: 'dania' } })
+  assert.equal(created.body.ok, true)
+  const chatId = created.body.chat.id
+  assert.equal(created.body.chat.messages.length, 1) // 开场白
+  assert.match(created.body.chat.messages[0].content, /\[场景:/)
+
+  const sent = await call(gal, '/chat/send', { method: 'POST', body: { text: '你好' } })
+  assert.equal(sent.body.ok, true)
+  assert.equal(sent.body.chat.messages.length, 3)
+
+  const regen = await call(gal, '/chat/regenerate', { method: 'POST' })
+  assert.equal(regen.body.ok, true)
+  const lastAssistant = regen.body.chat.messages[regen.body.chat.messages.length - 1]
+  assert.equal(lastAssistant.variants.length, 2)
+  assert.equal(lastAssistant.variantIndex, 1)
+
+  const prev = await call(gal, '/chat/variant', { method: 'POST', body: { dir: -1 } })
+  assert.equal(prev.body.ok, true)
+  assert.equal(prev.body.reply, lastAssistant.variants[0])
+  const next = await call(gal, '/chat/variant', { method: 'POST', body: { dir: 1 } })
+  assert.equal(next.body.reply, lastAssistant.variants[1])
+
+  const branch = await call(gal, '/chat/branch', { method: 'POST', body: { index: 1 } })
+  assert.equal(branch.body.ok, true)
+  assert.notEqual(branch.body.chat.id, chatId)
+  assert.equal(branch.body.chat.messages.length, 2)
+  assert.match(branch.body.chat.title, /分支/)
+
+  const list = await call(gal, '/chats')
+  assert.equal(list.body.chats.length, 2)
+  assert.equal(list.body.currentId, branch.body.chat.id)
+
+  const back = await call(gal, '/chats/switch', { method: 'POST', body: { id: chatId } })
+  assert.equal(back.body.chat.id, chatId)
+  const del = await call(gal, '/chats/delete', { method: 'POST', body: { id: chatId } })
+  assert.equal(del.body.ok, true)
+  const list2 = await call(gal, '/chats')
+  assert.equal(list2.body.chats.length, 1)
+})
+
 test('素材库：内置达妮娅 + AnimaVN 角色卡/场景/音乐（如有）', async () => {
   const realHome = process.env.DSH_HOME || join(homedir(), '.dsh')
   const gal = createGalgame({
