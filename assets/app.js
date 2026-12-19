@@ -2291,7 +2291,7 @@
       '<button class="minor" data-t="debug"><span>调试台</span><small>Console</small></button>' +
       '</nav>' +
       '<div class="ng-thint"><span class="ng-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
-      '<div class="ng-tfoot">达妮娅 Galgame · Beta</div>' +
+      '<div class="ng-tfoot">Second Solaris · Beta</div>' +
       '</div>' +
       // 角色选择
       '<div class="ng-screen ng-select" data-screen="select">' +
