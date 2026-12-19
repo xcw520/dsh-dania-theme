@@ -2052,15 +2052,30 @@
       '<div class="row"><span>语音时压低 BGM</span><select class="gs-duck"><option value="1">开</option><option value="0">关</option></select></div>' +
       '<div class="row"><span>对话框不透明度</span><input class="gs-opacity" type="number" min="0.2" max="1" step="0.02"></div>' +
       '<div class="row"><span>BGM 音量</span><input class="gs-bgmvol" type="number" min="0" max="1" step="0.05"></div>' +
-      '<div class="row"><span>语音朗读</span><select class="gs-voice"><option value="1">开（GPT-SoVITS）</option><option value="0">关</option></select></div>' +
+      '<div class="row"><span>语音朗读</span><select class="gs-voice"><option value="1">开</option><option value="0">关</option></select></div>' +
       '<div class="row"><span>语音音量</span><input class="gs-voicevol" type="number" min="0" max="1" step="0.05"></div>' +
       '<div class="row"><span>语音语速</span><input class="gs-voicespeed" type="number" min="0.5" max="2" step="0.05"></div>' +
+      '<div class="row"><span>TTS 引擎</span><select class="gs-engine"><option value="gpt-sovits">GPT-SoVITS（本机）</option><option value="openai">OpenAI 兼容 /audio/speech</option><option value="minimax">MiniMax</option><option value="indextts">IndexTTS</option><option value="fish">Fish Audio</option></select></div>' +
+      '<div class="hint gs-enginfo"></div>' +
+      '<div class="row gs-engrow"><span>引擎地址</span><input class="gs-engbase"></div>' +
+      '<div class="row gs-engrow"><span>引擎 API Key</span><input class="gs-engkey" type="password" placeholder="只保存在本机" autocomplete="off"></div>' +
+      '<div class="row gs-engrow"><span>引擎模型</span><input class="gs-engmodel"></div>' +
+      '<div class="row gs-engrow"><span>音色 / voice</span><input class="gs-engvoice"></div>' +
+      '<div class="row gs-engrow"><span>参考音频</span><input class="gs-engref"></div>' +
+      '<div class="row gs-engrow"><span>参考文本</span><input class="gs-engprompt"></div>' +
+      '<div class="row gs-engrow"><span>语言</span><input class="gs-englang"></div>' +
+      '<div class="row gs-engrow"><span>情绪强度</span><input class="gs-emoalpha" type="number" min="0" max="1" step="0.05"></div>' +
+      '<div class="btns gs-engrow"><button class="gs-engsave">保存语音引擎</button></div>' +
+      '<div class="msg gs-engmsg"></div>' +
       '<h4>模型来源</h4>' +
       '<div class="row"><span>来源</span><select class="gs-source"><option value="dsh">DSH 当前会话</option><option value="custom">自定义连接</option></select></div>' +
       '<div class="hint gs-dshinfo">正在读取…</div>' +
       '<div class="row gs-connrow"><span>连接</span><select class="gs-conn"></select></div>' +
       '<div class="row"><span>对话温度</span><input class="gs-temp" type="number" min="0" max="1.5" step="0.05"></div>' +
       '<div class="row"><span>上下文预算</span><input class="gs-maxctx" type="number" min="1024" max="200000" step="1024"><span class="hint">估算 token</span></div>' +
+      '<div class="row"><span>Decision 标注</span><select class="gs-decision"><option value="off">关</option><option value="dsh">用当前 DSH 会话模型</option><option value="custom">用自定义连接</option></select></div>' +
+      '<div class="row gs-decrow"><span>决策连接</span><select class="gs-decconn"></select></div>' +
+      '<div class="hint">开启后每次回复多问一次模型，逐句标出说话人/表情/场景/音乐再交给前端演出；台词里已经写了的标签优先。</div>' +
       '<div class="btns"><button class="gs-save">保存设置</button></div>' +
       '<div class="msg gs-msg"></div>' +
       '<h4>连接（自定义 Key API）</h4>' +
@@ -2174,7 +2189,7 @@
     let chat = { cardId: 'dania', messages: [], scene: '', sprite: '', updatedAt: 0 }
     let cards = []
     let status = null
-    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35, voiceEnabled: true, voiceVolume: 1, voiceSpeed: 1, boxSkin: 'glass-dark', textFont: 'sans', duckMusic: true, maxContext: 16384 }
+    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 900, textSpeed: 24, autoDelay: 1.6, boxOpacity: 0.86, fontSize: 15, bgmVolume: 0.35, voiceEnabled: true, voiceVolume: 1, voiceSpeed: 1, boxSkin: 'glass-dark', textFont: 'sans', duckMusic: true, maxContext: 16384, decisionSource: 'off', decisionConnectionId: '' }
     let activeCard = null
     let selectedCardId = 'dania'
     let loaded = false
@@ -2227,12 +2242,13 @@
     function defaultSpriteLabel() { return (activeCard && activeCard.sprites && activeCard.sprites[0] && activeCard.sprites[0].label) || '' }
     function defaultSceneLabel() { return (activeCard && (activeCard.defaultScene || (activeCard.scenes && activeCard.scenes[0] && activeCard.scenes[0].label))) || '' }
 
-    function parseReply(raw, start) {
-      const state = {
+    function parseReply(raw, start, annotations) {
+      const startState = {
         sprite: (start && start.sprite) || currentUi.sprite || defaultSpriteLabel(),
         scene: (start && start.scene) || currentUi.scene || defaultSceneLabel(),
         music: '',
       }
+      const state = { ...startState }
       const lines = []
       for (const rawLine of String(raw || '').split(/\r?\n/)) {
         const line = rawLine
@@ -2245,17 +2261,40 @@
         let m
         while ((m = re.exec(line))) tags.push([m[1], m[2].trim()])
         let text = line.replace(re, '').trim()
+        const explicit = { sprite: false, scene: false, music: false }
         for (const [kind, value] of tags) {
-          if (kind === '表情') { const sp = findSprite(value); if (sp) state.sprite = sp.label }
-          else if (kind === '场景') { const sc = findScene(value); if (sc) state.scene = sc.label }
+          if (kind === '表情') { const sp = findSprite(value); if (sp) { state.sprite = sp.label; explicit.sprite = true } }
+          else if (kind === '场景') { const sc = findScene(value); if (sc) { state.scene = sc.label; explicit.scene = true } }
           else if (kind === '音乐') {
-            if (value === '安静' || value === '停止') state.music = '安静'
-            else { const mu = findMusic(value); if (mu) state.music = mu.label }
+            if (value === '安静' || value === '停止') { state.music = '安静'; explicit.music = true }
+            else { const mu = findMusic(value); if (mu) { state.music = mu.label; explicit.music = true } }
           }
         }
         if (!text) continue
         text = text.replace(/^[「『]([\s\S]*)[」』]$/, '$1')
-        lines.push({ sprite: state.sprite, scene: state.scene, music: state.music || '', text })
+        lines.push({ sprite: state.sprite, scene: state.scene, music: state.music || '', text, explicit })
+      }
+      if (Array.isArray(annotations) && annotations.length) {
+        const byI = new Map()
+        annotations.forEach((a, idx) => { if (a) byI.set(Number(a.i) || idx + 1, a) })
+        const out = []
+        const cur = { ...startState }
+        lines.forEach((ln, idx) => {
+          if (ln.explicit.sprite) cur.sprite = ln.sprite
+          if (ln.explicit.scene) cur.scene = ln.scene
+          if (ln.explicit.music) cur.music = ln.music
+          const a = byI.get(idx + 1)
+          if (a) {
+            if (!ln.explicit.sprite && a.emotion && findSprite(a.emotion)) cur.sprite = a.emotion
+            if (!ln.explicit.scene && a.scene && findScene(a.scene)) cur.scene = a.scene
+            if (!ln.explicit.music && a.music) {
+              if (a.music === '安静') cur.music = '安静'
+              else if (findMusic(a.music)) cur.music = a.music
+            }
+          }
+          out.push({ ...ln, sprite: cur.sprite, scene: cur.scene, music: cur.music })
+        })
+        return out
       }
       return lines
     }
@@ -2430,7 +2469,8 @@
       try {
         const data = await postJson('/chat/send', { text })
         chat = data.chat
-        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene })
+        const lastMsg = chat.messages[chat.messages.length - 1]
+        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene }, lastMsg && lastMsg.annotations)
         busy = false
         if (lines.length) {
           queue = lines.slice(1)
@@ -2462,7 +2502,7 @@
         if (m.role === 'user') {
           parts.push('<div class="gg-logline you"><b>漂泊者同学</b><span>' + esc(m.content) + '</span></div>')
         } else {
-          const lines = parseReply(m.content, { sprite: defaultSpriteLabel(), scene: defaultSceneLabel() })
+          const lines = parseReply(m.content, { sprite: defaultSpriteLabel(), scene: defaultSceneLabel() }, m.annotations)
           const shown = lines.length ? lines : [{ text: m.content }]
           for (const line of shown) parts.push('<div class="gg-logline"><b>' + esc(activeCard ? activeCard.name : '角色') + '</b><span>' + esc(line.text) + '</span></div>')
           parts.push('<div class="gg-logline" style="margin-top:-4px"><button class="gg-branchbtn" data-branch="' + idx + '" style="border:1px solid rgba(255,143,190,.35);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:7px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer">在这里分叉</button></div>')
@@ -2563,7 +2603,7 @@
       stopTyping()
       queue = []
       if (last) {
-        const lines = parseReply(last.content, { sprite: currentUi.sprite || defaultSpriteLabel(), scene: currentUi.scene || defaultSceneLabel() })
+        const lines = parseReply(last.content, { sprite: currentUi.sprite || defaultSpriteLabel(), scene: currentUi.scene || defaultSceneLabel() }, last.annotations)
         const finalLine = lines[lines.length - 1]
         if (finalLine) {
           nameEl.textContent = activeCard ? activeCard.name : '达妮娅'
@@ -2667,7 +2707,8 @@
       try {
         const data = await postJson('/chat/regenerate')
         chat = data.chat
-        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene })
+        const lastMsg = chat.messages[chat.messages.length - 1]
+        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene }, lastMsg && lastMsg.annotations)
         busy = false
         queue = lines.slice(1)
         showLine(lines[0] || { sprite: currentUi.sprite, scene: currentUi.scene, text: data.reply })
@@ -2701,6 +2742,50 @@
     }
 
     // ---- 设置 ----
+    let voiceCfg = null
+    const VOICE_HINTS = {
+      'gpt-sovits': 'GPT-SoVITS 用 ~/.dsh/dania-voice/config.json 的部署与音色（下面这些不用填）；服务没开会自动拉起。',
+      openai: 'OpenAI 兼容 /audio/speech：地址填到 /v1（例如 https://api.openai.com/v1），模型如 tts-1，voice 如 alloy。',
+      minimax: 'MiniMax 原生接口：地址 api.minimaxi.com 或 api.minimax.io，模型 speech-2.8-hd，voice 填 voice_id。',
+      indextts: 'IndexTTS：地址填本机小服务（如 http://127.0.0.1:7860），参考音频填 spk 音频路径（绝对路径或相对 GPT-SoVITS 根目录），情绪强度 0~1。',
+      fish: 'Fish Audio：地址 api.fish.audio，模型 drama-3，参考音频填本地 wav 路径（绝对路径或相对 GPT-SoVITS 根目录），参考文本必填。',
+    }
+    const VOICE_DEFAULTS = {
+      openai: { baseUrl: 'https://api.openai.com/v1', model: 'tts-1', voice: 'alloy' },
+      minimax: { baseUrl: 'https://api.minimaxi.com', model: 'speech-2.8-hd' },
+      indextts: { baseUrl: 'http://127.0.0.1:7860' },
+      fish: { baseUrl: 'https://api.fish.audio', model: 'drama-3' },
+    }
+    async function refreshVoiceConfig() {
+      voiceCfg = (await api('/voice/config')).config || null
+      renderVoiceConfig()
+    }
+    function renderVoiceConfig() {
+      if (!voiceCfg) return
+      q('.gs-engine').value = voiceCfg.engine || 'gpt-sovits'
+      q('.gs-engbase').value = voiceCfg.baseUrl || ''
+      q('.gs-engkey').value = ''
+      q('.gs-engkey').placeholder = voiceCfg.hasKey ? '已保存（留空不改）' : '只保存在本机'
+      q('.gs-engmodel').value = voiceCfg.model || ''
+      q('.gs-engvoice').value = voiceCfg.voice || ''
+      q('.gs-engref').value = voiceCfg.refAudio || ''
+      q('.gs-engprompt').value = voiceCfg.promptText || ''
+      q('.gs-englang').value = voiceCfg.lang || 'zh'
+      q('.gs-emoalpha').value = String(voiceCfg.emoAlpha == null ? 0.8 : voiceCfg.emoAlpha)
+      applyVoiceEngineUi(false)
+    }
+    function applyVoiceEngineUi(fillDefaults) {
+      const engine = q('.gs-engine').value
+      el.querySelectorAll('.gs-engrow').forEach((row) => { row.style.display = engine === 'gpt-sovits' ? 'none' : '' })
+      q('.gs-enginfo').textContent = VOICE_HINTS[engine] || ''
+      if (fillDefaults && VOICE_DEFAULTS[engine]) {
+        const defs = VOICE_DEFAULTS[engine]
+        for (const [sel, val] of [['.gs-engbase', defs.baseUrl], ['.gs-engmodel', defs.model], ['.gs-engvoice', defs.voice]]) {
+          const node = q(sel)
+          if (node && !node.value.trim()) node.value = val || ''
+        }
+      }
+    }
     function renderSettings() {
       if (!status) return
       q('.gs-source').value = settings.source === 'custom' ? 'custom' : 'dsh'
@@ -2725,6 +2810,11 @@
       q('.gs-skin').value = ['classic', 'glass-dark', 'glass-light'].includes(settings.boxSkin) ? settings.boxSkin : 'glass-dark'
       q('.gs-font').value = ['serif', 'sans', 'round', 'kai'].includes(settings.textFont) ? settings.textFont : 'sans'
       q('.gs-duck').value = settings.duckMusic === false ? '0' : '1'
+      q('.gs-decision').value = ['off', 'dsh', 'custom'].includes(settings.decisionSource) ? settings.decisionSource : 'off'
+      const decSel = q('.gs-decconn')
+      decSel.innerHTML = list.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.model ? ' · ' + esc(c.model) : '') + '</option>').join('') || '<option value="">（还没有连接）</option>'
+      if (settings.decisionConnectionId && list.some((c) => c.id === settings.decisionConnectionId)) decSel.value = settings.decisionConnectionId
+      q('.gs-decrow').style.display = q('.gs-decision').value === 'custom' ? 'flex' : 'none'
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
     }
     function fillConnectionForm() {
@@ -2753,7 +2843,10 @@
     function toggleSettings(force) {
       const on = typeof force === 'boolean' ? force : !settingsEl.classList.contains('on')
       settingsEl.classList.toggle('on', on)
-      if (on) refreshStatus().catch(() => {})
+      if (on) {
+        refreshStatus().catch(() => {})
+        refreshVoiceConfig().catch(() => {})
+      }
     }
     function toggleDebug(force) {
       const on = typeof force === 'boolean' ? force : !debugEl.classList.contains('on')
@@ -3358,6 +3451,30 @@
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
       if (q('.gs-source').value === 'custom') fillConnectionForm()
     })
+    q('.gs-decision').addEventListener('change', () => {
+      q('.gs-decrow').style.display = q('.gs-decision').value === 'custom' ? 'flex' : 'none'
+    })
+    q('.gs-engine').addEventListener('change', () => applyVoiceEngineUi(true))
+    q('.gs-engsave').addEventListener('click', async () => {
+      try {
+        const data = await postJson('/voice/config', {
+          engine: q('.gs-engine').value,
+          baseUrl: q('.gs-engbase').value.trim(),
+          apiKey: q('.gs-engkey').value,
+          model: q('.gs-engmodel').value.trim(),
+          voice: q('.gs-engvoice').value.trim(),
+          refAudio: q('.gs-engref').value.trim(),
+          promptText: q('.gs-engprompt').value,
+          lang: q('.gs-englang').value.trim(),
+          emoAlpha: Number(q('.gs-emoalpha').value),
+        })
+        voiceCfg = data.config
+        renderVoiceConfig()
+        showMsg('.gs-engmsg', '语音引擎已保存。', true)
+      } catch (err) {
+        showMsg('.gs-engmsg', '保存失败：' + String((err && err.message) || err))
+      }
+    })
     q('.gs-conn').addEventListener('change', () => fillConnectionForm())
     q('.gs-save').addEventListener('click', async () => {
       try {
@@ -3377,6 +3494,8 @@
           boxSkin: q('.gs-skin').value,
           textFont: q('.gs-font').value,
           duckMusic: q('.gs-duck').value === '1',
+          decisionSource: q('.gs-decision').value,
+          decisionConnectionId: q('.gs-decconn').value,
         })
         settings = data.settings
         applySettingsToUi()

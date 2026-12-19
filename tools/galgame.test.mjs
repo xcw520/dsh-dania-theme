@@ -31,6 +31,11 @@ function makeGal(options = {}) {
   const llm = {
     async *stream(opts) {
       llmCalls.push(opts)
+      if (String(opts.system || '').includes('视觉小说导播')) {
+        yield { type: 'text-delta', text: '{"lines":[{"i":1,"speaker":"char","emotion":"微笑","scene":"仲夏午后","music":"坠入虚无"}]}' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+        return
+      }
       yield { type: 'text-delta', text: '[表情:微笑]\n「你好呀，漂泊者同学。」' }
       yield { type: 'finish', reason: { kind: 'stop' } }
     },
@@ -417,6 +422,65 @@ test('NovelAI 生图：mock 服务 zip 回包 → 存 CG、列出、删除', asy
     const del = await call(gal, '/cg/delete', { method: 'POST', body: { id: gen.body.cg.id } })
     assert.equal(del.body.removed, true)
     assert.equal((await call(gal, '/cg')).body.cg.length, 0)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+})
+
+test('Decision 标注：用 DSH 模型逐句标注并写入消息，关闭后不再多问', async () => {
+  const { gal, llmCalls } = makeGal()
+  await call(gal, '/chats/new', { method: 'POST', body: { cardId: 'dania' } })
+  await call(gal, '/settings', { method: 'POST', body: { source: 'dsh', decisionSource: 'dsh' } })
+  const sent = await call(gal, '/chat/send', { method: 'POST', body: { text: '你好' } })
+  assert.equal(sent.body.ok, true)
+  assert.equal(llmCalls.length, 2)
+  const msg = sent.body.chat.messages[sent.body.chat.messages.length - 1]
+  assert.ok(Array.isArray(msg.annotations))
+  assert.equal(msg.annotations[0].emotion, '微笑')
+  assert.equal(msg.annotations[0].scene, '仲夏午后')
+  assert.equal(msg.annotations[0].music, '坠入虚无')
+
+  await call(gal, '/settings', { method: 'POST', body: { decisionSource: 'off' } })
+  const before = llmCalls.length
+  const sent2 = await call(gal, '/chat/send', { method: 'POST', body: { text: '再见' } })
+  assert.equal(sent2.body.ok, true)
+  assert.equal(llmCalls.length, before + 1)
+})
+
+test('多 TTS 引擎：OpenAI 兼容 /audio/speech 与 MiniMax /v1/t2a_v2', async () => {
+  const seenPaths = []
+  const server = createServer((req, res) => {
+    const chunks = []
+    req.on('data', (c) => chunks.push(c))
+    req.on('end', () => {
+      seenPaths.push(req.url)
+      if (req.url === '/v1/audio/speech') {
+        res.writeHead(200, { 'content-type': 'audio/wav' })
+        res.end(Buffer.alloc(600, 1))
+      } else if (req.url === '/v1/t2a_v2') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ base_resp: { status_code: 0 }, data: { audio: Buffer.alloc(600, 2).toString('hex') } }))
+      } else { res.writeHead(404); res.end('nope') }
+    })
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  try {
+    const { gal } = makeGal()
+    const cfg = await call(gal, '/voice/config', { method: 'POST', body: { engine: 'openai', baseUrl: 'http://127.0.0.1:' + port + '/v1', apiKey: 'k', model: 'tts-1', voice: 'alloy' } })
+    assert.equal(cfg.body.config.engine, 'openai')
+    assert.equal(cfg.body.config.hasKey, true)
+    const t1 = await call(gal, '/tts', { method: 'POST', body: { text: '你好' } })
+    assert.equal(t1.body.ok, true)
+    assert.match(t1.body.url, /tts-file\?name=[a-f0-9]{16}\.wav$/)
+
+    const cfg2 = await call(gal, '/voice/config', { method: 'POST', body: { engine: 'minimax', baseUrl: 'http://127.0.0.1:' + port, apiKey: 'k', model: 'speech-2.8-hd', voice: 'v1' } })
+    assert.equal(cfg2.body.config.engine, 'minimax')
+    const t2 = await call(gal, '/tts', { method: 'POST', body: { text: '你好啊' } })
+    assert.equal(t2.body.ok, true)
+    assert.match(t2.body.url, /tts-file\?name=[a-f0-9]{16}\.mp3$/)
+    assert.ok(seenPaths.includes('/v1/audio/speech'))
+    assert.ok(seenPaths.includes('/v1/t2a_v2'))
   } finally {
     await new Promise((resolve) => server.close(resolve))
   }
