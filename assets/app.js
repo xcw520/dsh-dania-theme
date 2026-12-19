@@ -1993,22 +1993,56 @@
     '.ng-screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}',
     '.ng-screen.on{display:flex}',
     // 标题页
-    '.ng-titlescreen{position:absolute;inset:0;overflow:hidden}',
-    '.ng-tbg{position:absolute;inset:-4%;background:url(' + BASE + '/asset/dania-dawn.webp) center 30%/cover no-repeat;filter:brightness(.62) saturate(.92)}',
-    '.ng-tshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,18,.9) 0%,rgba(6,8,18,.55) 42%,rgba(6,8,18,.12) 100%),linear-gradient(180deg,rgba(6,8,18,.35),rgba(6,8,18,.75))}',
-    '.ng-tlogo{position:absolute;left:6%;top:9%;display:flex;align-items:center;gap:14px;z-index:2}',
-    '.ng-tlogo img{width:112px;height:112px;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 18px rgba(255,143,190,.25))}',
-    '.ng-tlogo h2{margin:0;font-size:30px;font-weight:600;letter-spacing:.22em;background:linear-gradient(90deg,#ffd6e8,#c6a4ff 58%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
-    '.ng-tlogo p{margin:6px 0 0;font-size:10px;letter-spacing:.34em;color:#c9a7bb}',
-    '.ng-tmenu{position:absolute;left:7%;top:36%;display:flex;flex-direction:column;gap:6px;z-index:2}',
-    '.ng-tmenu button{display:flex;align-items:baseline;gap:12px;padding:7px 18px 7px 10px;border:0;border-left:2px solid transparent;background:transparent;color:#f1e6f2;cursor:pointer;text-align:left;font-family:inherit;transition:border-color .15s ease,color .15s ease,transform .15s ease}',
-    '.ng-tmenu button:hover{border-left-color:#ff9cc7;color:#ffd6e8;transform:translateX(4px)}',
-    '.ng-tmenu button:disabled{opacity:.35;cursor:default;transform:none;border-left-color:transparent}',
-    '.ng-tmenu button span{font-size:20px;letter-spacing:.14em}',
-    '.ng-tmenu button small{font-size:10px;letter-spacing:.16em;color:#b58da6;text-transform:uppercase}',
-    '.ng-thint{position:absolute;right:5%;bottom:7%;z-index:2;display:flex;flex-direction:column;gap:8px;align-items:flex-end;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,143,190,.25);background:rgba(8,10,22,.66);backdrop-filter:blur(6px);font-size:12px;color:#e6d9ea}',
-    '.ng-thint button{margin-top:2px;padding:5px 14px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
-    '.ng-thint button:hover{background:rgba(255,143,190,.2)}',
+    '.ng-titlescreen{position:absolute;inset:0;overflow:hidden;background:#0c0b12}',
+    '.ng-titlescreen.on{animation:ngTtIn .35s ease both}',
+    '@keyframes ngTtIn{from{opacity:0}to{opacity:1}}',
+    '.ng-tbg{position:absolute;inset:0;background:url(' + BASE + '/asset/dania-dawn.webp) center 30%/cover no-repeat;filter:brightness(.82) saturate(.95);transform:scale(1.03)}',
+    '.ng-tveil{position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(247,244,238,.96) 0%,rgba(247,244,238,.86) 24%,rgba(247,244,238,.4) 40%,transparent 54%);pointer-events:none}',
+    '.ng-tpaperwrap{position:absolute;inset:0;z-index:2;filter:drop-shadow(6px 0 14px rgba(30,30,50,.35));pointer-events:none}',
+    '.ng-tpaper{position:absolute;inset:0;background:#f7f4ee;clip-path:polygon(0 0,62% 0,36% 100%,0 100%)}',
+    '.ng-tmap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}',
+    '.ng-tframe{position:absolute;inset:18px;z-index:5;border:1px solid rgba(255,255,255,.6);outline:1px solid rgba(0,0,0,.12);outline-offset:4px;pointer-events:none}',
+    '.ng-tframe i{position:absolute;width:12px;height:12px;margin:-6px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}',
+    '.ng-tframe i:nth-child(1){left:0;top:0}',
+    '.ng-tframe i:nth-child(2){right:0;top:0;margin:-6px -6px 0 0}',
+    '.ng-tframe i:nth-child(3){left:0;bottom:0;margin:0 0 -6px -6px}',
+    '.ng-tframe i:nth-child(4){right:0;bottom:0;margin:0 -6px -6px 0}',
+    '.ng-tlogo{position:absolute;left:7%;top:8.5%;z-index:6;display:flex;align-items:center;gap:4px}',
+    '.ng-tlogo img{width:128px;height:128px;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:invert(1) brightness(.82)}',
+    '.ng-tlogo h2{margin:0;font:700 30px/1.1 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.22em;color:#1f1b26}',
+    '.ng-tlogo p{margin:8px 0 0;font:italic 500 11px/1 "Times New Roman",serif;letter-spacing:.3em;color:#8f8998}',
+    '.ng-tmenu{position:absolute;left:8.6%;top:31%;z-index:6;display:flex;flex-direction:column;gap:0}',
+    '.ng-tmenu button{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 12px 6px 26px;border:0;background:transparent;color:#1f1b26;cursor:pointer;text-align:left;font-family:inherit;transition:transform .25s ease,color .2s ease}',
+    '.ng-tmenu button::before{content:"";position:absolute;left:10px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#c8c2cc;transition:opacity .2s}',
+    '.ng-tmenu button:hover{transform:translateX(7px);color:#b56b8c}',
+    '.ng-tmenu button:hover::before{opacity:0}',
+    '.ng-tmenu button:hover::after{content:"✦";position:absolute;left:4px;top:50%;transform:translateY(-50%);color:#b56b8c;font-size:13px}',
+    '.ng-tmenu button:disabled{opacity:.32;cursor:default;transform:none}',
+    '.ng-tmenu button:disabled::before{opacity:1}',
+    '.ng-tmenu button span{font:700 25px/1.2 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.24em}',
+    '.ng-tmenu button small{font:italic 500 12px/1 "Times New Roman",serif;letter-spacing:.14em;color:#8f8998}',
+    '.ng-tmenu button.minor span{font-size:18px;font-weight:500;letter-spacing:.2em}',
+    '.ng-tmenu button.minor small{font-size:10.5px}',
+    '.ng-tmenu hr{width:150px;margin:7px 0 7px 26px;border:0;border-top:1px dotted #c8c2cc}',
+    '.ng-thint{position:absolute;right:6%;bottom:8%;z-index:7;width:min(30%,290px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 18px 12px;border-radius:14px;background:#f7f4ee;box-shadow:inset 0 0 0 1px rgba(31,27,38,.08),0 6px 20px rgba(30,30,50,.2);color:#1f1b26}',
+    '.ng-thintcard{font:500 14px/1.7 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.05em}',
+    '.ng-thint button{padding:2px 0;border:0;background:transparent;color:#1f1b26;font:500 12px/1.6 "Noto Serif SC",serif;cursor:pointer}',
+    '.ng-thint button:hover{color:#b56b8c}',
+    '.ng-tfoot{position:absolute;right:6%;bottom:3.4%;z-index:6;font:italic 500 10px/1 "Times New Roman",serif;letter-spacing:.28em;color:rgba(255,255,255,.86);text-shadow:0 1px 4px rgba(0,0,0,.4)}',
+    '.ng-splash{position:absolute;inset:0;z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#000;overflow:hidden;cursor:pointer}',
+    '.ng-splash-lock{display:flex;align-items:center;gap:16px;animation:ngSplashIn .9s ease both;filter:drop-shadow(0 0 26px rgba(255,143,190,.16))}',
+    '.ng-splash-mark{width:200px;height:200px;object-fit:contain}',
+    '.ng-splash-word{display:flex;flex-direction:column;gap:8px}',
+    '.ng-splash-word b{font:italic 700 38px/1.05 "Noto Serif SC","Songti SC",SimSun,serif;letter-spacing:.22em;color:#f6f6f8}',
+    '.ng-splash-word span{font:italic 500 11px/1 "Times New Roman",serif;letter-spacing:.34em;color:#a9a9b7}',
+    '@keyframes ngSplashIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}',
+    '.ng-splash-foot{position:absolute;left:0;right:0;bottom:11%;text-align:center}',
+    '.ng-splash-tap{font:500 15px/1 "Noto Serif SC","Songti SC",serif;letter-spacing:.3em;color:#d4d4dc}',
+    '.ng-splash:not(.ready) .ng-splash-tap{opacity:.5;letter-spacing:.18em}',
+    '.ng-splash.leaving .ng-splash-lock{animation:ngSplashOut .4s ease forwards}',
+    '@keyframes ngSplashOut{to{opacity:0;transform:scale(1.08)}}',
+    '.ng-whiteflash{position:absolute;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s ease}',
+    '.ng-whiteflash.on{opacity:1}',
     // 角色选择
     '.ng-select{background:linear-gradient(160deg,rgba(18,16,38,.96),rgba(8,10,22,.98))}',
     '.ng-phead{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,143,190,.16)}',
@@ -2178,14 +2212,22 @@
     '.ng.on{transform:none!important}',
     '.ng-head{padding:8px 10px}',
     '.ng-title small{display:none}',
-    '.ng-tlogo{left:5%;top:7%}',
-    '.ng-tlogo img{width:60px;height:60px}',
-    '.ng-tlogo h2{font-size:23px}',
-    '.ng-tmenu{left:5%;top:27%;gap:1px}',
-    '.ng-tmenu button{padding:5px 12px 5px 8px}',
-    '.ng-tmenu button span{font-size:16px}',
+    '.ng-tlogo{left:5%;top:7%;gap:2px}',
+    '.ng-tlogo img{width:76px;height:76px}',
+    '.ng-tlogo h2{font-size:21px;letter-spacing:.16em}',
+    '.ng-tlogo p{font-size:9px;letter-spacing:.2em}',
+    '.ng-tmenu{left:5%;top:27%;gap:0}',
+    '.ng-tmenu button{padding:4px 10px 4px 18px;gap:8px}',
+    '.ng-tmenu button span{font-size:17px;letter-spacing:.2em}',
+    '.ng-tmenu button.minor span{font-size:13px}',
     '.ng-tmenu button small{font-size:9px}',
-    '.ng-thint{right:4%;bottom:4%;padding:10px 12px;font-size:11px}',
+    '.ng-tmenu hr{width:110px;margin:4px 0 4px 18px}',
+    '.ng-thint{right:4%;bottom:5%;width:min(46%,220px);padding:10px 12px;font-size:11px}',
+    '.ng-tframe{inset:10px}',
+    '.ng-splash-mark{width:120px;height:120px}',
+    '.ng-splash-lock{gap:10px}',
+    '.ng-splash-word b{font-size:24px}',
+    '.ng-splash-word span{font-size:9px}',
     '.ng-phead{flex-wrap:wrap;padding:10px 12px}',
     '.ng-searchin{width:100%;order:9;margin-left:0}',
     '.ng-selectbody{flex-direction:column;padding:10px 12px;overflow-y:auto}',
@@ -2207,8 +2249,12 @@
     '}',
     '@media (max-height: 560px){',
     '.ng-sprite{max-height:55%;bottom:32%}',
-    '.ng-tmenu{top:22%}',
+    '.ng-tmenu{top:27%}',
     '.ng-tlogo{top:5%}',
+    '.ng-tlogo img{width:80px;height:80px}',
+    '.ng-tmenu button{padding:3px 10px 3px 22px}',
+    '.ng-tmenu button span{font-size:19px}',
+    '.ng-tmenu button.minor span{font-size:14px}',
     '}',
     '.ng-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
     '.ng-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
@@ -2227,21 +2273,34 @@
       '<button class="ng-tool ng-maxbtn" title="最大化 / 还原">⤢</button>' +
       '<button class="ng-x" aria-label="关闭">×</button></div></div>' +
       '<div class="ng-body">' +
-      // 标题页
-      '<div class="ng-screen ng-titlescreen" data-screen="title"><div class="ng-tbg"></div><div class="ng-tshade"></div>' +
-      '<div class="ng-tlogo"><img src="' + BASE + '/asset/galgame-logo.png" alt=""><div><h2>达妮娅 Galgame</h2><p>STARLIGHT ACADEMY · VIRTUAL NOVEL</p></div></div>' +
-      '<div class="ng-tmenu">' +
+      // 开场页（黑底 logo，点击进入）
+      '<div class="ng-screen ng-splash" data-screen="splash">' +
+      '<div class="ng-splash-lock"><img class="ng-splash-mark" src="' + BASE + '/asset/galgame-logo.png" alt=""><div class="ng-splash-word"><b>达妮娅 Galgame</b><span>DA NIA · VIRTUAL NOVEL</span></div></div>' +
+      '<div class="ng-splash-foot"><span class="ng-splash-tap">正在准备…</span></div>' +
+      '</div>' +
+      // 标题页（AnimaVN 纸面风格）
+      '<div class="ng-screen ng-titlescreen" data-screen="title"><div class="ng-tbg"></div>' +
+      '<div class="ng-tveil"></div>' +
+      '<div class="ng-tpaperwrap"><div class="ng-tpaper"><svg class="ng-tmap" viewBox="0 0 600 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g fill="none" stroke="#b9b2c4" stroke-width="1" opacity=".4"><circle cx="340" cy="300" r="150"/><path d="M270 180L400 250L360 340L460 390L520 320L560 430"/><path d="M120 520L220 450L300 500"/></g>' +
+      '<g fill="#b9b2c4" opacity=".55"><circle cx="270" cy="180" r="4"/><circle cx="400" cy="250" r="3"/><circle cx="360" cy="340" r="4"/><circle cx="460" cy="390" r="3"/><circle cx="520" cy="320" r="4"/><circle cx="560" cy="430" r="3"/><circle cx="120" cy="520" r="3"/><circle cx="220" cy="450" r="4"/><circle cx="300" cy="500" r="3"/><circle cx="470" cy="170" r="3"/></g>' +
+      '</svg></div></div>' +
+      '<div class="ng-tframe"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="ng-tlogo"><img src="' + BASE + '/asset/galgame-logo.png" alt=""><div><h2>达妮娅 Galgame</h2><p>DA NIA · VIRTUAL NOVEL</p></div></div>' +
+      '<nav class="ng-tmenu">' +
       '<button data-t="continue"><span>继续</span><small>Continue</small></button>' +
       '<button data-t="new"><span>新的故事</span><small>New Story</small></button>' +
       '<button data-t="load"><span>读档</span><small>Load</small></button>' +
       '<button data-t="cards"><span>角色</span><small>Heroine</small></button>' +
       '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
-      '<button data-t="presets"><span>预设</span><small>Preset</small></button>' +
-      '<button data-t="library"><span>素材</span><small>Library</small></button>' +
-      '<button data-t="cg"><span>相册</span><small>Gallery</small></button>' +
-      '<button data-t="debug"><span>调试台</span><small>Console</small></button>' +
-      '</div>' +
+      '<hr>' +
+      '<button class="minor" data-t="presets"><span>预设</span><small>Preset</small></button>' +
+      '<button class="minor" data-t="library"><span>素材</span><small>Library</small></button>' +
+      '<button class="minor" data-t="cg"><span>相册</span><small>Gallery</small></button>' +
+      '<button class="minor" data-t="debug"><span>调试台</span><small>Console</small></button>' +
+      '</nav>' +
       '<div class="ng-thint"><span class="ng-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
+      '<div class="ng-tfoot">达妮娅 Galgame · Beta</div>' +
       '</div>' +
       // 角色选择
       '<div class="ng-screen ng-select" data-screen="select">' +
@@ -2385,6 +2444,7 @@
       '<div class="ng-cggrid"></div>' +
       '<div class="ng-cgview"><button class="cgv-close">×</button><img class="cgv-img" alt=""><div class="cgv-meta"></div><button class="cgv-show">在游戏里展示</button><button class="cgv-del">删除这张</button></div>' +
       '</div>' +
+      '<div class="ng-whiteflash"></div>' +
       '</div>'
     root.appendChild(el)
 
@@ -2419,6 +2479,8 @@
     let activeCard = null
     let selectedCardId = 'dania'
     let loaded = false
+    let splashReady = false
+    let splashLeaving = false
     let screen = 'title'
     let busy = false
     let queue = []
@@ -2781,10 +2843,32 @@
         else hint.textContent = '先选一个角色，开始你们的故事'
       }
       const tbg = q('.ng-tbg')
-      if (tbg) {
-        const src = activeCard && activeCard.avatarUrl ? activeCard.avatarUrl : BASE + '/asset/dania-dawn.webp'
-        tbg.style.backgroundImage = 'url("' + src + '")'
-      }
+      if (tbg) tbg.style.backgroundImage = 'url("' + BASE + '/asset/dania-dawn.webp")'
+    }
+
+    function updateSplash() {
+      const splash = q('.ng-splash')
+      if (!splash) return
+      splash.classList.toggle('ready', !!splashReady)
+      const tap = q('.ng-splash-tap')
+      if (tap) tap.textContent = splashReady ? '点击进入游戏' : '正在准备…'
+    }
+    function enterSplash() {
+      if (!splashReady || splashLeaving || screen !== 'splash') return
+      splashLeaving = true
+      const splash = q('.ng-splash')
+      const flash = q('.ng-whiteflash')
+      if (splash) splash.classList.add('leaving')
+      if (flash) flash.classList.add('on')
+      setTimeout(() => {
+        showScreen('title')
+        renderTitle()
+        splashLeaving = false
+      }, 240)
+      setTimeout(() => {
+        if (flash) flash.classList.remove('on')
+        if (splash) splash.classList.remove('leaving')
+      }, 600)
     }
 
     function cardMatches(card, filter) {
@@ -3941,6 +4025,7 @@
       stopTyping(); clearAuto(); stopMusic(); stopVoice(); autoPlay = false; updateAutoButton()
       renderTitle(); showScreen('title')
     })
+    q('.ng-splash').addEventListener('click', enterSplash)
     q('.ng-setbtn').addEventListener('click', () => toggleSettings())
     q('.ng-logbtn').addEventListener('click', () => toggleLog())
     q('.ng-maxbtn').addEventListener('click', () => {
@@ -4121,17 +4206,28 @@
       head.addEventListener('pointermove', move)
       head.addEventListener('pointerup', up)
     })
-    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() } })
+    el.addEventListener('keydown', (e) => {
+      if (screen === 'splash' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); enterSplash(); return }
+      if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() }
+    })
     bindPanels()
     bindPresetEvents()
 
     async function open() {
       el.classList.add('on')
       el.setAttribute('aria-hidden', 'false')
+      splashReady = false
+      splashLeaving = false
+      const splash = q('.ng-splash')
+      if (splash) splash.classList.remove('leaving')
+      updateSplash()
+      showScreen('splash')
       if (!loaded) await loadAll()
       else refreshStatus().catch(() => {})
-      if (!el.querySelector('.ng-screen.on')) showScreen('title')
-      setTimeout(() => { try { inputEl.focus({ preventScroll: true }) } catch {} }, 60)
+      // loadAll 可能会把屏幕切到标题；开场页留着，等用户点「点击进入游戏」
+      showScreen('splash')
+      splashReady = true
+      updateSplash()
       try { hooks && hooks.onEvent && hooks.onEvent('open') } catch {}
     }
     function close() {

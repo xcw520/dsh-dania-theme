@@ -16,7 +16,7 @@
 - **拉海洛方块**：控制面板「系统」分组里的俄罗斯方块小游戏，弹窗形式，可拖动，记录最高分。
 - **达妮娅 Galgame**：控制面板「系统」分组、拉海洛方块下面，有两个并排的入口，方便对照：
   - **达妮娅 Galgame**（AnimaVN 版）：弹窗（不是全屏，可拖动、可拉大）里嵌入 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开的视觉小说 —— 和达妮娅实时对话、立绘表情随台词切换、背景 / BGM / 存档都走 AnimaVN。第一次用时在弹出的窗口里填 AnimaVN 目录即可。
-  - **达妮娅 Galgame（自家版）**：插件自己实现的原生前端 + 后端。标题页 / 角色选择 / 游戏页 / 设置 / 预设 / 素材库 / CG 相册 / 调试台；接 AnimaVN 的角色卡、立绘、背景和音乐；多存档 / 分支 / 版本 / 重来；世界书 / 宏 / 预设 / Token 预算；DSH 会话或自定义 Key（OpenAI 兼容 / Anthropic）；GPT-SoVITS / OpenAI / MiniMax / IndexTTS / Fish 语音；Decision 逐句标注；酒馆 PNG / JSON 角色卡导入导出；NovelAI 生图和 CG 相册；备份导入导出；窄屏全屏。接口在 `/dsh-dania/api/galgame-native`，和 AnimaVN 版的 `/dsh-dania/api/galgame` 分开存。
+  - **达妮娅 Galgame（自家版）**：插件自己实现的原生前端 + 后端。标题页 / 角色选择 / 游戏页 / 设置 / 预设 / 素材库 / CG 相册 / 调试台；接 AnimaVN 的角色卡、立绘、背景和音乐；多存档 / 分支 / 版本 / 重来；世界书 / 宏 / 预设 / Token 预算；DSH 会话或自定义 Key（OpenAI 兼容 / Anthropic）；GPT-SoVITS / OpenAI / MiniMax / IndexTTS / Fish 语音；Decision 逐句标注；酒馆 PNG / JSON 角色卡导入导出；NovelAI 生图和 CG 相册；备份导入导出；窄屏全屏。接口在 `/dsh-dania/api/galgame-native`，和 AnimaVN 版的 `/dsh-dania/api/galgame` 分开存。开场黑屏徽标页和纸面标题页按 AnimaVN 的风格对齐，徽标用自绘的达妮娅月牙少女图（`assets/galgame-logo.png`，浅色底上反色成深色）。
 - **鸣潮助手**：控制面板「鸣潮」分组，点「鸣潮助手」打开可拖动的弹窗，分四页：
   - **今日**：结晶波片、结晶单质、活跃度、周本、周度游历、电台、深塔 / 海墟进度，加上游戏签到和库街区社区签到。可以开机自动签到。需要登录库街区（手机验证码或 token）。
   - **日历**：当期角色 / 武器卡池（官方立绘和图标）、版本活动甘特图、深塔 / 海墟换期。数据来自库街区 wiki，不需要登录。
