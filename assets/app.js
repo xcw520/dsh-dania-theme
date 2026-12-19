@@ -1792,119 +1792,630 @@
     return { open, close, isOpen: isOn }
   }
   // -------------------------------------------------------------------------
-  // [本地修改] 达妮娅 Galgame（AnimaVN）：控制面板「系统」分组 → 弹窗里嵌 AnimaVN
+  // [本地修改] 达妮娅 Galgame（原生前端）：自己画的弹窗 VN，模型走 /dsh-dania/api/galgame
   // -------------------------------------------------------------------------
+  const GALGAME_API = BASE + '/api/galgame'
+  const GALGAME_EMO = {
+    待机: 'idle', 默认: 'idle', 平静: 'idle',
+    微笑: 'greet', 打招呼: 'greet', 开心: 'greet', 高兴: 'greet', 友好: 'greet',
+    撒娇: 'grab', 抓住: 'grab', 粘人: 'grab',
+    醒来: 'wake', 迷糊: 'wake',
+    认真: 'read', 看书: 'read',
+    得意: 'idea', 灵光: 'idea', 想到: 'idea', 兴奋: 'idea',
+    贪吃: 'eat', 吃东西: 'eat',
+    调皮: 'bubble', 吹泡泡: 'bubble',
+    难过: 'gloom', 低落: 'gloom', 失落: 'gloom', 沮丧: 'gloom',
+    无聊: 'lock', 捏泡泡纸: 'lock', 放松: 'lock',
+    悠闲: 'drink', 喝水: 'drink',
+    睡觉: 'sleep', 困: 'sleep', 累了: 'sleep',
+    困倦: 'yawn', 打哈欠: 'yawn',
+    疑惑: 'doubt', 怀疑: 'doubt', 不解: 'doubt',
+    吐槽: 'teach', 指: 'teach', 提醒: 'teach',
+    生气: 'angry', 恼火: 'angry',
+    含泪: 'tear', 委屈: 'tear', 想哭: 'tear',
+    慌张: 'panic', 紧张: 'panic', 慌了: 'panic',
+    大哭: 'cry', 哭: 'cry', 崩溃: 'cry',
+    摸鱼: 'tetris', 玩方块: 'tetris', 发呆: 'tetris',
+  }
+  const GALGAME_SCENES = {
+    仲夏午后: 'dania-summer.webp',
+    晨曦的泡: 'dania-dawn.webp',
+    泡影的梦: 'dania-bubble.webp',
+    光影双生: 'dania-twins.webp',
+    绮丽幻梦: 'dania-fantasy.webp',
+  }
+  const GALGAME_MUSIC = {
+    坠入虚无: '坠入虚无.mp3',
+    直到下次再见: '直到下次再见.mp3',
+  }
+  const GALGAME_GREETING = [
+    '[场景:仲夏午后]',
+    '[表情:微笑]',
+    '「漂泊者同学，你终于来了。」',
+    '[表情:调皮]',
+    '「我还以为你把我一个人丢在星炬学院，自己偷偷溜掉呢。……Meow~ 开个玩笑。」',
+    '[表情:待机]',
+    '「那么，今天想聊什么？我待会儿还有事，所以——趁现在，把想说的都说出来吧。」',
+  ].join('\n')
+
   const GALGAME_CSS = [
-    '.gg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);z-index:2147482950;display:flex;flex-direction:column;',
+    '.gg{position:fixed;left:50%;top:calc(50% + 16px);transform:translate(-50%,-50%) scale(.97);z-index:2147482950;display:flex;flex-direction:column;',
     'width:min(1040px,92vw);height:min(720px,86vh);min-width:520px;min-height:380px;max-width:96vw;max-height:92vh;resize:both;overflow:hidden;',
     'border-radius:16px;border:1px solid rgba(255,143,190,.42);outline:none;',
     'background:linear-gradient(160deg,rgba(26,22,50,.98),rgba(8,10,22,.98));box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 36px rgba(211,155,255,.14);',
     'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s ease;',
     'font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#ffe3ef;box-sizing:border-box}',
     '.gg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}',
-    // 沿用鸣潮助手弹窗的外框装饰：右上角一片淡化的达妮娅面板图
     '.gg::before{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:160px;background:url(' + BASE + '/asset/panel-bg.webp) center 18%/cover;opacity:.16;',
     '-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);pointer-events:none}',
     '.gg-head{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:move;user-select:none;',
-    'border-bottom:1px solid rgba(255,143,190,.18)}',
+    'border-bottom:1px solid rgba(255,143,190,.18);z-index:6}',
     '.gg-title{display:flex;align-items:baseline;white-space:nowrap}',
     '.gg-title b{font-size:15px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
     '.gg-title small{font-size:9px;letter-spacing:.24em;color:#c78aa9;margin-left:8px}',
-    '.gg-acct{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb0cf;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}',
-    '.gg-who{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-acct{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#9fb0cf;white-space:nowrap;min-width:0;overflow:hidden}',
+    '.gg-who{display:flex;align-items:center;gap:6px;margin-right:2px}',
     '.gg-who img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
-    '.gg-reload{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
-    '.gg-reload:hover{background:rgba(255,143,190,.2)}',
+    '.gg-tool{border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;border-radius:8px;padding:2px 8px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
+    '.gg-tool:hover{background:rgba(255,143,190,.18)}',
     '.gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:2px;flex:none}',
     '.gg-x:hover{color:#ffd2e5}',
-    '.gg-body{position:relative;flex:1 1 auto;min-height:0;background:#0a0b12;overflow:hidden}',
-    '.gg-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:none}',
-    '.gg.ready .gg-frame{display:block}',
-    '.gg-load,.gg-set{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;font-size:12px;color:#cfd8f0;box-sizing:border-box}',
-    '.gg-set{display:none;align-items:stretch;text-align:left;gap:8px;padding:24px 28px}',
-    '.gg.needcfg .gg-set{display:flex}',
-    '.gg.needcfg .gg-load{display:none}',
-    '.gg.ready .gg-load{display:none}',
-    '.gg-tip{font-size:12px;color:#ffd2e5;letter-spacing:.08em;line-height:1.7}',
-    '.gg-root{width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
-    '.gg-root:focus{border-color:rgba(255,143,190,.6)}',
-    '.gg-row{display:flex;gap:8px}',
-    '.gg-row button{padding:7px 16px;border-radius:9px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:12px;cursor:pointer}',
-    '.gg-row button:hover{background:rgba(255,143,190,.2)}',
-    '.gg-msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;word-break:break-all}',
+    '.gg-body{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+    '.gg-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#0a0b12;cursor:pointer}',
+    '.gg-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(7px) brightness(.5) saturate(.85);transform:scale(1.06);opacity:0;transition:opacity .6s ease}',
+    '.gg-bg.on{opacity:1}',
+    '.gg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,22,.12) 0%,rgba(8,10,22,.02) 42%,rgba(8,10,22,.74) 100%);pointer-events:none}',
+    '.gg-sprite{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);max-height:84%;max-width:58%;object-fit:contain;',
+    'filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:none;user-select:none}',
+    '.gg-sprite.on{opacity:1}',
+    '.gg-dialog{position:absolute;left:4%;right:4%;bottom:3%;min-height:94px;padding:14px 20px 16px;box-sizing:border-box;border-radius:14px;cursor:pointer;',
+    'background:linear-gradient(180deg,rgba(14,12,32,.84),rgba(8,8,20,.92));border:1px solid rgba(255,143,190,.35);box-shadow:0 16px 40px rgba(0,0,0,.5)}',
+    '.gg-name{font-size:13px;font-weight:600;letter-spacing:.2em;background:linear-gradient(90deg,#ffa3cc,#c6a4ff 55%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px;min-height:18px}',
+    '.gg-name.you{-webkit-text-fill-color:#9fb0cf;color:#9fb0cf;background:none}',
+    '.gg-text{font-size:15px;line-height:1.9;color:#f4eef8;min-height:28px;white-space:pre-wrap;word-break:break-word}',
+    '.gg-text.thinking{color:#c78aa9;letter-spacing:.1em}',
+    '.gg-more{position:absolute;right:12px;bottom:8px;font-size:12px;color:#ffb3d4;opacity:0;transition:opacity .2s}',
+    '.gg-more.on{opacity:.9;animation:ggbob 1.2s ease-in-out infinite}',
+    '@keyframes ggbob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}',
+    '.gg-bar{flex:none;display:flex;gap:8px;padding:10px 14px;background:rgba(10,12,24,.96);border-top:1px solid rgba(255,143,190,.14);position:relative;z-index:5}',
+    '.gg-input{flex:1;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.22);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:13px;outline:none}',
+    '.gg-input:focus{border-color:rgba(255,143,190,.6)}',
+    '.gg-send{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.12);color:#ffd2e5;font:inherit;font-size:12px;cursor:pointer;flex:none}',
+    '.gg-send:hover{background:rgba(255,143,190,.22)}',
+    '.gg-send:disabled{opacity:.45;cursor:default}',
+    '.gg-log{position:absolute;inset:0;background:rgba(8,8,20,.95);padding:16px 20px;overflow-y:auto;display:none;z-index:3}',
+    '.gg-log.on{display:block}',
+    '.gg-logline{margin-bottom:10px;font-size:12.5px;line-height:1.8;color:#e9eefc}',
+    '.gg-logline b{display:block;font-size:11px;letter-spacing:.1em;color:#ffb3d4;font-weight:500;margin-bottom:2px}',
+    '.gg-logline.you b{color:#9fb0cf}',
+    '.gg-logline span{white-space:pre-wrap;word-break:break-word}',
+    '.gg-settings{position:absolute;inset:0;background:rgba(8,8,20,.96);padding:18px 22px;overflow-y:auto;display:none;z-index:4}',
+    '.gg-settings.on{display:block}',
+    '.gg-settings h4{font-size:12px;letter-spacing:.2em;color:#ffb3d4;font-weight:500;margin:14px 0 8px}',
+    '.gg-settings h4:first-child{margin-top:0}',
+    '.gg-settings .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
+    '.gg-settings .row > span{flex:none;width:92px;color:#9fb0cf}',
+    '.gg-settings input,.gg-settings select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-settings input:focus,.gg-settings select:focus{border-color:rgba(255,143,190,.6)}',
+    '.gg-settings select option{background:#141228}',
+    '.gg-settings .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
+    '.gg-settings .btns button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-settings .btns button:hover{background:rgba(255,143,190,.2)}',
+    '.gg-settings .msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}',
+    '.gg-settings .msg.ok{color:#7fe0b0}',
+    '.gg-settings .hint{font-size:11px;color:#8fa3c8;line-height:1.8}',
   ].join('')
 
   function createGalgame(root, hooks) {
     const el = document.createElement('div')
     el.className = 'gg'
     el.setAttribute('aria-hidden', 'true')
-    el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>ANIMAVN · 视觉小说</small></div>' +
+    el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>星炬学院 · 虚质科学部</small></div>' +
       '<div class="gg-acct"><span class="gg-who"><img src="' + BASE + '/asset/icon.png" alt="">达妮娅</span>' +
-      '<button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
+      '<button class="gg-tool gg-setbtn">设置</button><button class="gg-tool gg-logbtn">历史</button><button class="gg-tool gg-resetbtn">重来</button>' +
+      '<button class="gg-x" aria-label="关闭">×</button></div></div>' +
       '<div class="gg-body">' +
-      '<div class="gg-load">正在打开 AnimaVN…</div>' +
-      '<div class="gg-set"><div class="gg-tip">还没配置 AnimaVN 目录。填上 AnimaVN 仓库的根目录（里面有 AnimaBackend 和 frontend）。</div>' +
-      '<input class="gg-root" type="text" spellcheck="false" autocomplete="off" placeholder="例如 F:\\dsh-downloads\\AnimaVN">' +
-      '<div class="gg-row"><button class="gg-save">保存并打开</button></div><div class="gg-msg"></div></div>' +
-      '<iframe class="gg-frame" title="达妮娅 Galgame" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>' +
+      '<div class="gg-stage">' +
+      '<div class="gg-bg"></div><div class="gg-shade"></div>' +
+      '<img class="gg-sprite" alt="达妮娅" src="' + BASE + '/asset/' + SPRITES.idle + '.webp">' +
+      '<div class="gg-dialog"><div class="gg-name">达妮娅</div><div class="gg-text"></div><div class="gg-more">▾</div></div>' +
+      '<div class="gg-log"><div class="gg-loglist"></div></div>' +
+      '<div class="gg-settings">' +
+      '<h4>模型来源</h4>' +
+      '<div class="row"><span>来源</span><select class="gs-source"><option value="dsh">DSH 当前会话</option><option value="custom">自定义连接</option></select></div>' +
+      '<div class="hint gs-dshinfo">正在读取…</div>' +
+      '<div class="row gs-connrow"><span>连接</span><select class="gs-conn"></select></div>' +
+      '<div class="row"><span>对话温度</span><input class="gs-temp" type="number" min="0" max="1.5" step="0.05"></div>' +
+      '<div class="btns"><button class="gs-save">保存设置</button></div>' +
+      '<div class="msg gs-msg"></div>' +
+      '<h4>连接（自定义 Key API）</h4>' +
+      '<div class="row"><span>名称</span><input class="gs-name" placeholder="例如 DeepSeek"></div>' +
+      '<div class="row"><span>类型</span><select class="gs-type"><option value="openai_compatible">OpenAI 兼容</option><option value="anthropic">Anthropic</option></select></div>' +
+      '<div class="row"><span>API 地址</span><input class="gs-url" placeholder="https://api.deepseek.com/v1"></div>' +
+      '<div class="row"><span>API Key</span><input class="gs-key" type="password" placeholder="只保存在本机" autocomplete="off"></div>' +
+      '<div class="row"><span>模型</span><input class="gs-model" placeholder="deepseek-chat"></div>' +
+      '<input type="hidden" class="gs-id">' +
+      '<div class="btns"><button class="gs-connsave">保存连接</button><button class="gs-conntest">测试连接</button><button class="gs-conndel">删除连接</button></div>' +
+      '<div class="msg gs-connmsg"></div>' +
+      '<h4>数据</h4><div class="hint">对话在 ~/.dsh/dania-galgame/chats/current.json；API Key 只留在本机（connections.json），不会被导出。</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="gg-bar"><input class="gg-input" placeholder="说点什么……（回车发送）" autocomplete="off" spellcheck="false"><button class="gg-send">发送</button></div>' +
       '</div>'
     root.appendChild(el)
-    const q = (s) => el.querySelector(s)
-    const frame = q('.gg-frame')
-    const rootInput = q('.gg-root')
-    const msgEl = q('.gg-msg')
-    const loadEl = q('.gg-load')
-    const isOn = () => el.classList.contains('on')
-    let currentUrl = ''
-    let booting = false
 
-    async function start() {
-      if (booting) return
-      booting = true
-      el.classList.remove('needcfg')
-      el.classList.remove('ready')
-      loadEl.textContent = '正在启动 AnimaVN…'
+    const q = (s) => el.querySelector(s)
+    const stage = q('.gg-stage')
+    const bgEl = q('.gg-bg')
+    const spriteEl = q('.gg-sprite')
+    const dialog = q('.gg-dialog')
+    const nameEl = q('.gg-name')
+    const textEl = q('.gg-text')
+    const moreEl = q('.gg-more')
+    const inputEl = q('.gg-input')
+    const sendBtn = q('.gg-send')
+    const logEl = q('.gg-log')
+    const logList = q('.gg-loglist')
+    const settingsEl = q('.gg-settings')
+    const isOn = () => el.classList.contains('on')
+
+    let chat = { messages: [], scene: '', sprite: 'idle', updatedAt: 0 }
+    let settings = { source: 'dsh', connectionId: '', temperature: 0.9, maxTokens: 800 }
+    let status = null
+    let loaded = false
+    let queue = []
+    let busy = false
+    let typing = null
+    let currentUi = { scene: '仲夏午后', sprite: 'idle' }
+    let musicName = ''
+    let baseAudio = null
+    let resetArmedAt = 0
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+    }
+    async function api(path, opts) {
+      const res = await fetch(GALGAME_API + path, { credentials: 'same-origin', ...(opts || {}) })
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data || data.ok !== true) throw new Error((data && data.error) || ('HTTP ' + res.status))
+      return data
+    }
+    function emoKey(value) {
+      const v = String(value || '').trim()
+      if (!v) return ''
+      if (GALGAME_EMO[v]) return GALGAME_EMO[v]
+      if (SPRITES[v]) return v
+      for (const k of Object.keys(GALGAME_EMO)) {
+        if (v.includes(k) || k.includes(v)) return GALGAME_EMO[k]
+      }
+      return ''
+    }
+    function sceneKey(value) {
+      const v = String(value || '').trim()
+      if (!v) return ''
+      if (GALGAME_SCENES[v]) return v
+      for (const k of Object.keys(GALGAME_SCENES)) {
+        if (v.includes(k) || k.includes(v)) return k
+      }
+      if (/晨|早|日出/.test(v)) return '晨曦的泡'
+      if (/夜|晚|星/.test(v)) return '泡影的梦'
+      if (/梦|幻/.test(v)) return '绮丽幻梦'
+      if (/双|影/.test(v)) return '光影双生'
+      if (/夏|午后|日常|晴/.test(v)) return '仲夏午后'
+      return ''
+    }
+    function parseReply(raw, start) {
+      const state = {
+        sprite: (start && start.sprite) || currentUi.sprite || 'idle',
+        scene: (start && start.scene) || currentUi.scene || '仲夏午后',
+        music: '',
+      }
+      const lines = []
+      for (const rawLine of String(raw || '').split(/\r?\n/)) {
+        const re = /\[\s*(表情|场景|音乐)\s*[:：]\s*([^\]]+)\s*\]/g
+        const tags = []
+        let m
+        while ((m = re.exec(rawLine))) tags.push([m[1], m[2].trim()])
+        let text = rawLine.replace(re, '').trim()
+        for (const [kind, value] of tags) {
+          if (kind === '表情') { const key = emoKey(value); if (key) state.sprite = key }
+          else if (kind === '场景') { const sc = sceneKey(value); if (sc) state.scene = sc }
+          else if (kind === '音乐') { state.music = value }
+        }
+        if (!text) continue
+        text = text.replace(/^[「『]([\s\S]*)[」』]$/, '$1')
+        lines.push({ sprite: state.sprite, scene: state.scene, music: state.music || '', text })
+      }
+      return lines
+    }
+    function applyStage() {
+      const scene = GALGAME_SCENES[currentUi.scene] ? currentUi.scene : '仲夏午后'
+      bgEl.style.backgroundImage = 'url("' + BASE + '/asset/' + GALGAME_SCENES[scene] + '")'
+      bgEl.classList.add('on')
+      const key = SPRITES[currentUi.sprite] ? currentUi.sprite : 'idle'
+      const src = BASE + '/asset/' + SPRITES[key] + '.webp'
+      if (spriteEl.getAttribute('src') !== src) spriteEl.setAttribute('src', src)
+      spriteEl.classList.add('on')
+    }
+    function playMusic(name) {
+      const v = String(name || '').trim()
+      if (!v) return
+      if (v === '安静' || v === '停止') {
+        if (baseAudio) baseAudio.pause()
+        musicName = ''
+        return
+      }
+      const file = GALGAME_MUSIC[v]
+      if (!file) return
+      if (baseAudio && musicName === v) {
+        if (baseAudio.paused) baseAudio.play().catch(() => {})
+        return
+      }
+      if (baseAudio) baseAudio.pause()
+      musicName = v
+      baseAudio = new Audio(BASE + '/asset/' + encodeURIComponent(file))
+      baseAudio.loop = true
+      const prefVol = Number(prefs && prefs.musicVolume)
+      baseAudio.volume = Number.isFinite(prefVol) ? Math.max(0, Math.min(0.5, prefVol * 0.45)) : 0.3
+      baseAudio.play().catch(() => {})
+    }
+    function stopTyping() {
+      if (typing) { clearInterval(typing.timer); typing = null }
+    }
+    function updateMore() {
+      moreEl.classList.toggle('on', queue.length > 0 && !busy)
+    }
+    function showLine(line, opts) {
+      opts = opts || {}
+      stopTyping()
+      if (line.scene && GALGAME_SCENES[line.scene]) currentUi.scene = line.scene
+      if (line.sprite && SPRITES[line.sprite]) currentUi.sprite = line.sprite
+      applyStage()
+      if (line.music) playMusic(line.music)
+      nameEl.textContent = opts.name || '达妮娅'
+      nameEl.className = 'gg-name' + (opts.you ? ' you' : '')
+      textEl.className = 'gg-text'
+      const full = String(line.text || '')
+      moreEl.classList.remove('on')
+      if (opts.static || full.length <= 1) {
+        textEl.textContent = full
+        updateMore()
+        return
+      }
+      let i = 0
+      textEl.textContent = ''
+      typing = { full, timer: 0 }
+      typing.timer = setInterval(() => {
+        i += 1
+        textEl.textContent = full.slice(0, i)
+        if (i >= full.length) { stopTyping(); updateMore() }
+      }, 24)
+    }
+    function showThinking() {
+      stopTyping()
+      nameEl.textContent = '达妮娅'
+      nameEl.className = 'gg-name'
+      textEl.className = 'gg-text thinking'
+      textEl.textContent = '……'
+      moreEl.classList.remove('on')
+    }
+    function advance() {
+      if (typing) {
+        const full = typing.full
+        stopTyping()
+        textEl.textContent = full
+        updateMore()
+        return
+      }
+      if (queue.length) {
+        showLine(queue.shift())
+        updateMore()
+      }
+    }
+    function saveUiState() {
+      api('/chat/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scene: currentUi.scene, sprite: currentUi.sprite }),
+      }).catch(() => {})
+    }
+    async function sendMessage() {
+      const text = inputEl.value.trim()
+      if (!text || busy) return
+      busy = true
+      inputEl.value = ''
+      sendBtn.disabled = true
+      queue = []
+      showLine({ scene: currentUi.scene, sprite: currentUi.sprite, text }, { name: '漂泊者同学', you: true, static: true })
+      showThinking()
       try {
-        const res = await fetch(BASE + '/api/galgame/start', {
-          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}',
+        const data = await api('/chat/send', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
         })
-        const data = await res.json().catch(() => null)
-        if (!data || !data.ok) {
-          if (data && data.code === 'unconfigured') {
-            try {
-              const st = await fetch(BASE + '/api/galgame/status', { credentials: 'same-origin' }).then((r) => r.json())
-              rootInput.value = (st && st.root) || ''
-            } catch {}
-            msgEl.textContent = (data && data.error) || '还没配置 AnimaVN 目录'
-            msgEl.className = 'gg-msg'
-            el.classList.add('needcfg')
-          } else {
-            loadEl.textContent = '没启动起来：' + ((data && data.error) || '未知错误')
+        chat = data.chat
+        const lines = parseReply(data.reply, { sprite: currentUi.sprite, scene: currentUi.scene })
+        busy = false
+        if (lines.length) {
+          queue = lines.slice(1)
+          showLine(lines[0])
+          updateMore()
+          saveUiState()
+        } else {
+          showLine({ scene: currentUi.scene, sprite: currentUi.sprite, text: '（她没说话。）' }, { static: true })
+        }
+      } catch (err) {
+        busy = false
+        inputEl.value = text
+        stopTyping()
+        nameEl.textContent = '系统'
+        nameEl.className = 'gg-name you'
+        textEl.className = 'gg-text'
+        textEl.textContent = '……（她好像没听见）\n' + String((err && err.message) || err)
+        updateMore()
+      } finally {
+        busy = false
+        sendBtn.disabled = false
+        try { inputEl.focus({ preventScroll: true }) } catch {}
+      }
+    }
+    function renderLog() {
+      const parts = []
+      for (const m of chat.messages) {
+        if (m.role === 'user') {
+          parts.push('<div class="gg-logline you"><b>漂泊者同学</b><span>' + esc(m.content) + '</span></div>')
+        } else {
+          const lines = parseReply(m.content, { sprite: 'idle', scene: '仲夏午后' })
+          for (const line of lines) parts.push('<div class="gg-logline"><b>达妮娅</b><span>' + esc(line.text) + '</span></div>')
+        }
+      }
+      logList.innerHTML = parts.join('') || '<div class="gg-logline"><span>还没有对话。</span></div>'
+      logEl.scrollTop = logEl.scrollHeight
+    }
+    function toggleLog(force) {
+      const on = typeof force === 'boolean' ? force : !logEl.classList.contains('on')
+      logEl.classList.toggle('on', on)
+      if (on) renderLog()
+    }
+    function toggleSettings(force) {
+      const on = typeof force === 'boolean' ? force : !settingsEl.classList.contains('on')
+      settingsEl.classList.toggle('on', on)
+      if (on) refreshStatus().catch(() => {})
+    }
+    function renderSettings() {
+      if (!status) return
+      q('.gs-source').value = settings.source === 'custom' ? 'custom' : 'dsh'
+      const dsh = status.dsh || {}
+      q('.gs-dshinfo').textContent = dsh.model
+        ? '当前会话：' + (dsh.provider || '') + ' / ' + dsh.model + (dsh.available ? '' : '（llm 服务不可用）')
+        : '当前 DSH 会话还没有可用模型。'
+      const list = status.connections || []
+      const connSel = q('.gs-conn')
+      connSel.innerHTML = list.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.model ? ' · ' + esc(c.model) : '') + '</option>').join('') || '<option value="">（还没有连接）</option>'
+      if (settings.connectionId && list.some((c) => c.id === settings.connectionId)) connSel.value = settings.connectionId
+      q('.gs-temp').value = String(settings.temperature == null ? 0.9 : settings.temperature)
+      q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
+    }
+    function fillConnectionForm() {
+      const id = q('.gs-conn').value
+      const conn = status && (status.connections || []).find((c) => c.id === id)
+      q('.gs-id').value = conn ? conn.id : ''
+      q('.gs-name').value = conn ? conn.name : ''
+      q('.gs-type').value = conn ? conn.apiType : 'openai_compatible'
+      q('.gs-url').value = conn ? conn.baseUrl : ''
+      q('.gs-model').value = conn ? conn.model : ''
+      q('.gs-key').value = ''
+      q('.gs-key').placeholder = conn && conn.hasKey ? '已保存（留空不改）' : '只保存在本机'
+    }
+    async function refreshStatus() {
+      status = await api('/status')
+      settings = status.settings || settings
+      renderSettings()
+    }
+    function showMsg(sel, text, ok) {
+      const node = q(sel)
+      node.textContent = text
+      node.className = 'msg' + (ok ? ' ok' : '')
+    }
+    async function loadAll() {
+      try {
+        const st = await api('/status')
+        status = st
+        settings = st.settings || settings
+        const c = await api('/chat')
+        chat = c.chat || chat
+        if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
+          chat = {
+            messages: [{ role: 'assistant', content: GALGAME_GREETING }],
+            scene: '仲夏午后', sprite: 'idle', updatedAt: 0,
           }
-          booting = false
+          const saved = await api('/chat/save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: chat.messages, scene: chat.scene, sprite: chat.sprite }),
+          })
+          chat = saved.chat
+        }
+        loaded = true
+        currentUi = {
+          scene: GALGAME_SCENES[chat.scene] ? chat.scene : '仲夏午后',
+          sprite: SPRITES[chat.sprite] ? chat.sprite : 'idle',
+        }
+        applyStage()
+        reconstructLast()
+        renderSettings()
+      } catch (err) {
+        loaded = true
+        stopTyping()
+        nameEl.textContent = '系统'
+        nameEl.className = 'gg-name you'
+        textEl.className = 'gg-text'
+        textEl.textContent = '连接不上 galgame 后端：' + String((err && err.message) || err)
+      }
+    }
+    function reconstructLast() {
+      let last = null
+      for (let i = chat.messages.length - 1; i >= 0; i--) {
+        if (chat.messages[i].role === 'assistant') { last = chat.messages[i]; break }
+      }
+      stopTyping()
+      queue = []
+      if (last) {
+        const lines = parseReply(last.content, { sprite: 'idle', scene: '仲夏午后' })
+        const finalLine = lines[lines.length - 1]
+        if (finalLine) {
+          nameEl.textContent = '达妮娅'
+          nameEl.className = 'gg-name'
+          textEl.className = 'gg-text'
+          textEl.textContent = finalLine.text
+          moreEl.classList.remove('on')
           return
         }
-        currentUrl = data.url || ('http://127.0.0.1:' + (data.port || 5181) + '/debug.html?play=1')
-        if (frame.getAttribute('src') !== currentUrl) frame.setAttribute('src', currentUrl)
-        el.classList.add('ready')
-        try { hooks && hooks.onEvent && hooks.onEvent('open') } catch {}
-      } catch (err) {
-        loadEl.textContent = '启动失败：' + String((err && err.message) || err)
       }
-      booting = false
+      nameEl.textContent = '达妮娅'
+      nameEl.className = 'gg-name'
+      textEl.className = 'gg-text'
+      textEl.textContent = '……'
     }
-    function open() {
-      el.classList.add('on')
-      el.setAttribute('aria-hidden', 'false')
-      if (el.classList.contains('ready') && currentUrl) return
-      start()
+    async function resetChat() {
+      if (busy) return
+      queue = []
+      getMusicStop()
+      try {
+        await api('/chat/reset', { method: 'POST' })
+        const saved = await api('/chat/save', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: [{ role: 'assistant', content: GALGAME_GREETING }], scene: '仲夏午后', sprite: 'idle' }),
+        })
+        chat = saved.chat
+        currentUi = { scene: '仲夏午后', sprite: 'idle' }
+        applyStage()
+        const lines = parseReply(GALGAME_GREETING, { sprite: 'idle', scene: '仲夏午后' })
+        queue = lines.slice(1)
+        showLine(lines[0] || { text: '……' })
+        updateMore()
+        toggleLog(false)
+        toggleSettings(false)
+      } catch (err) {
+        stopTyping()
+        nameEl.textContent = '系统'
+        nameEl.className = 'gg-name you'
+        textEl.className = 'gg-text'
+        textEl.textContent = '重来失败：' + String((err && err.message) || err)
+      }
     }
-    function close() {
-      el.classList.remove('on')
-      el.setAttribute('aria-hidden', 'true')
-      try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
+    function getMusicStop() {
+      if (baseAudio) { baseAudio.pause() }
+      musicName = ''
     }
-    // 拖动标题栏移动弹窗
+
+    // 事件
+    dialog.addEventListener('click', (e) => { e.stopPropagation(); advance() })
+    stage.addEventListener('click', (e) => {
+      if (e.target.closest('.gg-log, .gg-settings, .gg-dialog')) return
+      advance()
+    })
+    sendBtn.addEventListener('click', () => sendMessage())
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() }
+    })
+    q('.gg-setbtn').addEventListener('click', () => toggleSettings())
+    q('.gg-logbtn').addEventListener('click', () => toggleLog())
+    q('.gg-resetbtn').addEventListener('click', () => {
+      const btn = q('.gg-resetbtn')
+      const now = Date.now()
+      if (now - resetArmedAt > 4000) {
+        resetArmedAt = now
+        btn.textContent = '再点一次'
+        setTimeout(() => { if (Date.now() - resetArmedAt >= 4000) btn.textContent = '重来' }, 4200)
+        return
+      }
+      resetArmedAt = 0
+      btn.textContent = '重来'
+      resetChat()
+    })
+    q('.gg-x').addEventListener('click', () => close())
+
+    // 设置页
+    q('.gs-source').addEventListener('change', () => {
+      q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
+      if (q('.gs-source').value === 'custom') fillConnectionForm()
+    })
+    q('.gs-conn').addEventListener('change', () => fillConnectionForm())
+    q('.gs-save').addEventListener('click', async () => {
+      try {
+        const data = await api('/settings', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source: q('.gs-source').value,
+            connectionId: q('.gs-conn').value,
+            temperature: Number(q('.gs-temp').value),
+          }),
+        })
+        settings = data.settings
+        showMsg('.gs-msg', '设置已保存。', true)
+        await refreshStatus()
+      } catch (err) {
+        showMsg('.gs-msg', '保存失败：' + String((err && err.message) || err))
+      }
+    })
+    q('.gs-connsave').addEventListener('click', async () => {
+      const id = q('.gs-id').value
+      try {
+        const data = await api('/connections', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: id || undefined,
+            name: q('.gs-name').value,
+            apiType: q('.gs-type').value,
+            baseUrl: q('.gs-url').value,
+            apiKey: q('.gs-key').value,
+            model: q('.gs-model').value,
+          }),
+        })
+        showMsg('.gs-connmsg', '连接已保存。', true)
+        await refreshStatus()
+        const savedId = data.id || id
+        if (savedId) {
+          q('.gs-conn').value = savedId
+          fillConnectionForm()
+          if (q('.gs-source').value !== 'custom') {
+            q('.gs-source').value = 'custom'
+            q('.gs-connrow').style.display = 'flex'
+          }
+        }
+      } catch (err) {
+        showMsg('.gs-connmsg', '保存失败：' + String((err && err.message) || err))
+      }
+    })
+    q('.gs-conntest').addEventListener('click', async () => {
+      showMsg('.gs-connmsg', '正在测试…', true)
+      try {
+        const id = q('.gs-id').value
+        const data = await api('/connections/test', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(id ? { id } : {
+            apiType: q('.gs-type').value, baseUrl: q('.gs-url').value, apiKey: q('.gs-key').value,
+          }),
+        })
+        showMsg('.gs-connmsg', data.ok ? '连接可用。' : '连接返回异常。', true)
+      } catch (err) {
+        showMsg('.gs-connmsg', '测试失败：' + String((err && err.message) || err))
+      }
+    })
+    q('.gs-conndel').addEventListener('click', async () => {
+      const id = q('.gs-conn').value
+      if (!id) return
+      try {
+        await api('/connections/delete', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
+        })
+        showMsg('.gs-connmsg', '已删除。', true)
+        await refreshStatus()
+        fillConnectionForm()
+      } catch (err) {
+        showMsg('.gs-connmsg', '删除失败：' + String((err && err.message) || err))
+      }
+    })
+
+    // 拖动标题栏
     const head = q('.gg-head')
     head.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return
@@ -1923,31 +2434,23 @@
       head.addEventListener('pointermove', move)
       head.addEventListener('pointerup', up)
     })
-    q('.gg-x').addEventListener('click', close)
-    q('.gg-reload').addEventListener('click', () => {
-      if (!currentUrl) return
-      frame.setAttribute('src', currentUrl + (currentUrl.includes('?') ? '&' : '?') + '_r=' + Date.now())
-    })
-    q('.gg-save').addEventListener('click', async () => {
-      const rootPath = rootInput.value.trim()
-      if (!rootPath) { msgEl.textContent = '先填 AnimaVN 目录'; msgEl.className = 'gg-msg'; return }
-      msgEl.textContent = '正在保存…'
-      msgEl.className = 'gg-msg'
-      try {
-        const res = await fetch(BASE + '/api/galgame/config', {
-          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ root: rootPath }),
-        })
-        const data = await res.json().catch(() => null)
-        if (!data || !data.ok) throw new Error((data && data.error) || '保存失败')
-        msgEl.textContent = ''
-        start()
-      } catch (err) {
-        msgEl.textContent = String((err && err.message) || err)
-        msgEl.className = 'gg-msg'
-      }
-    })
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() } })
+
+    async function open() {
+      el.classList.add('on')
+      el.setAttribute('aria-hidden', 'false')
+      if (!loaded) await loadAll()
+      else refreshStatus().catch(() => {})
+      setTimeout(() => { try { inputEl.focus({ preventScroll: true }) } catch {} }, 60)
+      try { hooks && hooks.onEvent && hooks.onEvent('open') } catch {}
+    }
+    function close() {
+      el.classList.remove('on')
+      el.setAttribute('aria-hidden', 'true')
+      stopTyping()
+      getMusicStop()
+      try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
+    }
     return { open, close, isOpen: isOn }
   }
 

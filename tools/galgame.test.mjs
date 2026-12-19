@@ -1,92 +1,213 @@
-// Galgame（AnimaVN）宿主端自检：不连真的 DSH，只验路由、拉起、健康检查、停止。
-// 运行：node tools/galgame.test.mjs
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+// Galgame 后端自检：对话存盘、DSH llm、自定义 OpenAI 兼容 / Anthropic 连接。
+// 运行：node --test tools/galgame.test.mjs
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createGalgame, GALGAME_MOUNT } from '../lib/galgame-server.js'
 
-const ANIMA = process.env.DANIA_GALGAME_ROOT || 'F:\\dsh-downloads\\AnimaVN'
-const PORT = 5198
-const HOME = mkdtempSync(join(tmpdir(), 'dania-theme-test-'))
-process.env.DSH_HOME = HOME
-process.env.DANIA_MUSIC_DIR = join(HOME, 'music')
-process.env.DANIA_WALLPAPER_DIR = join(HOME, 'wallpaper')
-mkdirSync(HOME, { recursive: true })
-writeFileSync(join(HOME, '.dania.json'), JSON.stringify({
-  prefs: { galgameRoot: ANIMA, galgamePort: PORT },
-}), 'utf8')
+const freshHome = () => mkdtempSync(join(tmpdir(), 'dania-galgame-test-'))
 
-const { default: plugin } = await import(new URL('../lib/index.js', import.meta.url).href)
-
-const routes = new Map()
-const disposers = []
-const ctx = {
-  on() { return () => {} },
-  effect(fn) { const out = fn(); if (typeof out === 'function') disposers.push(out) },
-  inject(_deps, cb) {
-    cb({
-      webServer: {
-        register(route) { routes.set(route.path, route); return () => {} },
-        getOrigin() { return 'http://127.0.0.1:52063' },
-      },
-      get() { return undefined },
+function readBody(req, limit = 64 * 1024) {
+  return new Promise((resolve, reject) => {
+    let size = 0
+    const chunks = []
+    req.on('data', (chunk) => {
+      size += chunk.length
+      if (size > limit) { reject(new Error('too large')); return }
+      chunks.push(chunk)
     })
-  },
-  get() { return undefined },
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+    req.on('error', reject)
+  })
 }
-plugin.apply(ctx)
 
-function call(path, { method = 'GET', body } = {}) {
+function makeGal(options = {}) {
+  const llmCalls = []
+  const llm = {
+    async *stream(opts) {
+      llmCalls.push(opts)
+      yield { type: 'text-delta', text: '[表情:微笑]\n「你好呀，漂泊者同学。」' }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+    },
+  }
+  const gal = createGalgame({
+    dshHome: options.home || freshHome(),
+    getLlm: () => (options.brokenLlm ? null : llm),
+    getModel: () => options.model || { provider: 'mock-provider', model: 'mock-model' },
+    readBody,
+    log: () => {},
+  })
+  return { gal, llmCalls }
+}
+
+function call(gal, sub, { method = 'GET', body } = {}) {
   return new Promise((resolve) => {
     const res = {
       statusCode: 200,
       writeHead(code) { this.statusCode = code },
       end(data) {
         let parsed = null
-        try { parsed = data ? JSON.parse(String(data)) : null } catch { parsed = null }
+        try { parsed = data ? JSON.parse(String(data)) : null } catch {}
         resolve({ status: this.statusCode, body: parsed })
       },
     }
     const chunks = body === undefined ? [] : [Buffer.from(JSON.stringify(body))]
     const req = {
       method,
-      url: path,
-      headers: { host: '127.0.0.1:52063' },
+      url: GALGAME_MOUNT + sub,
+      headers: { host: '127.0.0.1:1' },
       on(event, cb) { if (event === 'data') chunks.forEach(cb); if (event === 'end') cb(); return req },
       destroy() {},
     }
-    const route = routes.get(path)
-    if (!route) { resolve({ status: 404, body: null }); return }
-    route.handler(req, res)
+    gal.handle(req, res)
   })
 }
 
-try {
-  const statusPath = '/dsh-dania/api/galgame/status'
-  const startPath = '/dsh-dania/api/galgame/start'
-  const stopPath = '/dsh-dania/api/galgame/stop'
-  const st0 = await call(statusPath)
-  if (!st0.body || !st0.body.configured || !st0.body.script) throw new Error('status: ' + JSON.stringify(st0.body))
-  if (st0.body.port !== PORT) throw new Error('port: ' + st0.body.port)
-
-  const started = await call(startPath, { method: 'POST' })
-  if (!started.body || !started.body.ok) throw new Error('start: ' + JSON.stringify(started.body))
-
-  const health = await fetch(`http://127.0.0.1:${PORT}/api/health`).then((r) => r.json())
-  if (health.status !== 'ok') throw new Error('health: ' + JSON.stringify(health))
-  const page = await fetch(`http://127.0.0.1:${PORT}/debug.html?play=1`)
-  if (page.status !== 200) throw new Error('page HTTP ' + page.status)
-
-  const st1 = await call(statusPath)
-  if (!st1.body || !st1.body.ready) throw new Error('not ready: ' + JSON.stringify(st1.body))
-
-  const stopped = await call(stopPath, { method: 'POST' })
-  if (!stopped.body || !stopped.body.ok) throw new Error('stop: ' + JSON.stringify(stopped.body))
-  console.log('galgame host OK:', st0.body.url)
-} catch (error) {
-  console.error('TEST FAILED:', error.message)
-  process.exitCode = 1
-} finally {
-  for (const fn of disposers.reverse()) { try { fn() } catch {} }
-  await new Promise((resolve) => setTimeout(resolve, 300))
-  process.exit(process.exitCode || 0)
+async function startMockHttp(handler) {
+  const server = createServer(async (req, res) => {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    let body = null
+    try { body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null } catch {}
+    const out = await handler(req, body)
+    res.writeHead(out.status || 200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(out.body ?? {}))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  return { server, port: server.address().port }
 }
+
+test('DSH llm：聊天、历史、存盘与重置', async () => {
+  const { gal, llmCalls } = makeGal()
+  const st = await call(gal, '/status')
+  assert.equal(st.body.dsh.model, 'mock-model')
+  assert.equal(st.body.settings.source, 'dsh')
+
+  const first = await call(gal, '/chat/send', { method: 'POST', body: { text: '你好' } })
+  assert.equal(first.body.ok, true)
+  assert.match(first.body.reply, /你好呀/)
+  assert.equal(first.body.chat.messages.length, 2)
+  assert.equal(llmCalls.length, 1)
+  assert.match(llmCalls[0].system, /达妮娅/)
+  assert.equal(llmCalls[0].provider, 'mock-provider')
+  assert.equal(llmCalls[0].messages[0].role, 'user')
+  assert.equal(llmCalls[0].messages[0].content[0].text, '你好')
+
+  await call(gal, '/chat/send', { method: 'POST', body: { text: '再来一句' } })
+  assert.equal(llmCalls.length, 2)
+  const roles = llmCalls[1].messages.map((m) => m.role)
+  assert.deepEqual(roles, ['user', 'assistant', 'user'])
+  assert.equal(llmCalls[1].messages[1].source.kind, 'model')
+
+  const saved = await call(gal, '/chat/save', { method: 'POST', body: { scene: '晨曦的泡', sprite: 'greet' } })
+  assert.equal(saved.body.chat.scene, '晨曦的泡')
+  const got = await call(gal, '/chat')
+  assert.equal(got.body.chat.sprite, 'greet')
+
+  const reset = await call(gal, '/chat/reset', { method: 'POST' })
+  assert.equal(reset.body.chat.messages.length, 0)
+
+  const bad = await call(gal, '/chat/send', { method: 'POST', body: { text: '' } })
+  assert.equal(bad.body.ok, false)
+})
+
+test('打开失败与空回复都给可读错误', async () => {
+  const broken = makeGal({ brokenLlm: true })
+  const res = await call(broken.gal, '/chat/send', { method: 'POST', body: { text: '在吗' } })
+  assert.equal(res.body.ok, false)
+  assert.match(res.body.error, /llm/)
+
+  const noModel = makeGal({ model: { provider: '', model: '' } })
+  const res2 = await call(noModel.gal, '/chat/send', { method: 'POST', body: { text: '在吗' } })
+  assert.equal(res2.body.ok, false)
+  assert.match(res2.body.error, /模型/)
+})
+
+test('自定义 OpenAI 兼容连接：保存、测试、切换、对话', async () => {
+  let authSeen = ''
+  let modelSeen = ''
+  let chatBody = null
+  const { server, port } = await startMockHttp(async (req, body) => {
+    authSeen = req.headers.authorization || ''
+    if (req.url === '/v1/models') return { body: { data: [] } }
+    if (req.url === '/v1/chat/completions') { chatBody = body; modelSeen = body?.model || ''; return { body: { choices: [{ message: { content: '[表情:得意]\n「自定义连接来了。」' } }] } } }
+    return { status: 404, body: {} }
+  })
+  try {
+    const { gal } = makeGal()
+    const created = await call(gal, '/connections', {
+      method: 'POST',
+      body: { name: 'MockAPI', apiType: 'openai_compatible', baseUrl: `http://127.0.0.1:${port}/v1`, apiKey: 'test-key', model: 'mock-model' },
+    })
+    assert.equal(created.body.ok, true)
+    const id = created.body.id
+    assert.ok(id)
+    const list = await call(gal, '/connections')
+    assert.equal(list.body.connections[0].hasKey, true)
+    assert.equal('apiKey' in list.body.connections[0], false)
+
+    const tested = await call(gal, '/connections/test', { method: 'POST', body: { id } })
+    assert.equal(tested.body.ok, true)
+
+    await call(gal, '/settings', { method: 'POST', body: { source: 'custom', connectionId: id, temperature: 0.6 } })
+    const sent = await call(gal, '/chat/send', { method: 'POST', body: { text: '测试自定义' } })
+    assert.equal(sent.body.ok, true)
+    assert.match(sent.body.reply, /自定义连接来了/)
+    assert.equal(authSeen, 'Bearer test-key')
+    assert.equal(modelSeen, 'mock-model')
+    assert.equal(chatBody.messages[0].role, 'system')
+    assert.match(chatBody.messages[0].content, /达妮娅/)
+    assert.equal(chatBody.messages[1].role, 'user')
+    assert.equal(chatBody.temperature, 0.6)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+})
+
+test('自定义 Anthropic 连接：请求头与消息格式', async () => {
+  let seen = null
+  const { server, port } = await startMockHttp(async (req, body) => {
+    if (req.url === '/v1/models') return { body: { data: [] } }
+    if (req.url === '/v1/messages') {
+      seen = { headers: req.headers, body }
+      return { body: { content: [{ type: 'text', text: '[表情:微笑]\n「Anthropic 也通了。」' }] } }
+    }
+    return { status: 404, body: {} }
+  })
+  try {
+    const { gal } = makeGal()
+    const created = await call(gal, '/connections', {
+      method: 'POST',
+      body: { name: 'MockClaude', apiType: 'anthropic', baseUrl: `http://127.0.0.1:${port}`, apiKey: 'sk-test', model: 'claude-test' },
+    })
+    const id = created.body.id
+    const tested = await call(gal, '/connections/test', { method: 'POST', body: { id } })
+    assert.equal(tested.body.ok, true)
+
+    await call(gal, '/settings', { method: 'POST', body: { source: 'custom', connectionId: id } })
+    const sent = await call(gal, '/chat/send', { method: 'POST', body: { text: '你好' } })
+    assert.equal(sent.body.ok, true)
+    assert.match(sent.body.reply, /Anthropic 也通了/)
+    assert.equal(seen.headers['x-api-key'], 'sk-test')
+    assert.ok(seen.headers['anthropic-version'])
+    assert.match(seen.body.system, /达妮娅/)
+    assert.equal(seen.body.messages[0].role, 'user')
+    assert.equal(seen.body.messages[0].content, '你好')
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+})
+
+test('连接缺 Key / 缺地址时给可读错误', async () => {
+  const { gal } = makeGal()
+  const bad = await call(gal, '/connections', { method: 'POST', body: { name: 'x', apiType: 'openai_compatible', baseUrl: '', apiKey: '', model: 'm' } })
+  assert.equal(bad.body.ok, true)
+  const id = bad.body.id
+  await call(gal, '/settings', { method: 'POST', body: { source: 'custom', connectionId: id } })
+  const sent = await call(gal, '/chat/send', { method: 'POST', body: { text: 'hi' } })
+  assert.equal(sent.body.ok, false)
+  assert.match(sent.body.error, /Key|地址/)
+})
