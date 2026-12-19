@@ -2007,7 +2007,7 @@
     '.ng-tframe i:nth-child(2){right:0;top:0;margin:-6px -6px 0 0}',
     '.ng-tframe i:nth-child(3){left:0;bottom:0;margin:0 0 -6px -6px}',
     '.ng-tframe i:nth-child(4){right:0;bottom:0;margin:0 -6px -6px 0}',
-    '.ng-tlogo{position:absolute;left:7%;top:8.5%;z-index:6;width:min(48%,470px)}',
+    '.ng-tlogo{position:absolute;left:7%;top:8.5%;z-index:6;width:min(46%,440px)}',
     '.ng-tlogo img{width:100%;height:auto;display:block;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:none}',
     '.ng-tmenu{position:absolute;left:8.6%;top:31%;z-index:6;display:flex;flex-direction:column;gap:0}',
     '.ng-tmenu button{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 12px 6px 26px;border:0;background:transparent;color:#1f1b26;cursor:pointer;text-align:left;font-family:inherit;transition:transform .25s ease,color .2s ease}',
