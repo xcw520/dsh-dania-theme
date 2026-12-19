@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createGalgame, GALGAME_MOUNT } from '../lib/galgame-server.js'
+import { assemblePrompt, applyMacros } from '../lib/galgame-prompt.js'
 
 const freshHome = () => mkdtempSync(join(tmpdir(), 'dania-galgame-test-'))
 
@@ -272,6 +273,58 @@ test('素材库：内置达妮娅 + AnimaVN 角色卡/场景/音乐（如有）'
     assert.ok(card.scenes.length > 0, card.id + ' scenes')
     assert.ok(card.sprites.length > 0, card.id + ' sprites')
   }
+})
+
+test('角色卡：导入酒馆 JSON、编辑保存、导出 V2', async () => {
+  const { gal } = makeGal()
+  const tavern = {
+    spec: 'chara_card_v2', spec_version: '2.0',
+    data: { name: '测试角色', description: '描述', personality: '性格', scenario: '场景', first_mes: '[表情:微笑]\n「测试开场」', mes_example: '', system_prompt: '', post_history_instructions: '', alternate_greetings: ['备用开场'], tags: ['测试'], creator: 'tester', character_version: 'v1' },
+  }
+  const imported = await call(gal, '/cards/import', { method: 'POST', body: { name: 'test.json', data: Buffer.from(JSON.stringify(tavern)).toString('base64') } })
+  assert.equal(imported.body.ok, true)
+  assert.equal(imported.body.card.name, '测试角色')
+  assert.ok(imported.body.card.id.startsWith('user-'))
+  const id = imported.body.card.id
+
+  const lib = await call(gal, '/library')
+  assert.ok(lib.body.cards.some((c) => c.id === id))
+
+  const edited = await call(gal, '/cards/save', { method: 'POST', body: { card: { ...imported.body.card, name: '改过的名字' } } })
+  assert.equal(edited.body.card.name, '改过的名字')
+  const dbg = await call(gal, '/debug?cardId=' + id)
+  assert.match(dbg.body.system, /改过的名字/)
+
+  const exported = await call(gal, '/cards/export?id=' + id)
+  assert.equal(exported.body.card.spec, 'chara_card_v2')
+  assert.equal(exported.body.card.data.name, '改过的名字')
+  assert.equal(exported.body.card.data.first_mes, imported.body.card.firstMes)
+
+  const del = await call(gal, '/cards/delete', { method: 'POST', body: { id } })
+  assert.equal(del.body.removed, true)
+})
+
+test('提示词组装：宏、世界书命中、Token 预算裁剪', () => {
+  const card = {
+    id: 'x', name: '莉娅', description: '{{char}} 是测试角色，喜欢 {{user}}。', personality: '', scenario: '', firstMes: '', mesExample: '', systemPrompt: '', postHistoryInstructions: '',
+    characterBook: { entries: [
+      { keys: ['蛋糕'], content: '她喜欢橘子蛋糕。', enabled: true },
+      { keys: ['不存在'], content: '不应出现的内容', enabled: true },
+    ] },
+    sprites: [{ label: '微笑' }], scenes: [{ label: '教室' }], bgms: [{ label: '日常' }],
+  }
+  const r = assemblePrompt({ card, messages: [{ role: 'user', content: '今天做蛋糕吧' }], settings: { maxTokens: 300, maxContext: 4096 } })
+  assert.match(r.system, /莉娅 是测试角色/)
+  assert.match(r.system, /她喜欢橘子蛋糕/)
+  assert.doesNotMatch(r.system, /不应出现的内容/)
+  assert.equal(r.stats.worldHits.length, 1)
+  assert.match(r.system, /微笑/)
+
+  const long = Array.from({ length: 60 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: '很长的一段对话内容'.repeat(20) }))
+  const trimmed = assemblePrompt({ card, messages: long, settings: { maxTokens: 300, maxContext: 1200 } })
+  assert.ok(trimmed.stats.dropped > 0)
+  assert.ok(trimmed.stats.totalTokens <= 1200)
+  assert.ok(applyMacros('{{char}} 和 {{user}} 的 {{random:甲,乙}}', { char: 'A', user: 'B' }).includes('A'))
 })
 
 test('连接缺 Key / 缺地址时给可读错误', async () => {

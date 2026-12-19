@@ -1933,6 +1933,14 @@
     '.gg-panel .msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}',
     '.gg-panel .msg.ok{color:#7fe0b0}',
     '.gg-panel .hint{font-size:11px;color:#8fa3c8;line-height:1.8}',
+    '.gg-import{margin-left:8px;border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;border-radius:8px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-import:hover{background:rgba(255,143,190,.18)}',
+    '.gg-panel textarea{width:100%;min-height:64px;margin-bottom:2px;padding:7px 10px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;line-height:1.6;outline:none;box-sizing:border-box;resize:vertical}',
+    '.gg-panel textarea:focus{border-color:rgba(255,143,190,.6)}',
+    '.gg-cardeditor label{display:block;font-size:11px;color:#9fb0cf;margin:8px 0 4px}',
+    '.gg-cardeditor .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
+    '.gg-cardeditor .row > span{flex:none;width:104px;color:#9fb0cf}',
+    '.gg-cardeditor input{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
     '.gg-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
     '.gg-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
     '.gg-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
@@ -1965,10 +1973,11 @@
       '</div>' +
       // 角色选择
       '<div class="gg-screen gg-select" data-screen="select">' +
-      '<div class="gg-phead"><button class="gg-back">‹ 返回</button><b>角色</b><span class="gg-psub">Heroine</span><input class="gg-searchin" placeholder="搜索名字、作者、版本" spellcheck="false" autocomplete="off"></div>' +
+      '<div class="gg-phead"><button class="gg-back">‹ 返回</button><b>角色</b><span class="gg-psub">Heroine</span><input class="gg-searchin" placeholder="搜索名字、作者、版本" spellcheck="false" autocomplete="off">' +
+      '<button class="gg-import">导入</button><input class="gg-importfile" type="file" accept=".png,.json,image/png,application/json" style="display:none"></div>' +
       '<div class="gg-selectbody"><div class="gg-cardgrid"></div>' +
       '<div class="gg-carddetail"><img class="gg-davatar" alt=""><h3 class="gg-dname"></h3><div class="gg-dmeta"></div><div class="gg-dtags"></div>' +
-      '<p class="gg-dnotes"></p><div class="gg-dstats"></div><div class="gg-dbtns"><button class="gg-dstart">开始</button></div></div></div>' +
+      '<p class="gg-dnotes"></p><div class="gg-dstats"></div><div class="gg-dbtns"><button class="gg-dstart">开始</button><button class="gg-dedit">编辑</button><button class="gg-dexport">导出</button></div></div></div>' +
       '</div>' +
       // 游戏
       '<div class="gg-screen gg-game" data-screen="game">' +
@@ -1996,6 +2005,7 @@
       '<div class="hint gs-dshinfo">正在读取…</div>' +
       '<div class="row gs-connrow"><span>连接</span><select class="gs-conn"></select></div>' +
       '<div class="row"><span>对话温度</span><input class="gs-temp" type="number" min="0" max="1.5" step="0.05"></div>' +
+      '<div class="row"><span>上下文预算</span><input class="gs-maxctx" type="number" min="1024" max="200000" step="1024"><span class="hint">估算 token</span></div>' +
       '<div class="btns"><button class="gs-save">保存设置</button></div>' +
       '<div class="msg gs-msg"></div>' +
       '<h4>连接（自定义 Key API）</h4>' +
@@ -2017,8 +2027,29 @@
       '</div>' +
       // 读档
       '<div class="gg-panel gg-saves"><button class="pclose">×</button><h3>读档 · Load</h3>' +
-      '<div class="hint">当前只有单档；多存档位（每段对话独立分格、缩略图）在 P1 里补。这里先列出当前对话。</div>' +
+      '<div class="hint">每段对话一个存档格；选中即切换。分支、版本都在各自的对话里。</div>' +
       '<div class="gg-savelist" style="margin-top:12px"></div>' +
+      '</div>' +
+      // 角色卡编辑
+      '<div class="gg-panel gg-cardeditor"><button class="pclose">×</button><h3>角色卡编辑 · Card</h3>' +
+      '<div class="hint gg-cdinfo">正在读取…</div>' +
+      '<div class="row"><span>名字</span><input class="cd-name"></div>' +
+      '<div class="row"><span>作者</span><input class="cd-creator"></div>' +
+      '<div class="row"><span>版本</span><input class="cd-version"></div>' +
+      '<div class="row"><span>标签</span><input class="cd-tags" placeholder="用逗号分隔"></div>' +
+      '<label>简介 / 作者备注</label><textarea class="cd-notes"></textarea>' +
+      '<label>角色描述 description</label><textarea class="cd-desc"></textarea>' +
+      '<label>性格 personality</label><textarea class="cd-persona"></textarea>' +
+      '<label>场景 scenario</label><textarea class="cd-scenario"></textarea>' +
+      '<label>开场白 first_mes</label><textarea class="cd-first"></textarea>' +
+      '<label>备用开场白（每个之间单独一行 --- 分隔）</label><textarea class="cd-alt"></textarea>' +
+      '<label>对话示例 mes_example</label><textarea class="cd-example"></textarea>' +
+      '<label>系统提示词 system_prompt</label><textarea class="cd-system"></textarea>' +
+      '<label>历史后指令 post_history_instructions</label><textarea class="cd-post"></textarea>' +
+      '<div class="row"><span>默认场景</span><input class="cd-scene"></div>' +
+      '<div class="row"><span>默认音乐</span><input class="cd-music"></div>' +
+      '<div class="btns"><button class="cd-save">保存角色卡</button><button class="cd-delete">删除（恢复素材卡）</button></div>' +
+      '<div class="msg cd-msg"></div>' +
       '</div>' +
       '</div>'
     root.appendChild(el)
@@ -2038,6 +2069,7 @@
     const settingsEl = q('.gg-settings')
     const debugEl = q('.gg-debug')
     const savesEl = q('.gg-saves')
+    const cardEditorEl = q('.gg-cardeditor')
     const titleEl = q('.gg-titlescreen')
     const selectEl = q('.gg-select')
     const cardGrid = q('.gg-cardgrid')
@@ -2369,7 +2401,7 @@
       const list = cards.filter((c) => cardMatches(c, filter))
       cardGrid.innerHTML = list.map((c) =>
         '<button class="gg-card' + (c.id === selectedCardId ? ' on' : '') + '" data-id="' + esc(c.id) + '">' +
-        '<div class="gg-cardimg"><img src="' + esc(c.avatarUrl || '') + '" alt=""></div>' +
+        '<div class="gg-cardimg"><img src="' + esc(c.avatarUrl || (BASE + '/asset/icon.png')) + '" alt=""></div>' +
         '<b>' + esc(c.name) + '</b><small>' + esc(c.creator || '') + (c.version ? ' · ' + esc(c.version) : '') + '</small></button>').join('') ||
         '<div class="gg-hint" style="grid-column:1/-1;font-size:12px;color:#9fb0cf">没有匹配的角色。</div>'
       renderDetail()
@@ -2378,9 +2410,10 @@
       const card = cards.find((c) => c.id === selectedCardId) || cards[0]
       if (!card) return
       const av = q('.gg-davatar')
-      if (av) av.src = card.avatarUrl || ''
+      if (av) av.src = card.avatarUrl || (BASE + '/asset/icon.png')
       q('.gg-dname').textContent = card.name || ''
-      q('.gg-dmeta').textContent = (card.source === 'builtin' ? '内置角色' : 'AnimaVN 素材') + (card.version ? ' · ' + card.version : '') + (card.creator ? ' · ' + card.creator : '')
+      const srcLabel = card.source === 'builtin' ? '内置角色' : (card.source === 'animavn' ? 'AnimaVN 素材' : '用户卡')
+      q('.gg-dmeta').textContent = srcLabel + (card.version ? ' · ' + card.version : '') + (card.creator ? ' · ' + card.creator : '') + (card.edited ? ' · 已编辑' : '')
       q('.gg-dtags').innerHTML = (card.tags || []).slice(0, 10).map((t) => '<span>' + esc(t) + '</span>').join('')
       q('.gg-dnotes').textContent = card.creatorNotes || card.description || ''
       q('.gg-dstats').textContent = '立绘 ' + ((card.sprites || []).length) + ' · 场景 ' + ((card.scenes || []).length) + ' · 音乐 ' + ((card.bgms || []).length)
@@ -2579,6 +2612,7 @@
       q('.gs-voice').value = settings.voiceEnabled === false ? '0' : '1'
       q('.gs-voicevol').value = String(settings.voiceVolume == null ? 1 : settings.voiceVolume)
       q('.gs-voicespeed').value = String(settings.voiceSpeed == null ? 1 : settings.voiceSpeed)
+      q('.gs-maxctx').value = String(settings.maxContext == null ? 16384 : settings.maxContext)
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
     }
     function fillConnectionForm() {
@@ -2616,9 +2650,11 @@
     }
     async function openDebug() {
       debugData = await api('/debug?cardId=' + encodeURIComponent(activeCard ? activeCard.id : 'dania'))
-      q('.gg-dbgmeta').textContent = (debugData.card.name || '') + ' · 立绘 ' + debugData.card.sprites + ' · 场景 ' + debugData.card.scenes + ' · 音乐 ' + debugData.card.bgms
+      const stats = debugData.stats || {}
+      q('.gg-dbgmeta').textContent = (debugData.card.name || '') + ' · 提示词约 ' + (stats.totalTokens || 0) + '/' + (stats.budget || 0) + ' tokens · 历史 ' + (stats.messageCount || 0) + ' 条' +
+        (stats.dropped ? '（裁掉 ' + stats.dropped + ' 条）' : '') + ' · 世界书命中 ' + ((stats.worldHits || []).length) + ' 条 · 立绘 ' + debugData.card.sprites + ' · 场景 ' + debugData.card.scenes + ' · 音乐 ' + debugData.card.bgms
       q('.gg-dbgsys').textContent = debugData.system || ''
-      q('.gg-dbgchat').textContent = (chat.messages || []).map((m) => m.role + ': ' + m.content).join('\n\n') || '（空）'
+      q('.gg-dbgchat').textContent = (debugData.messages || []).map((m) => m.role + ': ' + m.content).join('\n\n') || '（空）'
     }
     async function toggleSaves(force) {
       const on = typeof force === 'boolean' ? force : !savesEl.classList.contains('on')
@@ -2658,9 +2694,119 @@
       }
     }
     function bindPanels() {
-      for (const panel of [settingsEl, debugEl, savesEl]) {
+      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl]) {
         const close = panel.querySelector('.pclose')
         if (close) close.addEventListener('click', () => panel.classList.remove('on'))
+      }
+    }
+
+    // ---- 角色卡：编辑 / 导入 / 导出 ----
+    async function reloadCards(keepSelection) {
+      const lib = await api('/library')
+      cards = lib.cards || []
+      if (keepSelection) selectedCardId = keepSelection
+      if (!cards.some((c) => c.id === selectedCardId)) selectedCardId = cards[0] ? cards[0].id : 'dania'
+      if (activeCard) activeCard = cards.find((c) => c.id === activeCard.id) || activeCard
+      renderSelect()
+    }
+    function openCardEditor() {
+      const card = cards.find((c) => c.id === selectedCardId)
+      if (!card) return
+      const set = (sel, value) => { const n = q(sel); if (n) n.value = value == null ? '' : String(value) }
+      set('.cd-name', card.name); set('.cd-creator', card.creator); set('.cd-version', card.version)
+      set('.cd-tags', (card.tags || []).join(', ')); set('.cd-notes', card.creatorNotes)
+      set('.cd-desc', card.description); set('.cd-persona', card.personality); set('.cd-scenario', card.scenario)
+      set('.cd-first', card.firstMes); set('.cd-alt', (card.alternateGreetings || []).join('\n---\n'))
+      set('.cd-example', card.mesExample); set('.cd-system', card.systemPrompt); set('.cd-post', card.postHistoryInstructions)
+      set('.cd-scene', card.defaultScene); set('.cd-music', card.defaultMusic)
+      q('.gg-cdinfo').textContent = (card.id === 'dania' ? '内置达妮娅卡' : (card.source === 'animavn' ? 'AnimaVN 素材卡' : '用户卡')) + ' · ' + card.id + (card.edited ? ' · 已改过' : '')
+      showMsg('.cd-msg', '', true)
+      cardEditorEl.classList.add('on')
+    }
+    async function saveCardEditor() {
+      const card = cards.find((c) => c.id === selectedCardId)
+      if (!card) return
+      const val = (sel) => { const n = q(sel); return n ? n.value : '' }
+      const next = {
+        ...card,
+        name: val('.cd-name').trim(),
+        creator: val('.cd-creator').trim(),
+        version: val('.cd-version').trim(),
+        tags: val('.cd-tags').split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+        creatorNotes: val('.cd-notes'),
+        description: val('.cd-desc'),
+        personality: val('.cd-persona'),
+        scenario: val('.cd-scenario'),
+        firstMes: val('.cd-first'),
+        alternateGreetings: val('.cd-alt').split(/\n?\s*---\s*\n?/).map((s) => s.trim()).filter(Boolean),
+        mesExample: val('.cd-example'),
+        systemPrompt: val('.cd-system'),
+        postHistoryInstructions: val('.cd-post'),
+        defaultScene: val('.cd-scene').trim(),
+        defaultMusic: val('.cd-music').trim(),
+      }
+      try {
+        const data = await postJson('/cards/save', { card: next })
+        showMsg('.cd-msg', '已保存：' + data.card.name, true)
+        await reloadCards(data.card.id)
+        showMsg('.cd-msg', '已保存：' + data.card.name, true)
+      } catch (err) {
+        showMsg('.cd-msg', '保存失败：' + String((err && err.message) || err))
+      }
+    }
+    async function deleteCard() {
+      const card = cards.find((c) => c.id === selectedCardId)
+      if (!card) return
+      try {
+        await postJson('/cards/delete', { id: card.id })
+        showMsg('.cd-msg', '已删除用户改动（若素材里有同名卡会恢复成素材版）。', true)
+        await reloadCards()
+      } catch (err) {
+        showMsg('.cd-msg', '删除失败：' + String((err && err.message) || err))
+      }
+    }
+    function readFileBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          const result = String(reader.result || '')
+          resolve(result.replace(/^data:[^,]*,/, ''))
+        }
+        reader.onerror = () => reject(new Error('读文件失败'))
+        reader.readAsDataURL(file)
+      })
+    }
+    async function importCardFile(file) {
+      try {
+        const data = await readFileBase64(file)
+        const res = await postJson('/cards/import', { name: file.name, data })
+        await reloadCards(res.card.id)
+        if (screen === 'select') renderSelect()
+        openCardEditor()
+        showMsg('.cd-msg', '已导入：' + res.card.name, true)
+      } catch (err) {
+        if (screen === 'select') {
+          const detail = q('.gg-dnotes')
+          if (detail) detail.textContent = '导入失败：' + String((err && err.message) || err)
+        }
+      }
+    }
+    async function exportCard() {
+      const card = cards.find((c) => c.id === selectedCardId)
+      if (!card) return
+      try {
+        const data = await api('/cards/export?id=' + encodeURIComponent(card.id))
+        const blob = new Blob([JSON.stringify(data.card, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = (card.name || 'card').replace(/[\\/:*?"<>|]/g, '_') + '.card.json'
+        document.body.appendChild(a)
+        a.click()
+        setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url) } catch {} }, 1500)
+      } catch (err) {
+        const detail = q('.gg-dnotes')
+        if (detail) detail.textContent = '导出失败：' + String((err && err.message) || err)
       }
     }
 
@@ -2728,6 +2874,9 @@
     selectEl.addEventListener('click', (e) => {
       const back = e.target.closest('.gg-back')
       if (back) { showScreen('title'); return }
+      if (e.target.closest('.gg-import')) { q('.gg-importfile').click(); return }
+      if (e.target.closest('.gg-dedit')) { openCardEditor(); return }
+      if (e.target.closest('.gg-dexport')) { exportCard(); return }
       const cardEl = e.target.closest('.gg-card')
       if (cardEl) { selectedCardId = cardEl.dataset.id; renderSelect(); return }
       const startBtn = e.target.closest('.gg-dstart')
@@ -2737,6 +2886,13 @@
       }
     })
     q('.gg-searchin').addEventListener('input', () => renderSelect())
+    q('.gg-importfile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0]
+      e.target.value = ''
+      if (file) importCardFile(file)
+    })
+    q('.cd-save').addEventListener('click', () => saveCardEditor())
+    q('.cd-delete').addEventListener('click', () => deleteCard())
     selectEl.addEventListener('dblclick', (e) => {
       const cardEl = e.target.closest('.gg-card')
       if (cardEl) { selectedCardId = cardEl.dataset.id; const card = cards.find((c) => c.id === selectedCardId); if (card) startCard(card) }
@@ -2794,6 +2950,7 @@
           voiceEnabled: q('.gs-voice').value === '1',
           voiceVolume: Number(q('.gs-voicevol').value),
           voiceSpeed: Number(q('.gs-voicespeed').value),
+          maxContext: Number(q('.gs-maxctx').value),
         })
         settings = data.settings
         applySettingsToUi()
