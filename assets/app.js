@@ -2029,7 +2029,7 @@
     '.ng-tfoot{position:absolute;right:6%;bottom:3.4%;z-index:6;font:italic 500 10px/1 "Times New Roman",serif;letter-spacing:.28em;color:rgba(255,255,255,.86);text-shadow:0 1px 4px rgba(0,0,0,.4)}',
     '.ng-splash{position:absolute;inset:0;z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#000;overflow:hidden;cursor:pointer}',
     '.ng-splash-lock{display:flex;align-items:center;justify-content:center;animation:ngSplashIn .9s ease both;filter:drop-shadow(0 0 26px rgba(255,143,190,.16))}',
-    '.ng-splash-full{width:min(56%,600px);height:auto;display:block;object-fit:contain;filter:invert(1) brightness(1.08)}',
+    '.ng-splash-full{width:min(56%,600px);height:auto;display:block;object-fit:contain}',
     '@keyframes ngSplashIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}',
     '.ng-splash-foot{position:absolute;left:0;right:0;bottom:11%;text-align:center}',
     '.ng-splash-tap{font:500 15px/1 "Noto Serif SC","Songti SC",serif;letter-spacing:.3em;color:#d4d4dc}',
@@ -2264,7 +2264,7 @@
       '<div class="ng-body">' +
       // 开场页（黑底 logo，点击进入）
       '<div class="ng-screen ng-splash" data-screen="splash">' +
-      '<div class="ng-splash-lock"><img class="ng-splash-full" src="' + BASE + '/asset/galgame-logo-full.png" alt="Second Solaris"></div>' +
+      '<div class="ng-splash-lock"><img class="ng-splash-full" src="' + BASE + '/asset/galgame-logo-full-white.png" alt="Second Solaris"></div>' +
       '<div class="ng-splash-foot"><span class="ng-splash-tap">正在准备…</span></div>' +
       '</div>' +
       // 标题页（AnimaVN 纸面风格）
