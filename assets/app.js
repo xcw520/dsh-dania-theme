@@ -2005,6 +2005,7 @@
     '.ng-tpaperwrap{position:absolute;inset:0;z-index:2;filter:drop-shadow(6px 0 14px rgba(30,30,50,.35));pointer-events:none}',
     '.ng-tpaper{position:absolute;inset:0;background:#f7f4ee;clip-path:polygon(0 0,62% 0,36% 100%,0 100%)}',
     '.ng-tmap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}',
+    '.ng-tcut{position:absolute;inset:0;z-index:2;background:var(--ng-accent,#a3577d);opacity:.65;clip-path:polygon(62% 0,calc(62% + 1px) 0,calc(36% + 1px) 100%,36% 100%);pointer-events:none}',
     '.ng-tframe{position:absolute;inset:18px;z-index:5;border:1px solid rgba(255,255,255,.6);outline:1px solid rgba(0,0,0,.12);outline-offset:4px;pointer-events:none}',
     '.ng-tframe i{position:absolute;width:12px;height:12px;margin:-6px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}',
     '.ng-tframe i:nth-child(1){left:0;top:0}',
@@ -2016,20 +2017,25 @@
     '.ng-tmenu{position:absolute;left:8.6%;top:31%;z-index:6;display:flex;flex-direction:column;gap:0}',
     '.ng-tmenu button{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 12px 6px 26px;border:0;background:transparent;color:#1f1b26;cursor:pointer;text-align:left;font-family:inherit;transition:transform .25s ease,color .2s ease}',
     '.ng-tmenu button::before{content:"";position:absolute;left:10px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#c8c2cc;transition:opacity .2s}',
-    '.ng-tmenu button:hover{transform:translateX(7px);color:#b56b8c}',
+    '.ng-tmenu button:hover{transform:translateX(7px);color:var(--ng-accent,#a3577d)}',
     '.ng-tmenu button:hover::before{opacity:0}',
-    '.ng-tmenu button:hover::after{content:"✦";position:absolute;left:4px;top:50%;transform:translateY(-50%);color:#b56b8c;font-size:13px}',
+    '.ng-tmenu button:hover::after{content:"✦";position:absolute;left:4px;top:50%;transform:translateY(-50%);color:var(--ng-accent,#a3577d);font-size:13px}',
     '.ng-tmenu button:disabled{opacity:.32;cursor:default;transform:none}',
     '.ng-tmenu button:disabled::before{opacity:1}',
     '.ng-tmenu button span{font:700 25px/1.2 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.24em}',
     '.ng-tmenu button small{font:italic 500 12px/1 "Times New Roman",serif;letter-spacing:.14em;color:#8f8998}',
+    '.ng-tmenu button.has-cont{flex-wrap:wrap;row-gap:2px}',
+    '.ng-tmenu button.has-cont .ng-tsub-cont{flex-basis:100%}',
+    '.ng-tsub{font:500 12px/1.4 "Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.06em;color:#6e6878}',
+    '.ng-tmenu button .ng-tsub-card{margin-left:-6px}',
+    '.ng-tsub:empty{display:none}',
     '.ng-tmenu button.minor span{font-size:18px;font-weight:500;letter-spacing:.2em}',
     '.ng-tmenu button.minor small{font-size:10.5px}',
     '.ng-tmenu hr{width:150px;margin:7px 0 7px 26px;border:0;border-top:1px dotted #c8c2cc}',
     '.ng-thint{position:absolute;right:6%;bottom:8%;z-index:7;width:min(30%,290px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 18px 12px;border-radius:14px;background:#f7f4ee;box-shadow:inset 0 0 0 1px rgba(31,27,38,.08),0 6px 20px rgba(30,30,50,.2);color:#1f1b26}',
     '.ng-thintcard{font:500 14px/1.7 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.05em}',
     '.ng-thint button{padding:2px 0;border:0;background:transparent;color:#1f1b26;font:500 12px/1.6 "Noto Serif SC",serif;cursor:pointer}',
-    '.ng-thint button:hover{color:#b56b8c}',
+    '.ng-thint button:hover{color:var(--ng-accent,#a3577d)}',
     '.ng-tfoot{position:absolute;right:6%;bottom:3.4%;z-index:6;font:italic 500 10px/1 "Times New Roman",serif;letter-spacing:.28em;color:rgba(255,255,255,.86);text-shadow:0 1px 4px rgba(0,0,0,.4)}',
     '.ng-splash{position:absolute;inset:0;z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#000;overflow:hidden;cursor:pointer}',
     '.ng-splash-lock{display:flex;align-items:center;justify-content:center;animation:ngSplashIn .9s ease both}',
@@ -2283,13 +2289,14 @@
       '<g fill="none" stroke="#b9b2c4" stroke-width="1" opacity=".4"><circle cx="340" cy="300" r="150"/><path d="M270 180L400 250L360 340L460 390L520 320L560 430"/><path d="M120 520L220 450L300 500"/></g>' +
       '<g fill="#b9b2c4" opacity=".55"><circle cx="270" cy="180" r="4"/><circle cx="400" cy="250" r="3"/><circle cx="360" cy="340" r="4"/><circle cx="460" cy="390" r="3"/><circle cx="520" cy="320" r="4"/><circle cx="560" cy="430" r="3"/><circle cx="120" cy="520" r="3"/><circle cx="220" cy="450" r="4"/><circle cx="300" cy="500" r="3"/><circle cx="470" cy="170" r="3"/></g>' +
       '</svg></div></div>' +
+      '<div class="ng-tcut"></div>' +
       '<div class="ng-tframe"><i></i><i></i><i></i><i></i></div>' +
       '<div class="ng-tlogo"><img class="ng-tlogo-full" src="' + BASE + '/asset/galgame-logo-full.png" alt="Second Solaris"></div>' +
       '<nav class="ng-tmenu">' +
-      '<button data-t="continue"><span>继续</span><small>Continue</small></button>' +
+      '<button class="has-cont" data-t="continue"><span>继续</span><small>Continue</small><span class="ng-tsub ng-tsub-cont"></span></button>' +
       '<button data-t="new"><span>新的故事</span><small>New Story</small></button>' +
       '<button data-t="load"><span>读档</span><small>Load</small></button>' +
-      '<button data-t="cards"><span>角色</span><small>Heroine</small></button>' +
+      '<button data-t="cards"><span>角色</span><small>Heroine</small><span class="ng-tsub ng-tsub-card"></span></button>' +
       '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
       '<hr>' +
       '<button class="minor" data-t="debug"><span>调试台</span><small>Console</small></button>' +
@@ -2830,15 +2837,106 @@
     }
 
     // ---- 标题页 ----
+    function rgbToHslParts(r, g, b) {
+      const max = Math.max(r, g, b)
+      const min = Math.min(r, g, b)
+      let h = 0
+      let s = 0
+      const l = (max + min) / 2
+      if (max !== min) {
+        const d = max - min
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
+        else if (max === g) h = (b - r) / d + 2
+        else h = (r - g) / d + 4
+        h *= 60
+      }
+      return [h, s, l]
+    }
+    const accentCache = new Map()
+    function accentFromImageUrl(url) {
+      if (!url) return Promise.resolve('')
+      if (accentCache.has(url)) return accentCache.get(url)
+      const p = (async () => {
+        try {
+          const img = new Image()
+          await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url })
+          const size = 96
+          const canvas = document.createElement('canvas')
+          canvas.width = size
+          canvas.height = size
+          const ctx = canvas.getContext('2d', { willReadFrequently: true })
+          ctx.drawImage(img, 0, 0, size, size)
+          const data = ctx.getImageData(0, 0, size, size).data
+          for (const minSat of [0.2, 0.06]) {
+            const buckets = new Map()
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] < 200) continue
+              const [h, s, l] = rgbToHslParts(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255)
+              if (l < 0.12 || l > 0.8 || s < minSat) continue
+              if (h <= 43 && l > 0.5 && s < 0.8) continue
+              const w = s * s * (1 - Math.abs(l - 0.5))
+              const k = Math.floor(h / 20)
+              const e = buckets.get(k) || [0, 0, 0, 0]
+              e[0] += w
+              e[1] += data[i] * w
+              e[2] += data[i + 1] * w
+              e[3] += data[i + 2] * w
+              buckets.set(k, e)
+            }
+            let best = null
+            for (const e of buckets.values()) if (!best || e[0] > best[0]) best = e
+            if (best && best[0] > 3) {
+              const [h, s] = rgbToHslParts(best[1] / best[0] / 255, best[2] / best[0] / 255, best[3] / best[0] / 255)
+              return 'hsl(' + Math.round(h) + ', ' + Math.round(Math.min(0.62, Math.max(0.35, s)) * 100) + '%, 40%)'
+            }
+          }
+        } catch {}
+        return ''
+      })()
+      accentCache.set(url, p)
+      return p
+    }
+    let accentSeq = 0
+    function setTitleAccent(url) {
+      const seq = ++accentSeq
+      if (!url) { titleEl.style.removeProperty('--ng-accent'); return }
+      accentFromImageUrl(url).then((accent) => {
+        if (seq !== accentSeq) return
+        if (accent) titleEl.style.setProperty('--ng-accent', accent)
+        else titleEl.style.removeProperty('--ng-accent')
+      })
+    }
+    function relTime(ts) {
+      const t = Number(ts) || 0
+      if (!t) return ''
+      const diff = Math.max(0, Date.now() - t)
+      const min = Math.floor(diff / 60000)
+      if (min < 1) return '刚刚'
+      if (min < 60) return min + ' 分钟前'
+      const hours = Math.floor(min / 60)
+      if (hours < 24) return hours + ' 小时前'
+      const days = Math.floor(hours / 24)
+      if (days < 30) return days + ' 天前'
+      return new Date(t).toLocaleDateString()
+    }
     function renderTitle() {
       const cont = titleEl.querySelector('[data-t="continue"]')
       if (cont) cont.disabled = !(chat.messages && chat.messages.length > 0)
+      const hasChat = !!(activeCard && chat.messages && chat.messages.length > 0)
+      const hintWrap = q('.ng-thint')
+      if (hintWrap) hintWrap.style.display = hasChat ? 'none' : ''
       const hint = q('.ng-thintcard')
-      if (hint) {
-        if (activeCard && chat.messages && chat.messages.length > 0) hint.textContent = '上次：' + activeCard.name + ' · ' + new Date(chat.updatedAt || Date.now()).toLocaleString()
-        else if (activeCard) hint.textContent = '当前角色：' + activeCard.name
-        else hint.textContent = '先选一个角色，开始你们的故事'
+      if (hint) hint.textContent = '先选一个角色，开始你们的故事'
+      const subCont = titleEl.querySelector('.ng-tsub-cont')
+      if (subCont) {
+        if (hasChat) {
+          const sc = findScene(chat.scene) || (activeCard.defaultScene && findScene(activeCard.defaultScene)) || (activeCard.scenes && activeCard.scenes[0])
+          subCont.textContent = [sc ? sc.label : '', relTime(chat.updatedAt)].filter(Boolean).join(' · ')
+        } else subCont.textContent = ''
       }
+      const subCard = titleEl.querySelector('.ng-tsub-card')
+      if (subCard) subCard.textContent = hasChat ? (activeCard.name || '') : ''
       const tbg = q('.ng-tbg')
       if (tbg) {
         const scene = activeCard
@@ -2853,13 +2951,14 @@
       const node = q('.ng-tt-sprite')
       if (!node) return
       const list = titleSpriteList()
-      if (!list.length) { node.removeAttribute('src'); node.style.display = 'none'; return }
+      if (!list.length) { node.removeAttribute('src'); node.style.display = 'none'; setTitleAccent(''); return }
       const sp = list[Math.min(Math.max(0, titleSpriteIndex), list.length - 1)]
-      if (!sp) { node.removeAttribute('src'); node.style.display = 'none'; return }
+      if (!sp) { node.removeAttribute('src'); node.style.display = 'none'; setTitleAccent(''); return }
       node.style.display = ''
       node.src = sp.url
       node.title = sp.label || ''
       node.classList.toggle('small', /\/asset\//.test(sp.url))
+      setTitleAccent(sp.url)
     }
     function renderTitleSprite() {
       const list = titleSpriteList()
