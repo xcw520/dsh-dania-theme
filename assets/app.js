@@ -1997,6 +1997,10 @@
     '.ng-titlescreen.on{animation:ngTtIn .35s ease both}',
     '@keyframes ngTtIn{from{opacity:0}to{opacity:1}}',
     '.ng-tbg{position:absolute;inset:0;background:url(' + BASE + '/asset/dania-dawn.webp) center 30%/cover no-repeat;filter:brightness(.82) saturate(.95);transform:scale(1.03)}',
+    '.ng-tt-sprite{position:absolute;right:1%;bottom:0;z-index:3;max-height:92%;max-width:62%;width:auto;height:auto;object-fit:contain;object-position:bottom center;cursor:pointer;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 16px 28px rgba(0,0,0,.28));transition:filter .2s ease}',
+    '.ng-tt-sprite:hover{filter:drop-shadow(0 16px 28px rgba(0,0,0,.28)) brightness(1.03)}',
+    '.ng-tt-sprite.small{height:min(46%,300px);max-height:none;width:auto}',
+    '.ng-tt-sprite[src=""]{display:none}',
     '.ng-tveil{position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(247,244,238,.96) 0%,rgba(247,244,238,.86) 24%,rgba(247,244,238,.4) 40%,transparent 54%);pointer-events:none}',
     '.ng-tpaperwrap{position:absolute;inset:0;z-index:2;filter:drop-shadow(6px 0 14px rgba(30,30,50,.35));pointer-events:none}',
     '.ng-tpaper{position:absolute;inset:0;background:#f7f4ee;clip-path:polygon(0 0,62% 0,36% 100%,0 100%)}',
@@ -2220,6 +2224,8 @@
     '.ng-thint{right:4%;bottom:5%;width:min(46%,220px);padding:10px 12px;font-size:11px}',
     '.ng-tframe{inset:10px}',
     '.ng-splash-full{width:min(82%,420px)}',
+    '.ng-tt-sprite{right:-2%;max-width:72%;max-height:78%}',
+    '.ng-tt-sprite.small{height:min(38%,190px)}',
     '.ng-phead{flex-wrap:wrap;padding:10px 12px}',
     '.ng-searchin{width:100%;order:9;margin-left:0}',
     '.ng-selectbody{flex-direction:column;padding:10px 12px;overflow-y:auto}',
@@ -2271,6 +2277,7 @@
       '</div>' +
       // 标题页（AnimaVN 纸面风格）
       '<div class="ng-screen ng-titlescreen" data-screen="title"><div class="ng-tbg"></div>' +
+      '<img class="ng-tt-sprite" alt="">' +
       '<div class="ng-tveil"></div>' +
       '<div class="ng-tpaperwrap"><div class="ng-tpaper"><svg class="ng-tmap" viewBox="0 0 600 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<g fill="none" stroke="#b9b2c4" stroke-width="1" opacity=".4"><circle cx="340" cy="300" r="150"/><path d="M270 180L400 250L360 340L460 390L520 320L560 430"/><path d="M120 520L220 450L300 500"/></g>' +
@@ -2470,6 +2477,7 @@
     let loaded = false
     let splashReady = false
     let splashLeaving = false
+    let titleSpriteIndex = 0
     let screen = 'title'
     let busy = false
     let queue = []
@@ -2832,7 +2840,38 @@
         else hint.textContent = '先选一个角色，开始你们的故事'
       }
       const tbg = q('.ng-tbg')
-      if (tbg) tbg.style.backgroundImage = 'url("' + BASE + '/asset/dania-dawn.webp")'
+      if (tbg) {
+        const scene = activeCard
+          ? (findScene(chat.scene) || (activeCard.defaultScene && findScene(activeCard.defaultScene)) || (activeCard.scenes && activeCard.scenes[0]))
+          : null
+        tbg.style.backgroundImage = 'url("' + (scene ? scene.url : BASE + '/asset/dania-dawn.webp') + '")'
+      }
+      renderTitleSprite()
+    }
+    function titleSpriteList() { return activeCard && Array.isArray(activeCard.sprites) ? activeCard.sprites : [] }
+    function applyTitleSprite() {
+      const node = q('.ng-tt-sprite')
+      if (!node) return
+      const list = titleSpriteList()
+      if (!list.length) { node.removeAttribute('src'); node.style.display = 'none'; return }
+      const sp = list[Math.min(Math.max(0, titleSpriteIndex), list.length - 1)]
+      if (!sp) { node.removeAttribute('src'); node.style.display = 'none'; return }
+      node.style.display = ''
+      node.src = sp.url
+      node.title = sp.label || ''
+      node.classList.toggle('small', /\/asset\//.test(sp.url))
+    }
+    function renderTitleSprite() {
+      const list = titleSpriteList()
+      const i = list.findIndex((s) => s.label === chat.sprite)
+      titleSpriteIndex = i >= 0 ? i : 0
+      applyTitleSprite()
+    }
+    function cycleTitleSprite() {
+      const list = titleSpriteList()
+      if (!list.length) return
+      titleSpriteIndex = (titleSpriteIndex + 1) % list.length
+      applyTitleSprite()
     }
 
     function updateSplash() {
@@ -4015,6 +4054,7 @@
       renderTitle(); showScreen('title')
     })
     q('.ng-splash').addEventListener('click', enterSplash)
+    q('.ng-tt-sprite').addEventListener('click', (e) => { e.stopPropagation(); cycleTitleSprite() })
     q('.ng-setbtn').addEventListener('click', () => toggleSettings())
     q('.ng-logbtn').addEventListener('click', () => toggleLog())
     q('.ng-maxbtn').addEventListener('click', () => {
