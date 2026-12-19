@@ -2285,9 +2285,6 @@
       '<button data-t="cards"><span>角色</span><small>Heroine</small></button>' +
       '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
       '<hr>' +
-      '<button class="minor" data-t="presets"><span>预设</span><small>Preset</small></button>' +
-      '<button class="minor" data-t="library"><span>素材</span><small>Library</small></button>' +
-      '<button class="minor" data-t="cg"><span>相册</span><small>Gallery</small></button>' +
       '<button class="minor" data-t="debug"><span>调试台</span><small>Console</small></button>' +
       '</nav>' +
       '<div class="ng-thint"><span class="ng-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
@@ -2314,6 +2311,7 @@
       '</div>' +
       // 设置
       '<div class="ng-panel ng-settings"><button class="pclose">×</button><h3>设置 · Config</h3>' +
+      '<div class="btns"><button class="gs-open-presets">预设 · Preset</button><button class="gs-open-library">素材 · Library</button><button class="gs-open-cg">相册 · Gallery</button></div>' +
       '<h4>画面与文字</h4>' +
       '<div class="row"><span>文字速度</span><input class="gs-speed" type="number" min="0" max="120" step="1"><span class="hint">ms/字，0 = 瞬间</span></div>' +
       '<div class="row"><span>自动播放间隔</span><input class="gs-autodelay" type="number" min="0.2" max="10" step="0.2"><span class="hint">秒</span></div>' +
@@ -4030,6 +4028,9 @@
     q('.ng-x').addEventListener('click', () => close())
 
     // 设置页事件
+    q('.gs-open-presets').addEventListener('click', () => { settingsEl.classList.remove('on'); togglePresets(true) })
+    q('.gs-open-library').addEventListener('click', () => { settingsEl.classList.remove('on'); openLibrary() })
+    q('.gs-open-cg').addEventListener('click', () => { settingsEl.classList.remove('on'); openCg(false) })
     q('.gs-source').addEventListener('change', () => {
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
       if (q('.gs-source').value === 'custom') fillConnectionForm()
