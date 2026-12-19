@@ -1796,6 +1796,7 @@
   // 模型走 /dsh-dania/api/galgame；角色卡/立绘/背景/音乐来自素材库
   // -------------------------------------------------------------------------
   const GALGAME_API = BASE + '/api/galgame'
+  const NAI_MODELS_CLIENT = ['nai-diffusion-5-curated', 'nai-diffusion-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-5-full']
   const GALGAME_FONTS = {
     sans: '"PingFang SC","Microsoft YaHei",system-ui,sans-serif',
     serif: '"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif',
@@ -1972,6 +1973,23 @@
     '.gg-libitem span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.gg-libmusic button{margin:0 5px 5px 0;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,143,190,.3);background:rgba(255,143,190,.06);color:#ffd2e5;font:inherit;font-size:11px;cursor:pointer}',
     '.gg-libmusic button:hover{background:rgba(255,143,190,.18)}',
+    '.gg-cg .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0;flex-wrap:wrap}',
+    '.gg-cg .row > span{flex:none;color:#9fb0cf}',
+    '.gg-cg input,.gg-cg select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-cg .row input.cg-steps,.gg-cg .row input.cg-seed{flex:none;width:82px}',
+    '.gg-cg select option{background:#141228}',
+    '.gg-cg textarea{width:100%;min-height:60px;margin:6px 0;padding:7px 10px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;line-height:1.6;outline:none;box-sizing:border-box;resize:vertical}',
+    '.gg-cggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}',
+    '.gg-cgitem{padding:0;border:1px solid rgba(255,143,190,.25);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03);cursor:pointer;text-align:left;color:#f1e6f2;font-family:inherit}',
+    '.gg-cgitem img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}',
+    '.gg-cgitem span{display:block;padding:4px 7px;font-size:10px;color:#b58da6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.gg-cgitem:hover{border-color:rgba(255,143,190,.7)}',
+    '.gg-cgview{position:absolute;inset:0;background:rgba(4,5,12,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;z-index:10}',
+    '.gg-cgview.on{display:flex}',
+    '.gg-cgview .cgv-img{max-width:92%;max-height:70%;object-fit:contain;border-radius:10px;border:1px solid rgba(255,143,190,.3)}',
+    '.gg-cgview .cgv-meta{font-size:11px;color:#cfd8f0;max-width:90%;text-align:center;line-height:1.7;word-break:break-word}',
+    '.gg-cgview .cgv-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#ffd2e5;font-size:24px;cursor:pointer}',
+    '.gg-cgview .cgv-del{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
     '.gg-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
     '.gg-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
     '.gg-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
@@ -2000,6 +2018,7 @@
       '<button data-t="settings"><span>设置</span><small>Config</small></button>' +
       '<button data-t="presets"><span>预设</span><small>Preset</small></button>' +
       '<button data-t="library"><span>素材</span><small>Library</small></button>' +
+      '<button data-t="cg"><span>相册</span><small>Gallery</small></button>' +
       '<button data-t="debug"><span>调试台</span><small>Console</small></button>' +
       '</div>' +
       '<div class="gg-thint"><span class="gg-thintcard">先选一个角色，开始你们的故事</span><button data-t="cards">选角色</button></div>' +
@@ -2015,7 +2034,7 @@
       // 游戏
       '<div class="gg-screen gg-game" data-screen="game">' +
       '<div class="gg-gamebar"><div><span class="gg-gamename"></span><span class="gg-gameinfo"></span><span class="gg-vcount"></span></div>' +
-      '<div class="gg-gameact"><button class="gg-gauto">自动</button><button class="gg-gprev" title="上一版回复">上一版</button><button class="gg-gnext" title="下一版回复">下一版</button><button class="gg-gregen" title="让达妮娅重新回答">重来</button><button class="gg-gtitle">返回标题</button></div></div>' +
+      '<div class="gg-gameact"><button class="gg-gauto">自动</button><button class="gg-gprev" title="上一版回复">上一版</button><button class="gg-gnext" title="下一版回复">下一版</button><button class="gg-gregen" title="让达妮娅重新回答">重来</button><button class="gg-gcg" title="用当前场景画 CG">CG</button><button class="gg-gtitle">返回标题</button></div></div>' +
       '<div class="gg-stage"><div class="gg-bg"></div><div class="gg-shade"></div>' +
       '<img class="gg-sprite" alt="" src="' + BASE + '/asset/' + SPRITES.idle + '.webp">' +
       '<div class="gg-dialog"><div class="gg-name">达妮娅</div><div class="gg-text"></div><div class="gg-more">▾</div></div>' +
@@ -2105,6 +2124,26 @@
       '<h4>背景</h4><div class="gg-libscenes"></div>' +
       '<h4>音乐</h4><div class="gg-libmusic"></div>' +
       '</div>' +
+      // CG 相册 / NovelAI
+      '<div class="gg-panel gg-cg"><button class="pclose">×</button><h3>CG 相册 · NovelAI</h3>' +
+      '<div class="hint gg-cginfo">生图设置保存在本机 image.json（API Key 不会导出）。提示词可以用英文 tag；尺寸不超过 1024×1024、步数不超过 28 时 Opus 免费。</div>' +
+      '<h4>生图设置</h4>' +
+      '<div class="row"><span>API Key</span><input class="cg-key" type="password" placeholder="只保存在本机" autocomplete="off"></div>' +
+      '<div class="row"><span>模型</span><select class="cg-model"><option value="nai-diffusion-5-curated">V5 Curated</option><option value="nai-diffusion-5-full">V5 Full</option><option value="nai-diffusion-4-5-curated">V4.5 Curated</option><option value="nai-diffusion-4-5-full">V4.5 Full</option></select></div>' +
+      '<div class="row"><span>地址</span><input class="cg-base" placeholder="https://image.novelai.net"></div>' +
+      '<div class="row"><span>画质预设</span><select class="cg-quality"><option value="standard">Standard</option><option value="light">Light</option></select><span class="hint" style="margin-left:6px">反向预设</span><select class="cg-uc"><option value="heavy">Heavy</option><option value="light">Light</option><option value="human">Human Focus</option></select></div>' +
+      '<div class="btns"><button class="cg-savecfg">保存生图设置</button></div>' +
+      '<div class="msg cg-cfgmsg"></div>' +
+      '<h4>画一张 CG</h4>' +
+      '<div class="row"><span>场景</span><input class="cg-scene" placeholder="当前场景"></div>' +
+      '<textarea class="cg-prompt" placeholder="1girl, solo, ..." spellcheck="false"></textarea>' +
+      '<div class="row"><span>反向词</span><input class="cg-neg" placeholder="extra, low quality…（可留空，已带预设）"></div>' +
+      '<div class="row"><span>尺寸</span><select class="cg-size"><option value="1024x1024">1024×1024</option><option value="832x1216">832×1216 竖</option><option value="1216x832">1216×832 横</option></select><span class="hint" style="margin-left:6px">步数</span><input class="cg-steps" type="number" min="1" max="50" step="1"><span class="hint">种子</span><input class="cg-seed" type="number" min="-1" step="1" placeholder="-1"></div>' +
+      '<div class="btns"><button class="cg-generate">开始生成</button></div>' +
+      '<div class="msg cg-msg"></div>' +
+      '<div class="gg-cggrid"></div>' +
+      '<div class="gg-cgview"><button class="cgv-close">×</button><img class="cgv-img" alt=""><div class="cgv-meta"></div><button class="cgv-del">删除这张</button></div>' +
+      '</div>' +
       '</div>'
     root.appendChild(el)
 
@@ -2126,6 +2165,7 @@
     const cardEditorEl = q('.gg-cardeditor')
     const presetEl = q('.gg-presets')
     const libraryEl = q('.gg-library')
+    const cgEl = q('.gg-cg')
     const titleEl = q('.gg-titlescreen')
     const selectEl = q('.gg-select')
     const cardGrid = q('.gg-cardgrid')
@@ -2765,6 +2805,139 @@
         list.innerHTML = '<div class="hint">读取存档失败：' + esc(String((err && err.message) || err)) + '</div>'
       }
     }
+    // ---- CG 相册 / NovelAI 生图 ----
+    const CG_SCENE_EN = {
+      '教室': 'classroom', '走廊': 'school hallway', '天台': 'school rooftop', '天台·黄昏': 'school rooftop at sunset',
+      '天台·夜': 'school rooftop at night', '图书馆': 'library', '操场': 'school sports field', '社团活动室': 'clubroom',
+      '保健室': 'infirmary', '校门': 'school gate', '上学路': 'road to school', '卧室': 'bedroom', '卧室·黄昏': 'bedroom at sunset',
+      '卧室·夜': 'bedroom at night', '客厅': 'living room', '客厅·夜': 'living room at night', '厨房': 'kitchen', '玄关': 'entryway',
+      '街道': 'street', '街道·黄昏': 'street at sunset', '街道·夜': 'street at night', '商业街': 'shopping street',
+      '商业街·夜': 'shopping street at night', '便利店': 'convenience store', '咖啡店': 'cafe', '公园': 'park',
+      '公园·黄昏': 'park at sunset', '公园·夜': 'park at night', '办公室': 'office', '车站': 'train station',
+      '车站·黄昏': 'train station at sunset', '车站·夜': 'train station at night', '海边': 'seaside',
+    }
+    let cgConfig = null
+    let cgList = []
+    let cgCurrentId = ''
+    function cgSceneEnglish(label) { return CG_SCENE_EN[String(label || '').trim()] || String(label || '').trim() }
+    function renderCgConfig() {
+      if (!cgConfig) return
+      const key = q('.cg-key')
+      key.value = ''
+      key.placeholder = cgConfig.hasKey ? '已保存（留空不改）' : '只保存在本机'
+      q('.cg-model').value = NAI_MODELS_CLIENT.includes(cgConfig.model) ? cgConfig.model : 'nai-diffusion-5-curated'
+      q('.cg-base').value = cgConfig.baseUrl || 'https://image.novelai.net'
+      q('.cg-quality').value = cgConfig.qualityPreset === 'light' ? 'light' : 'standard'
+      q('.cg-uc').value = ['heavy', 'light', 'human'].includes(cgConfig.ucPreset) ? cgConfig.ucPreset : 'heavy'
+      const size = (cgConfig.width || 1024) + 'x' + (cgConfig.height || 1024)
+      q('.cg-size').value = Array.from(q('.cg-size').options).some((o) => o.value === size) ? size : '1024x1024'
+      q('.cg-steps').value = String(cgConfig.steps || 28)
+    }
+    function renderCgList() {
+      const grid = q('.gg-cggrid')
+      if (!cgList.length) { grid.innerHTML = '<div class="hint" style="grid-column:1/-1">还没有 CG。</div>'; return }
+      grid.innerHTML = cgList.map((cg) => '<button class="gg-cgitem" data-cgid="' + esc(cg.id) + '"><img loading="lazy" src="' + esc(cg.url) + '" alt=""><span>' + esc(cg.scene || cg.prompt || 'CG') + '</span></button>').join('')
+    }
+    function showCgView(cg) {
+      cgCurrentId = cg.id
+      q('.cgv-img').src = cg.url
+      q('.cgv-meta').textContent = [cg.prompt, cg.model, (cg.width || '') + '×' + (cg.height || ''), 'seed ' + cg.seed, new Date(cg.createdAt || Date.now()).toLocaleString()].filter(Boolean).join(' · ')
+      q('.gg-cgview').classList.add('on')
+    }
+    function hideCgView() {
+      q('.gg-cgview').classList.remove('on')
+      q('.cgv-img').removeAttribute('src')
+      cgCurrentId = ''
+    }
+    async function refreshCgList() {
+      const data = await api('/cg')
+      cgList = data.cg || []
+      renderCgList()
+    }
+    async function openCg(fromGame) {
+      cgEl.classList.add('on')
+      hideCgView()
+      try {
+        const [cfgData, cgData] = await Promise.all([api('/image/config'), api('/cg')])
+        cgConfig = cfgData.config
+        cgList = cgData.cg || []
+        renderCgConfig()
+        renderCgList()
+        if (fromGame) {
+          const label = currentUi.scene || defaultSceneLabel()
+          q('.cg-scene').value = label
+          const en = cgSceneEnglish(label)
+          const charTag = activeCard ? (activeCard.id === 'dania' ? 'dania (wuthering waves)' : activeCard.name) : ''
+          q('.cg-prompt').value = ['1girl, solo', charTag, en ? en + ' background' : '', 'visual novel CG', 'cinematic lighting', 'anime style'].filter(Boolean).join(', ')
+        }
+      } catch (err) {
+        showMsg('.cg-cfgmsg', '读取失败：' + String((err && err.message) || err))
+      }
+    }
+    async function saveCgConfig() {
+      try {
+        const data = await postJson('/image/config', {
+          apiKey: q('.cg-key').value,
+          model: q('.cg-model').value,
+          baseUrl: q('.cg-base').value.trim(),
+          qualityPreset: q('.cg-quality').value,
+          ucPreset: q('.cg-uc').value,
+        })
+        cgConfig = data.config
+        renderCgConfig()
+        showMsg('.cg-cfgmsg', '生图设置已保存。', true)
+      } catch (err) {
+        showMsg('.cg-cfgmsg', '保存失败：' + String((err && err.message) || err))
+      }
+    }
+    async function generateCg() {
+      const prompt = q('.cg-prompt').value.trim()
+      if (!prompt) { showMsg('.cg-msg', '先写提示词。'); return }
+      const size = (q('.cg-size').value || '1024x1024').split('x')
+      const seedText = q('.cg-seed').value.trim()
+      const btn = q('.cg-generate')
+      btn.disabled = true
+      showMsg('.cg-msg', '正在生成，可能要半分钟到一两分钟……', true)
+      try {
+        const res = await postJson('/image/generate', {
+          prompt,
+          negative: q('.cg-neg').value.trim(),
+          width: Number(size[0]),
+          height: Number(size[1]),
+          steps: Number(q('.cg-steps').value) || undefined,
+          seed: seedText === '' ? undefined : Number(seedText),
+          cardId: activeCard ? activeCard.id : '',
+          scene: q('.cg-scene').value.trim(),
+        })
+        showMsg('.cg-msg', '画好了。', true)
+        await refreshCgList()
+        showCgView(res.cg)
+      } catch (err) {
+        showMsg('.cg-msg', '生成失败：' + String((err && err.message) || err))
+      } finally {
+        btn.disabled = false
+      }
+    }
+    cgEl.addEventListener('click', async (e) => {
+      if (e.target.closest('.cg-savecfg')) { saveCgConfig(); return }
+      if (e.target.closest('.cg-generate')) { generateCg(); return }
+      if (e.target.closest('.cgv-close')) { hideCgView(); return }
+      if (e.target.closest('.cgv-del')) {
+        if (!cgCurrentId) return
+        try {
+          await postJson('/cg/delete', { id: cgCurrentId })
+          hideCgView()
+          await refreshCgList()
+        } catch (err) { showMsg('.cg-msg', '删除失败：' + String((err && err.message) || err)) }
+        return
+      }
+      const item = e.target.closest('.gg-cgitem')
+      if (item) {
+        const cg = cgList.find((x) => x.id === item.dataset.cgid)
+        if (cg) showCgView(cg)
+      }
+    })
+
     // ---- 素材库（角色立绘 / 背景 / 音乐试听）----
     let libAudio = null
     let libAudioUrl = ''
@@ -2937,7 +3110,7 @@
     }
 
     function bindPanels() {
-      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl, presetEl, libraryEl]) {
+      for (const panel of [settingsEl, debugEl, savesEl, cardEditorEl, presetEl, libraryEl, cgEl]) {
         const close = panel.querySelector('.pclose')
         if (close) close.addEventListener('click', () => panel.classList.remove('on'))
       }
@@ -3114,6 +3287,8 @@
         togglePresets(true)
       } else if (action === 'library') {
         openLibrary()
+      } else if (action === 'cg') {
+        openCg(false)
       } else if (action === 'debug') {
         toggleDebug(true)
       }
@@ -3157,6 +3332,7 @@
     q('.gg-gprev').addEventListener('click', () => switchVariant(-1))
     q('.gg-gnext').addEventListener('click', () => switchVariant(1))
     q('.gg-gregen').addEventListener('click', () => regenerateLast())
+    q('.gg-gcg').addEventListener('click', () => openCg(true))
     logList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-branch]')
       if (btn) branchFrom(Number(btn.dataset.branch))
@@ -3340,6 +3516,9 @@
       stopMusic()
       stopVoice()
       stopLibAudio()
+      el.querySelectorAll('.gg-panel').forEach((p) => p.classList.remove('on'))
+      hideCgView()
+      toggleLog(false)
       try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
     }
     return { open, close, isOpen: isOn }

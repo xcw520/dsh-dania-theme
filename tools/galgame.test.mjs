@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
+import { deflateRawSync } from 'node:zlib'
 import { mkdtempSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -370,6 +371,55 @@ test('备份：导出包含对话/设置且不含 API Key，导入到新目录�
   assert.ok(chats.body.chats.length >= 1)
   const settings = await call(gal2, '/status')
   assert.equal(settings.body.ok, true)
+})
+
+test('NovelAI 生图：mock 服务 zip 回包 → 存 CG、列出、删除', async () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
+  const name = Buffer.from('image.png')
+  const comp = deflateRawSync(png)
+  const local = Buffer.alloc(30)
+  local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(8, 8)
+  local.writeUInt32LE(comp.length, 18); local.writeUInt32LE(png.length, 22); local.writeUInt16LE(name.length, 26)
+  const localPart = Buffer.concat([local, name, comp])
+  const central = Buffer.alloc(46)
+  central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt16LE(8, 10)
+  central.writeUInt32LE(comp.length, 20); central.writeUInt32LE(png.length, 24); central.writeUInt16LE(name.length, 28); central.writeUInt32LE(0, 42)
+  const centralPart = Buffer.concat([central, name])
+  const eocd = Buffer.alloc(22)
+  eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(1, 8); eocd.writeUInt16LE(1, 10); eocd.writeUInt32LE(centralPart.length, 12); eocd.writeUInt32LE(localPart.length, 16)
+  const zip = Buffer.concat([localPart, centralPart, eocd])
+  let seenAuth = ''
+  const server = createServer((req, res) => {
+    const chunks = []
+    req.on('data', (c) => chunks.push(c))
+    req.on('end', () => {
+      if (req.url === '/ai/generate-image') {
+        seenAuth = req.headers.authorization || ''
+        res.writeHead(200, { 'content-type': 'application/zip' })
+        res.end(zip)
+      } else { res.writeHead(404); res.end('nope') }
+    })
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  try {
+    const { gal } = makeGal()
+    const cfg = await call(gal, '/image/config', { method: 'POST', body: { baseUrl: 'http://127.0.0.1:' + port, apiKey: 'test-key', model: 'nai-diffusion-5-curated', steps: 28, width: 1024, height: 1024 } })
+    assert.equal(cfg.body.config.hasKey, true)
+    const gen = await call(gal, '/image/generate', { method: 'POST', body: { prompt: '1girl, solo', scene: '教室', seed: 42 } })
+    assert.equal(gen.body.ok, true)
+    assert.equal(seenAuth, 'Bearer test-key')
+    assert.equal(gen.body.cg.seed, 42)
+    assert.equal(gen.body.cg.prompt, '1girl, solo')
+    assert.match(gen.body.cg.negative, /lowres/)
+    const list = await call(gal, '/cg')
+    assert.equal(list.body.cg.length, 1)
+    const del = await call(gal, '/cg/delete', { method: 'POST', body: { id: gen.body.cg.id } })
+    assert.equal(del.body.removed, true)
+    assert.equal((await call(gal, '/cg')).body.cg.length, 0)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
 })
 
 test('连接缺 Key / 缺地址时给可读错误', async () => {
