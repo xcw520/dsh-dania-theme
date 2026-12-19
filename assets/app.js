@@ -7402,7 +7402,7 @@
       },
     })
     const galgameRow = menu.querySelector('[data-act="galgame"]')
-    if (galgameRow) galgameRow.addEventListener('click', () => { openMenu(false); galgame.open() })
+    if (galgameRow) galgameRow.addEventListener('click', () => { openMenu(false); nativeGalgame.close(); galgame.open() })
 
     // [本地修改] 达妮娅 Galgame（自家版）弹窗
     const nativeGalgame = createGalgameNative(shadow, {
@@ -7412,7 +7412,7 @@
       },
     })
     const nativeGalgameRow = menu.querySelector('[data-act="galgame-native"]')
-    if (nativeGalgameRow) nativeGalgameRow.addEventListener('click', () => { openMenu(false); nativeGalgame.open() })
+    if (nativeGalgameRow) nativeGalgameRow.addEventListener('click', () => { openMenu(false); galgame.close(); nativeGalgame.open() })
     const restartRow = menu.querySelector('[data-act="restart"]')
     const restartVal = restartRow ? restartRow.querySelector('.val') : null
     if (restartRow) {
