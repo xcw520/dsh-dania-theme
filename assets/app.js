@@ -1797,7 +1797,7 @@
   const GALGAME_API = BASE + '/api/galgame'
   const GALGAME_EMO = {
     待机: 'idle', 默认: 'idle', 平静: 'idle',
-    微笑: 'greet', 打招呼: 'greet', 开心: 'greet', 高兴: 'greet', 友好: 'greet',
+    微笑: 'greet', 打招呼: 'greet', 招呼: 'greet', 开心: 'greet', 高兴: 'greet', 友好: 'greet', 笑: 'greet',
     撒娇: 'grab', 抓住: 'grab', 粘人: 'grab',
     醒来: 'wake', 迷糊: 'wake',
     认真: 'read', 看书: 'read',
@@ -1981,13 +1981,10 @@
       return data
     }
     function emoKey(value) {
-      const v = String(value || '').trim()
+      const v = String(value || '').trim().replace(/[。.!！\s]+$/g, '')
       if (!v) return ''
       if (GALGAME_EMO[v]) return GALGAME_EMO[v]
       if (SPRITES[v]) return v
-      for (const k of Object.keys(GALGAME_EMO)) {
-        if (v.includes(k) || k.includes(v)) return GALGAME_EMO[k]
-      }
       return ''
     }
     function sceneKey(value) {
@@ -2012,7 +2009,7 @@
       }
       const lines = []
       for (const rawLine of String(raw || '').split(/\r?\n/)) {
-        const re = /\[\s*(表情|场景|音乐)\s*[:：]\s*([^\]]+)\s*\]/g
+        const re = /[\[【]\s*(表情|场景|音乐)\s*[:：]\s*([^\]】]+?)\s*[\]】]/g
         const tags = []
         let m
         while ((m = re.exec(rawLine))) tags.push([m[1], m[2].trim()])
@@ -2212,8 +2209,9 @@
     }
     function showMsg(sel, text, ok) {
       const node = q(sel)
+      if (!node) return
       node.textContent = text
-      node.className = 'msg' + (ok ? ' ok' : '')
+      node.classList.toggle('ok', !!ok)
     }
     async function loadAll() {
       try {
