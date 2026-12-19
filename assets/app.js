@@ -1953,6 +1953,8 @@
     '.gg-cardeditor .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
     '.gg-cardeditor .row > span{flex:none;width:104px;color:#9fb0cf}',
     '.gg-cardeditor input{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-cardeditor select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
+    '.gg-cardeditor .row > .hint{flex:1;width:auto;color:#8fa3c8}',
     '.gg-presets .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
     '.gg-presets .row > span{flex:none;width:104px;color:#9fb0cf}',
     '.gg-presets select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
@@ -1990,6 +1992,43 @@
     '.gg-cgview .cgv-meta{font-size:11px;color:#cfd8f0;max-width:90%;text-align:center;line-height:1.7;word-break:break-word}',
     '.gg-cgview .cgv-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#ffd2e5;font-size:24px;cursor:pointer}',
     '.gg-cgview .cgv-del{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
+    '@media (max-width: 760px){',
+    '.gg{left:0!important;top:0!important;width:100vw!important;height:100vh!important;min-width:0;min-height:0;max-width:none!important;max-height:none!important;border-radius:0;border:0;transform:none!important;resize:none}',
+    '.gg.on{transform:none!important}',
+    '.gg-head{padding:8px 10px}',
+    '.gg-title small{display:none}',
+    '.gg-tlogo{left:5%;top:7%}',
+    '.gg-tlogo img{width:44px;height:44px}',
+    '.gg-tlogo h2{font-size:23px}',
+    '.gg-tmenu{left:5%;top:27%;gap:1px}',
+    '.gg-tmenu button{padding:5px 12px 5px 8px}',
+    '.gg-tmenu button span{font-size:16px}',
+    '.gg-tmenu button small{font-size:9px}',
+    '.gg-thint{right:4%;bottom:4%;padding:10px 12px;font-size:11px}',
+    '.gg-phead{flex-wrap:wrap;padding:10px 12px}',
+    '.gg-searchin{width:100%;order:9;margin-left:0}',
+    '.gg-selectbody{flex-direction:column;padding:10px 12px;overflow-y:auto}',
+    '.gg-cardgrid{overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}',
+    '.gg-carddetail{width:auto;flex:none;border-left:0;border-top:1px solid rgba(255,143,190,.14);padding-left:0;padding-top:10px;overflow:visible}',
+    '.gg-dialog{left:2%;right:2%;bottom:2%;padding:10px 12px 12px}',
+    '.gg-sprite{bottom:27%;max-height:62%}',
+    '.gg-gamebar{padding:5px 8px;flex-wrap:wrap;gap:4px}',
+    '.gg-gameact{flex-wrap:wrap;gap:4px}',
+    '.gg-bar{padding:8px;gap:6px}',
+    '.gg-bar .gg-auto{padding:7px 8px}',
+    '.gg-send{padding:7px 10px}',
+    '.gg-panel{padding:14px 12px}',
+    '.gg-panel .row > span{width:90px!important}',
+    '.gg-cg .row input.cg-steps,.gg-cg .row input.cg-seed{width:70px}',
+    '.gg-libitem{width:72px}',
+    '.gg-libitem img{width:72px;height:50px}',
+    '.gg-tool{padding:2px 6px}',
+    '}',
+    '@media (max-height: 560px){',
+    '.gg-sprite{max-height:55%;bottom:32%}',
+    '.gg-tmenu{top:22%}',
+    '.gg-tlogo{top:5%}',
+    '}',
     '.gg-debugpre{max-height:360px;overflow:auto;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(150,180,240,.16);background:rgba(6,8,18,.8);color:#cfd8f0;font:11px/1.7 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}',
     '.gg-saveitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,143,190,.25);background:rgba(255,255,255,.03);color:#f1e6f2;font:inherit;cursor:pointer}',
     '.gg-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
@@ -2118,6 +2157,7 @@
       '<div class="row"><span>作者</span><input class="cd-creator"></div>' +
       '<div class="row"><span>版本</span><input class="cd-version"></div>' +
       '<div class="row"><span>标签</span><input class="cd-tags" placeholder="用逗号分隔"></div>' +
+      '<div class="row"><span>素材包</span><select class="cd-pack"></select><span class="hint">套用该卡立绘/背景/音乐</span></div>' +
       '<label>简介 / 作者备注</label><textarea class="cd-notes"></textarea>' +
       '<label>角色描述 description</label><textarea class="cd-desc"></textarea>' +
       '<label>性格 personality</label><textarea class="cd-persona"></textarea>' +
@@ -2129,7 +2169,7 @@
       '<label>历史后指令 post_history_instructions</label><textarea class="cd-post"></textarea>' +
       '<div class="row"><span>默认场景</span><input class="cd-scene"></div>' +
       '<div class="row"><span>默认音乐</span><input class="cd-music"></div>' +
-      '<div class="btns"><button class="cd-save">保存角色卡</button><button class="cd-delete">删除（恢复素材卡）</button></div>' +
+      '<div class="btns"><button class="cd-save">保存角色卡</button><button class="cd-applypack">套用素材包</button><button class="cd-exportpng">导出 PNG</button><button class="cd-delete">删除（恢复素材卡）</button></div>' +
       '<div class="msg cd-msg"></div>' +
       '</div>' +
       // 素材库
@@ -3229,6 +3269,12 @@
       set('.cd-example', card.mesExample); set('.cd-system', card.systemPrompt); set('.cd-post', card.postHistoryInstructions)
       set('.cd-scene', card.defaultScene); set('.cd-music', card.defaultMusic)
       q('.gg-cdinfo').textContent = (card.id === 'dania' ? '内置达妮娅卡' : (card.source === 'animavn' ? 'AnimaVN 素材卡' : '用户卡')) + ' · ' + card.id + (card.edited ? ' · 已改过' : '')
+      const packSel = q('.cd-pack')
+      if (packSel) {
+        packSel.innerHTML = cards.filter((c) => c.id !== card.id).map((c) =>
+          '<option value="' + esc(c.id) + '">' + esc(c.name) + ' · 立绘 ' + ((c.sprites || []).length) + ' / 背景 ' + ((c.scenes || []).length) + ' / 音乐 ' + ((c.bgms || []).length) + '</option>').join('') ||
+          '<option value="">（没有其他角色卡）</option>'
+      }
       showMsg('.cd-msg', '', true)
       cardEditorEl.classList.add('on')
     }
@@ -3316,6 +3362,149 @@
       } catch (err) {
         const detail = q('.gg-dnotes')
         if (detail) detail.textContent = '导出失败：' + String((err && err.message) || err)
+      }
+    }
+
+    // ---- 角色卡 PNG 导出（V2 JSON → tEXt 'chara' 块）----
+    const PNG_CRC_TABLE = (() => {
+      const table = new Uint32Array(256)
+      for (let n = 0; n < 256; n++) {
+        let c = n
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1)
+        table[n] = c >>> 0
+      }
+      return table
+    })()
+    function crc32(bytes) {
+      let c = 0xffffffff
+      for (let i = 0; i < bytes.length; i++) c = PNG_CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8)
+      return (c ^ 0xffffffff) >>> 0
+    }
+    function pngChunk(type, data) {
+      const typeBytes = new TextEncoder().encode(type)
+      const len = new Uint8Array(4)
+      new DataView(len.buffer).setUint32(0, data.length)
+      const crcInput = new Uint8Array(typeBytes.length + data.length)
+      crcInput.set(typeBytes)
+      crcInput.set(data, typeBytes.length)
+      const crc = new Uint8Array(4)
+      new DataView(crc.buffer).setUint32(0, crc32(crcInput))
+      const out = new Uint8Array(4 + typeBytes.length + data.length + 4)
+      out.set(len, 0)
+      out.set(typeBytes, 4)
+      out.set(data, 8)
+      out.set(crc, 8 + typeBytes.length + data.length)
+      return out
+    }
+    function bytesToBase64(bytes) {
+      let bin = ''
+      const chunk = 0x8000
+      for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk))
+      return btoa(bin)
+    }
+    function insertPngText(pngBytes, keyword, text) {
+      const enc = new TextEncoder()
+      const kw = enc.encode(keyword)
+      const tx = enc.encode(text)
+      const data = new Uint8Array(kw.length + 1 + tx.length)
+      data.set(kw, 0)
+      data[kw.length] = 0
+      data.set(tx, kw.length + 1)
+      const textChunk = pngChunk('tEXt', data)
+      let pos = 8
+      let iendPos = -1
+      while (pos + 12 <= pngBytes.length) {
+        const len = new DataView(pngBytes.buffer, pngBytes.byteOffset + pos, 4).getUint32(0)
+        const type = String.fromCharCode(pngBytes[pos + 4], pngBytes[pos + 5], pngBytes[pos + 6], pngBytes[pos + 7])
+        if (type === 'IEND') { iendPos = pos; break }
+        pos += 12 + len
+      }
+      if (iendPos < 0) throw new Error('PNG 结构不完整')
+      const out = new Uint8Array(pngBytes.length + textChunk.length)
+      out.set(pngBytes.slice(0, iendPos), 0)
+      out.set(textChunk, iendPos)
+      out.set(pngBytes.slice(iendPos), iendPos + textChunk.length)
+      return out
+    }
+    async function buildCardPng(card) {
+      const url = card.avatarUrl || (BASE + '/asset/icon.png')
+      let img = null
+      try {
+        const res = await fetch(url, { credentials: 'same-origin' })
+        if (res.ok) {
+          const buf = new Uint8Array(await res.arrayBuffer())
+          if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return buf
+          img = await new Promise((resolve, reject) => {
+            const image = new Image()
+            image.onload = () => resolve(image)
+            image.onerror = reject
+            image.src = URL.createObjectURL(new Blob([buf]))
+          })
+        }
+      } catch {}
+      const canvas = document.createElement('canvas')
+      canvas.width = 512
+      canvas.height = 768
+      const ctx = canvas.getContext('2d')
+      const grad = ctx.createLinearGradient(0, 0, 512, 768)
+      grad.addColorStop(0, '#241b40')
+      grad.addColorStop(1, '#0a0c18')
+      ctx.fillStyle = grad
+      ctx.fillRect(0, 0, 512, 768)
+      if (img && img.width > 0) {
+        const scale = Math.max(512 / img.width, 640 / img.height)
+        const w = img.width * scale
+        const h = img.height * scale
+        ctx.drawImage(img, (512 - w) / 2, 40 + (640 - h) / 2, w, h)
+      }
+      ctx.fillStyle = '#ffd6e8'
+      ctx.font = '600 30px "Microsoft YaHei", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(String(card.name || '角色'), 256, 728)
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+      return new Uint8Array(await blob.arrayBuffer())
+    }
+    async function exportCardPng() {
+      const card = cards.find((c) => c.id === selectedCardId)
+      if (!card) return
+      try {
+        const data = await api('/cards/export?id=' + encodeURIComponent(card.id))
+        const png = await buildCardPng(card)
+        const json = JSON.stringify(data.card)
+        const out = insertPngText(png, 'chara', bytesToBase64(new TextEncoder().encode(json)))
+        const blob = new Blob([out], { type: 'image/png' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = (card.name || 'card').replace(/[\\/:*?"<>|]/g, '_') + '.png'
+        document.body.appendChild(a)
+        a.click()
+        setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url) } catch {} }, 1500)
+        showMsg('.cd-msg', '已导出 PNG（内嵌 chara 角色卡）。', true)
+      } catch (err) {
+        showMsg('.cd-msg', 'PNG 导出失败：' + String((err && err.message) || err))
+      }
+    }
+    async function applyMaterialPack() {
+      const card = cards.find((c) => c.id === selectedCardId)
+      const packId = q('.cd-pack').value
+      const pack = cards.find((c) => c.id === packId)
+      if (!card || !pack) { showMsg('.cd-msg', '没有可用的素材包。'); return }
+      try {
+        const next = {
+          ...card,
+          sprites: pack.sprites || [],
+          scenes: pack.scenes || [],
+          bgms: pack.bgms || [],
+          defaultScene: card.defaultScene || (pack.scenes && pack.scenes[0] && pack.scenes[0].label) || '',
+          defaultMusic: card.defaultMusic || pack.defaultMusic || '',
+        }
+        const data = await postJson('/cards/save', { card: next })
+        await reloadCards(data.card.id)
+        openCardEditor()
+        showMsg('.cd-msg', '已套用「' + pack.name + '」的素材（立绘/背景/音乐）。', true)
+      } catch (err) {
+        showMsg('.cd-msg', '套用失败：' + String((err && err.message) || err))
       }
     }
 
@@ -3408,6 +3597,8 @@
     })
     q('.cd-save').addEventListener('click', () => saveCardEditor())
     q('.cd-delete').addEventListener('click', () => deleteCard())
+    q('.cd-exportpng').addEventListener('click', () => exportCardPng())
+    q('.cd-applypack').addEventListener('click', () => applyMaterialPack())
     selectEl.addEventListener('dblclick', (e) => {
       const cardEl = e.target.closest('.gg-card')
       if (cardEl) { selectedCardId = cardEl.dataset.id; const card = cards.find((c) => c.id === selectedCardId); if (card) startCard(card) }
