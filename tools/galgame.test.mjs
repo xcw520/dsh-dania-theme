@@ -331,6 +331,16 @@ test('提示词组装：宏、世界书命中、Token 预算裁剪', () => {
   assert.ok(trimmed.stats.dropped > 0)
   assert.ok(trimmed.stats.totalTokens <= 1200)
   assert.ok(applyMacros('{{char}} 和 {{user}} 的 {{random:甲,乙}}', { char: 'A', user: 'B' }).includes('A'))
+  assert.equal(applyMacros('{{if user}}有{{else}}无{{/if}}', { user: '' }), '无')
+  assert.equal(applyMacros('{{if char}}有{{else}}无{{/if}}', { char: 'A' }), '有')
+  assert.match(applyMacros('{{newline::3}}'), /^\n{3}$/)
+  assert.match(applyMacros('{{date}}', { nowMs: 0 }), /^\d{4}-\d{2}-\d{2}$/)
+  assert.equal(applyMacros('{{charPrompt}}', { system: 'SYS' }), 'SYS')
+  assert.equal(applyMacros('{{charVersion}}', { version: 'v1.2' }), 'v1.2')
+  assert.equal(applyMacros('{{// 注释}}正文'), '正文')
+  assert.equal(applyMacros('{{lastUserMessage}}', { messages: [{ role: 'user', content: '你好' }] }), '你好')
+  assert.equal(applyMacros('{{hasExtension::x}}'), 'false')
+  assert.equal(applyMacros('{{greeting::1}}', { firstMes: '主', alternateGreetings: ['备用'] }), '备用')
 })
 
 test('预设：块开关影响提示词，导入/切换接口可用', async () => {

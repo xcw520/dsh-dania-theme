@@ -1955,6 +1955,19 @@
     '.gg-cardeditor input{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
     '.gg-cardeditor select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
     '.gg-cardeditor .row > .hint{flex:1;width:auto;color:#8fa3c8}',
+    '.wb-item{border:1px solid rgba(255,143,190,.2);border-radius:10px;background:rgba(255,255,255,.02);padding:8px 10px;margin-bottom:8px}',
+    '.wb-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}',
+    '.wb-head label{display:flex;align-items:center;gap:4px;font-size:11px;color:#9fb0cf;cursor:pointer;flex:none}',
+    '.wb-head input[type=checkbox],.wb-opts input[type=checkbox]{flex:none!important;width:auto!important;margin:0}',
+    '.wb-head .wb-comment{flex:1;min-width:0}',
+    '.wb-del{padding:2px 8px;border-radius:6px;border:1px solid rgba(255,143,190,.35);background:rgba(255,143,190,.08);color:#ffd2e5;font:inherit;font-size:10px;cursor:pointer;flex:none}',
+    '.wb-row{display:flex;align-items:center;gap:6px;margin:4px 0}',
+    '.wb-row span{flex:none;width:74px;font-size:11px;color:#9fb0cf}',
+    '.wb-row input{flex:1;min-width:0}',
+    '.gg-cardeditor .wb-content{width:100%;min-height:54px;margin:4px 0;padding:7px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.2);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;line-height:1.6;box-sizing:border-box;resize:vertical}',
+    '.wb-opts{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:11px;color:#9fb0cf}',
+    '.wb-opts label{display:flex;align-items:center;gap:4px;cursor:pointer}',
+    '.wb-opts select,.wb-opts input[type=number]{width:82px!important;flex:none!important;padding:4px 6px;border-radius:7px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:11px}',
     '.gg-presets .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px;color:#cfd8f0}',
     '.gg-presets .row > span{flex:none;width:104px;color:#9fb0cf}',
     '.gg-presets select{flex:1;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
@@ -1992,6 +2005,14 @@
     '.gg-cgview .cgv-meta{font-size:11px;color:#cfd8f0;max-width:90%;text-align:center;line-height:1.7;word-break:break-word}',
     '.gg-cgview .cgv-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#ffd2e5;font-size:24px;cursor:pointer}',
     '.gg-cgview .cgv-del{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-cgview .cgv-show{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.14);color:#ffd2e5;font:inherit;font-size:11.5px;cursor:pointer}',
+    '.gg-cgstage{position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;background:#05060c;cursor:pointer}',
+    '.gg-cgstage.on{display:flex}',
+    '.gg-cgstage img{max-width:100%;max-height:100%;object-fit:contain;display:block}',
+    '.gg-stage.fx-shake{animation:ggshake .5s ease}',
+    '@keyframes ggshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}',
+    '.gg.gg-fx-flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.85;pointer-events:none;z-index:60;border-radius:inherit;animation:ggflash .45s ease forwards}',
+    '@keyframes ggflash{0%{opacity:.85}100%{opacity:0}}',
     '@media (max-width: 760px){',
     '.gg{left:0!important;top:0!important;width:100vw!important;height:100vh!important;min-width:0;min-height:0;max-width:none!important;max-height:none!important;border-radius:0;border:0;transform:none!important;resize:none}',
     '.gg.on{transform:none!important}',
@@ -2076,6 +2097,7 @@
       '<div class="gg-gameact"><button class="gg-gauto">自动</button><button class="gg-gprev" title="上一版回复">上一版</button><button class="gg-gnext" title="下一版回复">下一版</button><button class="gg-gregen" title="让达妮娅重新回答">重来</button><button class="gg-gcg" title="用当前场景画 CG">CG</button><button class="gg-gtitle">返回标题</button></div></div>' +
       '<div class="gg-stage"><div class="gg-bg"></div><div class="gg-shade"></div>' +
       '<img class="gg-sprite" alt="" src="' + BASE + '/asset/' + SPRITES.idle + '.webp">' +
+      '<div class="gg-cgstage"><img alt=""></div>' +
       '<div class="gg-dialog"><div class="gg-name">达妮娅</div><div class="gg-text"></div><div class="gg-more">▾</div></div>' +
       '<div class="gg-log"><div class="gg-loglist"></div></div></div>' +
       '<div class="gg-bar"><button class="gg-auto">自动</button><input class="gg-input" placeholder="说点什么……（回车发送）" autocomplete="off" spellcheck="false"><button class="gg-send">发送</button></div>' +
@@ -2167,6 +2189,10 @@
       '<label>对话示例 mes_example</label><textarea class="cd-example"></textarea>' +
       '<label>系统提示词 system_prompt</label><textarea class="cd-system"></textarea>' +
       '<label>历史后指令 post_history_instructions</label><textarea class="cd-post"></textarea>' +
+      '<h4>世界书 character_book</h4>' +
+      '<div class="hint">关键词命中才插入提示词；常驻条目一直插入；选择性条目要求次要关键词也命中；概率 0~1。</div>' +
+      '<div class="cd-wb"></div>' +
+      '<div class="btns"><button class="cd-wbadd">+ 添加条目</button></div>' +
       '<div class="row"><span>默认场景</span><input class="cd-scene"></div>' +
       '<div class="row"><span>默认音乐</span><input class="cd-music"></div>' +
       '<div class="btns"><button class="cd-save">保存角色卡</button><button class="cd-applypack">套用素材包</button><button class="cd-exportpng">导出 PNG</button><button class="cd-delete">删除（恢复素材卡）</button></div>' +
@@ -2197,7 +2223,7 @@
       '<div class="btns"><button class="cg-generate">开始生成</button></div>' +
       '<div class="msg cg-msg"></div>' +
       '<div class="gg-cggrid"></div>' +
-      '<div class="gg-cgview"><button class="cgv-close">×</button><img class="cgv-img" alt=""><div class="cgv-meta"></div><button class="cgv-del">删除这张</button></div>' +
+      '<div class="gg-cgview"><button class="cgv-close">×</button><img class="cgv-img" alt=""><div class="cgv-meta"></div><button class="cgv-show">在游戏里展示</button><button class="cgv-del">删除这张</button></div>' +
       '</div>' +
       '</div>'
     root.appendChild(el)
@@ -2296,23 +2322,24 @@
           .replace(/<bg\s*[:：]\s*([^>]+)>/g, '[场景:$1]')
           .replace(/<bgm\s*[:：]\s*([^>]+)>/g, '[音乐:$1]')
           .replace(/<我\s*>/g, '')
-        const re = /[\[【]\s*(表情|场景|音乐)\s*[:：]\s*([^\]】]+?)\s*[\]】]/g
+        const re = /[\[【]\s*(表情|场景|音乐|特效)\s*[:：]\s*([^\]】]+?)\s*[\]】]/g
         const tags = []
         let m
         while ((m = re.exec(line))) tags.push([m[1], m[2].trim()])
         let text = line.replace(re, '').trim()
         const explicit = { sprite: false, scene: false, music: false }
+        let effect = ''
         for (const [kind, value] of tags) {
           if (kind === '表情') { const sp = findSprite(value); if (sp) { state.sprite = sp.label; explicit.sprite = true } }
           else if (kind === '场景') { const sc = findScene(value); if (sc) { state.scene = sc.label; explicit.scene = true } }
           else if (kind === '音乐') {
             if (value === '安静' || value === '停止') { state.music = '安静'; explicit.music = true }
             else { const mu = findMusic(value); if (mu) { state.music = mu.label; explicit.music = true } }
-          }
+          } else if (kind === '特效') effect = value
         }
         if (!text) continue
         text = text.replace(/^[「『]([\s\S]*)[」』]$/, '$1')
-        lines.push({ sprite: state.sprite, scene: state.scene, music: state.music || '', text, explicit })
+        lines.push({ sprite: state.sprite, scene: state.scene, music: state.music || '', text, explicit, effect })
       }
       if (Array.isArray(annotations) && annotations.length) {
         const byI = new Map()
@@ -2431,6 +2458,22 @@
         audio.play().catch(() => {})
       } catch (err) { /* 语音失败不打断对话 */ }
     }
+    function triggerEffect(name) {
+      const fx = String(name || '').trim()
+      if (!fx) return
+      if (fx.includes('震动') || fx.includes('摇')) {
+        const stage = q('.gg-stage')
+        stage.classList.remove('fx-shake')
+        void stage.offsetWidth
+        stage.classList.add('fx-shake')
+        setTimeout(() => stage.classList.remove('fx-shake'), 600)
+      } else if (fx.includes('闪光') || fx.includes('闪')) {
+        el.classList.remove('gg-fx-flash')
+        void el.offsetWidth
+        el.classList.add('gg-fx-flash')
+        setTimeout(() => el.classList.remove('gg-fx-flash'), 500)
+      }
+    }
     function showLine(line, opts) {
       opts = opts || {}
       stopTyping()
@@ -2440,6 +2483,7 @@
       if (line.sprite && findSprite(line.sprite)) currentUi.sprite = findSprite(line.sprite).label
       applyStage()
       if (line.music) playMusic(line.music)
+      if (line.effect) triggerEffect(line.effect)
       nameEl.textContent = opts.name || (activeCard ? activeCard.name : '达妮娅')
       nameEl.className = 'gg-name' + (opts.you ? ' you' : '')
       textEl.className = 'gg-text'
@@ -2560,7 +2604,10 @@
     function showScreen(name) {
       screen = name
       for (const s of screens) s.classList.toggle('on', s.dataset.screen === name)
-      if (name !== 'game') toggleLog(false)
+      if (name !== 'game') {
+        toggleLog(false)
+        hideStageCg()
+      }
     }
 
     // ---- 标题页 ----
@@ -2664,6 +2711,7 @@
       if (!activeCard) activeCard = cards.find((c) => c.id === chat.cardId) || cards[0] || null
       if (!activeCard) return
       showScreen('game')
+      hideStageCg()
       q('.gg-gamename').textContent = activeCard.name || ''
       q('.gg-gameinfo').textContent = (activeCard.source === 'builtin' ? '内置角色' : '素材库角色') + ' · ' + (activeCard.version || '')
       applySettingsToUi()
@@ -2971,6 +3019,19 @@
       if (!cgList.length) { grid.innerHTML = '<div class="hint" style="grid-column:1/-1">还没有 CG。</div>'; return }
       grid.innerHTML = cgList.map((cg) => '<button class="gg-cgitem" data-cgid="' + esc(cg.id) + '"><img loading="lazy" src="' + esc(cg.url) + '" alt=""><span>' + esc(cg.scene || cg.prompt || 'CG') + '</span></button>').join('')
     }
+    function showStageCg(url) {
+      const node = q('.gg-cgstage')
+      const img = node.querySelector('img')
+      if (img) img.src = url
+      node.classList.add('on')
+    }
+    function hideStageCg() {
+      const node = q('.gg-cgstage')
+      if (!node) return
+      node.classList.remove('on')
+      const img = node.querySelector('img')
+      if (img) img.removeAttribute('src')
+    }
     function showCgView(cg) {
       cgCurrentId = cg.id
       q('.cgv-img').src = cg.url
@@ -3055,6 +3116,17 @@
       if (e.target.closest('.cg-savecfg')) { saveCgConfig(); return }
       if (e.target.closest('.cg-generate')) { generateCg(); return }
       if (e.target.closest('.cgv-close')) { hideCgView(); return }
+      if (e.target.closest('.cgv-show')) {
+        if (!cgCurrentId) return
+        if (screen !== 'game') { showMsg('.cg-msg', '先点「继续」或开始一段对话进入游戏页，再展示这张 CG。'); return }
+        const cg = cgList.find((x) => x.id === cgCurrentId)
+        if (cg) {
+          hideCgView()
+          cgEl.classList.remove('on')
+          showStageCg(cg.url)
+        }
+        return
+      }
       if (e.target.closest('.cgv-del')) {
         if (!cgCurrentId) return
         try {
@@ -3258,6 +3330,70 @@
       if (activeCard) activeCard = cards.find((c) => c.id === activeCard.id) || activeCard
       renderSelect()
     }
+    let wbDraft = []
+    function worldbookEntriesOf(card) {
+      const book = card && card.characterBook
+      if (!book || typeof book !== 'object') return []
+      const list = Array.isArray(book.entries) ? book.entries : Object.values(book).filter((e) => e && typeof e === 'object')
+      return list.filter((e) => e && typeof e === 'object').map((e) => ({
+        id: e.id || ('wb-' + Math.random().toString(36).slice(2, 8)),
+        comment: e.comment || e.name || '',
+        keys: Array.isArray(e.keys) ? e.keys.map(String) : (Array.isArray(e.key) ? e.key.map(String) : (typeof e.key === 'string' ? e.key.split(',').map((s) => s.trim()) : [])),
+        secondary_keys: Array.isArray(e.secondary_keys) ? e.secondary_keys.map(String) : (Array.isArray(e.keysecondary) ? e.keysecondary.map(String) : []),
+        content: e.content || '',
+        constant: !!e.constant,
+        selective: !!e.selective,
+        enabled: e.enabled !== false && e.disable !== true,
+        insertion_order: Number(e.insertion_order ?? e.order ?? 100) || 100,
+        position: e.position === 'after_char' || e.position === 'after_char_definition' ? 'after_char' : 'before_char',
+        probability: Number(e.probability ?? (e.extensions && e.extensions.probability) ?? 1) || 1,
+        case_sensitive: !!(e.case_sensitive ?? (e.extensions && e.extensions.case_sensitive)),
+        use_regex: !!(e.use_regex ?? (e.extensions && e.extensions.use_regex)),
+      }))
+    }
+    function renderWorldbookEditor() {
+      const wrap = q('.cd-wb')
+      if (!wrap) return
+      if (!wbDraft.length) { wrap.innerHTML = '<div class="hint">还没有条目。</div>'; return }
+      wrap.innerHTML = wbDraft.map((e, i) =>
+        '<div class="wb-item" data-wbi="' + i + '">' +
+        '<div class="wb-head"><label><input type="checkbox" class="wb-enabled"' + (e.enabled !== false ? ' checked' : '') + '>启用</label><input class="wb-comment" placeholder="备注 / 标题" value="' + esc(e.comment || '') + '"><button class="wb-del">删除</button></div>' +
+        '<div class="wb-row"><span>关键词</span><input class="wb-keys" placeholder="用逗号分隔" value="' + esc((e.keys || []).join(', ')) + '"></div>' +
+        '<div class="wb-row"><span>次要关键词</span><input class="wb-secondary" placeholder="选择性条目需要" value="' + esc((e.secondary_keys || []).join(', ')) + '"></div>' +
+        '<textarea class="wb-content" placeholder="条目内容">' + esc(e.content || '') + '</textarea>' +
+        '<div class="wb-opts"><label><input type="checkbox" class="wb-constant"' + (e.constant ? ' checked' : '') + '>常驻</label><label><input type="checkbox" class="wb-selective"' + (e.selective ? ' checked' : '') + '>选择性</label><label><input type="checkbox" class="wb-case"' + (e.case_sensitive ? ' checked' : '') + '>区分大小写</label><label><input type="checkbox" class="wb-regex"' + (e.use_regex ? ' checked' : '') + '>正则</label>' +
+        '<span>位置</span><select class="wb-position"><option value="before_char"' + (e.position !== 'after_char' ? ' selected' : '') + '>角色前</option><option value="after_char"' + (e.position === 'after_char' ? ' selected' : '') + '>角色后</option></select>' +
+        '<span>顺序</span><input class="wb-order" type="number" value="' + Number(e.insertion_order ?? 100) + '">' +
+        '<span>概率</span><input class="wb-prob" type="number" min="0" max="1" step="0.05" value="' + Number(e.probability ?? 1) + '"></div>' +
+        '</div>').join('')
+    }
+    function collectWorldbookFromDom() {
+      const wrap = q('.cd-wb')
+      if (!wrap) return wbDraft
+      const out = []
+      wrap.querySelectorAll('.wb-item').forEach((node) => {
+        const prev = wbDraft[Number(node.dataset.wbi)] || {}
+        const val = (sel) => { const n = node.querySelector(sel); return n ? n.value : '' }
+        const chk = (sel) => { const n = node.querySelector(sel); return !!(n && n.checked) }
+        out.push({
+          id: prev.id || ('wb-' + Math.random().toString(36).slice(2, 8)),
+          comment: val('.wb-comment'),
+          keys: val('.wb-keys').split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+          secondary_keys: val('.wb-secondary').split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+          content: val('.wb-content'),
+          constant: chk('.wb-constant'),
+          selective: chk('.wb-selective'),
+          enabled: chk('.wb-enabled'),
+          insertion_order: Number(val('.wb-order')) || 100,
+          position: val('.wb-position') || 'before_char',
+          probability: Number(val('.wb-prob')) || 1,
+          case_sensitive: chk('.wb-case'),
+          use_regex: chk('.wb-regex'),
+        })
+      })
+      wbDraft = out
+      return out
+    }
     function openCardEditor() {
       const card = cards.find((c) => c.id === selectedCardId)
       if (!card) return
@@ -3268,6 +3404,8 @@
       set('.cd-first', card.firstMes); set('.cd-alt', (card.alternateGreetings || []).join('\n---\n'))
       set('.cd-example', card.mesExample); set('.cd-system', card.systemPrompt); set('.cd-post', card.postHistoryInstructions)
       set('.cd-scene', card.defaultScene); set('.cd-music', card.defaultMusic)
+      wbDraft = worldbookEntriesOf(card)
+      renderWorldbookEditor()
       q('.gg-cdinfo').textContent = (card.id === 'dania' ? '内置达妮娅卡' : (card.source === 'animavn' ? 'AnimaVN 素材卡' : '用户卡')) + ' · ' + card.id + (card.edited ? ' · 已改过' : '')
       const packSel = q('.cd-pack')
       if (packSel) {
@@ -3282,8 +3420,12 @@
       const card = cards.find((c) => c.id === selectedCardId)
       if (!card) return
       const val = (sel) => { const n = q(sel); return n ? n.value : '' }
+      const entries = collectWorldbookFromDom()
+      const prevBook = card.characterBook && typeof card.characterBook === 'object' ? card.characterBook : {}
+      const characterBook = entries.length ? { ...prevBook, entries } : null
       const next = {
         ...card,
+        characterBook,
         name: val('.cd-name').trim(),
         creator: val('.cd-creator').trim(),
         version: val('.cd-version').trim(),
@@ -3599,6 +3741,19 @@
     q('.cd-delete').addEventListener('click', () => deleteCard())
     q('.cd-exportpng').addEventListener('click', () => exportCardPng())
     q('.cd-applypack').addEventListener('click', () => applyMaterialPack())
+    q('.cd-wbadd').addEventListener('click', () => {
+      collectWorldbookFromDom()
+      wbDraft.push({ id: 'wb-' + Math.random().toString(36).slice(2, 8), comment: '', keys: [], secondary_keys: [], content: '', constant: false, selective: false, enabled: true, insertion_order: 100, position: 'before_char', probability: 1, case_sensitive: false, use_regex: false })
+      renderWorldbookEditor()
+    })
+    cardEditorEl.addEventListener('click', (e) => {
+      if (!e.target.closest('.wb-del')) return
+      const item = e.target.closest('.wb-item')
+      if (!item) return
+      collectWorldbookFromDom()
+      wbDraft.splice(Number(item.dataset.wbi), 1)
+      renderWorldbookEditor()
+    })
     selectEl.addEventListener('dblclick', (e) => {
       const cardEl = e.target.closest('.gg-card')
       if (cardEl) { selectedCardId = cardEl.dataset.id; const card = cards.find((c) => c.id === selectedCardId); if (card) startCard(card) }
@@ -3617,6 +3772,7 @@
     q('.gg-gnext').addEventListener('click', () => switchVariant(1))
     q('.gg-gregen').addEventListener('click', () => regenerateLast())
     q('.gg-gcg').addEventListener('click', () => openCg(true))
+    q('.gg-cgstage').addEventListener('click', (e) => { e.stopPropagation(); hideStageCg() })
     logList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-branch]')
       if (btn) branchFrom(Number(btn.dataset.branch))
@@ -3828,6 +3984,7 @@
       stopLibAudio()
       el.querySelectorAll('.gg-panel').forEach((p) => p.classList.remove('on'))
       hideCgView()
+      hideStageCg()
       toggleLog(false)
       try { hooks && hooks.onEvent && hooks.onEvent('close') } catch {}
     }
