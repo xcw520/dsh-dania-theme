@@ -496,6 +496,24 @@ test('多 TTS 引擎：OpenAI 兼容 /audio/speech 与 MiniMax /v1/t2a_v2', asyn
   }
 })
 
+test('世界书：卡编辑器保存 character_book 后进入提示词', async () => {
+  const { gal } = makeGal()
+  const card = (await call(gal, '/library')).body.cards.find((c) => c.id === 'dania')
+  const saved = await call(gal, '/cards/save', {
+    method: 'POST',
+    body: { card: { ...card, characterBook: { entries: [{ keys: ['蛋糕'], secondary_keys: [], content: '她喜欢橘子蛋糕。', constant: false, selective: false, enabled: true, insertion_order: 100, position: 'before_char', probability: 1 }] } } },
+  })
+  assert.equal(saved.body.ok, true)
+  const back = (await call(gal, '/library')).body.cards.find((c) => c.id === 'dania')
+  assert.equal(back.characterBook.entries[0].content, '她喜欢橘子蛋糕。')
+
+  await call(gal, '/chats/new', { method: 'POST', body: { cardId: 'dania' } })
+  await call(gal, '/chat/send', { method: 'POST', body: { text: '今天做蛋糕吧' } })
+  const dbg = await call(gal, '/debug?cardId=dania')
+  assert.match(dbg.body.system, /她喜欢橘子蛋糕。/)
+  assert.ok(dbg.body.stats.worldHits.length >= 1)
+})
+
 test('连接缺 Key / 缺地址时给可读错误', async () => {
   const { gal } = makeGal()
   const bad = await call(gal, '/connections', { method: 'POST', body: { name: 'x', apiType: 'openai_compatible', baseUrl: '', apiKey: '', model: 'm' } })
