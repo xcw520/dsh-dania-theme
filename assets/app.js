@@ -2007,10 +2007,8 @@
     '.ng-tframe i:nth-child(2){right:0;top:0;margin:-6px -6px 0 0}',
     '.ng-tframe i:nth-child(3){left:0;bottom:0;margin:0 0 -6px -6px}',
     '.ng-tframe i:nth-child(4){right:0;bottom:0;margin:0 -6px -6px 0}',
-    '.ng-tlogo{position:absolute;left:7%;top:8.5%;z-index:6;display:flex;align-items:center;gap:4px}',
-    '.ng-tlogo img{width:128px;height:128px;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:invert(1) brightness(.82)}',
-    '.ng-tlogo h2{margin:0;font:700 30px/1.1 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.22em;color:#1f1b26}',
-    '.ng-tlogo p{margin:8px 0 0;font:italic 500 11px/1 "Times New Roman",serif;letter-spacing:.3em;color:#8f8998}',
+    '.ng-tlogo{position:absolute;left:7%;top:8.5%;z-index:6;width:min(46%,440px)}',
+    '.ng-tlogo img{width:100%;height:auto;display:block;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:none}',
     '.ng-tmenu{position:absolute;left:8.6%;top:31%;z-index:6;display:flex;flex-direction:column;gap:0}',
     '.ng-tmenu button{position:relative;display:flex;align-items:baseline;gap:14px;padding:6px 12px 6px 26px;border:0;background:transparent;color:#1f1b26;cursor:pointer;text-align:left;font-family:inherit;transition:transform .25s ease,color .2s ease}',
     '.ng-tmenu button::before{content:"";position:absolute;left:10px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#c8c2cc;transition:opacity .2s}',
@@ -2030,11 +2028,8 @@
     '.ng-thint button:hover{color:#b56b8c}',
     '.ng-tfoot{position:absolute;right:6%;bottom:3.4%;z-index:6;font:italic 500 10px/1 "Times New Roman",serif;letter-spacing:.28em;color:rgba(255,255,255,.86);text-shadow:0 1px 4px rgba(0,0,0,.4)}',
     '.ng-splash{position:absolute;inset:0;z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#000;overflow:hidden;cursor:pointer}',
-    '.ng-splash-lock{display:flex;align-items:center;gap:16px;animation:ngSplashIn .9s ease both;filter:drop-shadow(0 0 26px rgba(255,143,190,.16))}',
-    '.ng-splash-mark{width:200px;height:200px;object-fit:contain}',
-    '.ng-splash-word{display:flex;flex-direction:column;gap:8px}',
-    '.ng-splash-word b{font:italic 700 38px/1.05 "Noto Serif SC","Songti SC",SimSun,serif;letter-spacing:.22em;color:#f6f6f8}',
-    '.ng-splash-word span{font:italic 500 11px/1 "Times New Roman",serif;letter-spacing:.34em;color:#a9a9b7}',
+    '.ng-splash-lock{display:flex;align-items:center;justify-content:center;animation:ngSplashIn .9s ease both;filter:drop-shadow(0 0 26px rgba(255,143,190,.16))}',
+    '.ng-splash-full{width:min(56%,600px);height:auto;display:block;object-fit:contain;filter:invert(1) brightness(1.08)}',
     '@keyframes ngSplashIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}',
     '.ng-splash-foot{position:absolute;left:0;right:0;bottom:11%;text-align:center}',
     '.ng-splash-tap{font:500 15px/1 "Noto Serif SC","Songti SC",serif;letter-spacing:.3em;color:#d4d4dc}',
@@ -2212,10 +2207,8 @@
     '.ng.on{transform:none!important}',
     '.ng-head{padding:8px 10px}',
     '.ng-title small{display:none}',
-    '.ng-tlogo{left:5%;top:7%;gap:2px}',
-    '.ng-tlogo img{width:76px;height:76px}',
-    '.ng-tlogo h2{font-size:21px;letter-spacing:.16em}',
-    '.ng-tlogo p{font-size:9px;letter-spacing:.2em}',
+    '.ng-tlogo{left:5%;top:7%;width:min(58%,300px)}',
+    '.ng-tlogo img{width:100%;height:auto}',
     '.ng-tmenu{left:5%;top:27%;gap:0}',
     '.ng-tmenu button{padding:4px 10px 4px 18px;gap:8px}',
     '.ng-tmenu button span{font-size:17px;letter-spacing:.2em}',
@@ -2224,10 +2217,7 @@
     '.ng-tmenu hr{width:110px;margin:4px 0 4px 18px}',
     '.ng-thint{right:4%;bottom:5%;width:min(46%,220px);padding:10px 12px;font-size:11px}',
     '.ng-tframe{inset:10px}',
-    '.ng-splash-mark{width:120px;height:120px}',
-    '.ng-splash-lock{gap:10px}',
-    '.ng-splash-word b{font-size:24px}',
-    '.ng-splash-word span{font-size:9px}',
+    '.ng-splash-full{width:min(82%,420px)}',
     '.ng-phead{flex-wrap:wrap;padding:10px 12px}',
     '.ng-searchin{width:100%;order:9;margin-left:0}',
     '.ng-selectbody{flex-direction:column;padding:10px 12px;overflow-y:auto}',
@@ -2250,8 +2240,7 @@
     '@media (max-height: 560px){',
     '.ng-sprite{max-height:55%;bottom:32%}',
     '.ng-tmenu{top:27%}',
-    '.ng-tlogo{top:5%}',
-    '.ng-tlogo img{width:80px;height:80px}',
+    '.ng-tlogo{top:5%;width:min(44%,340px)}',
     '.ng-tmenu button{padding:3px 10px 3px 22px}',
     '.ng-tmenu button span{font-size:19px}',
     '.ng-tmenu button.minor span{font-size:14px}',
@@ -2275,7 +2264,7 @@
       '<div class="ng-body">' +
       // 开场页（黑底 logo，点击进入）
       '<div class="ng-screen ng-splash" data-screen="splash">' +
-      '<div class="ng-splash-lock"><img class="ng-splash-mark" src="' + BASE + '/asset/galgame-logo.png" alt=""><div class="ng-splash-word"><b>达妮娅 Galgame</b><span>DA NIA · VIRTUAL NOVEL</span></div></div>' +
+      '<div class="ng-splash-lock"><img class="ng-splash-full" src="' + BASE + '/asset/galgame-logo-full.png" alt="Second Solaris"></div>' +
       '<div class="ng-splash-foot"><span class="ng-splash-tap">正在准备…</span></div>' +
       '</div>' +
       // 标题页（AnimaVN 纸面风格）
@@ -2286,7 +2275,7 @@
       '<g fill="#b9b2c4" opacity=".55"><circle cx="270" cy="180" r="4"/><circle cx="400" cy="250" r="3"/><circle cx="360" cy="340" r="4"/><circle cx="460" cy="390" r="3"/><circle cx="520" cy="320" r="4"/><circle cx="560" cy="430" r="3"/><circle cx="120" cy="520" r="3"/><circle cx="220" cy="450" r="4"/><circle cx="300" cy="500" r="3"/><circle cx="470" cy="170" r="3"/></g>' +
       '</svg></div></div>' +
       '<div class="ng-tframe"><i></i><i></i><i></i><i></i></div>' +
-      '<div class="ng-tlogo"><img src="' + BASE + '/asset/galgame-logo.png" alt=""><div><h2>达妮娅 Galgame</h2><p>DA NIA · VIRTUAL NOVEL</p></div></div>' +
+      '<div class="ng-tlogo"><img class="ng-tlogo-full" src="' + BASE + '/asset/galgame-logo-full.png" alt="Second Solaris"></div>' +
       '<nav class="ng-tmenu">' +
       '<button data-t="continue"><span>继续</span><small>Continue</small></button>' +
       '<button data-t="new"><span>新的故事</span><small>New Story</small></button>' +
