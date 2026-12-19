@@ -1997,7 +1997,7 @@
     '.ng-tbg{position:absolute;inset:-4%;background:url(' + BASE + '/asset/dania-dawn.webp) center 30%/cover no-repeat;filter:brightness(.62) saturate(.92)}',
     '.ng-tshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,18,.9) 0%,rgba(6,8,18,.55) 42%,rgba(6,8,18,.12) 100%),linear-gradient(180deg,rgba(6,8,18,.35),rgba(6,8,18,.75))}',
     '.ng-tlogo{position:absolute;left:6%;top:9%;display:flex;align-items:center;gap:14px;z-index:2}',
-    '.ng-tlogo img{width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,143,190,.55);box-shadow:0 0 24px rgba(255,143,190,.25)}',
+    '.ng-tlogo img{width:112px;height:112px;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 18px rgba(255,143,190,.25))}',
     '.ng-tlogo h2{margin:0;font-size:30px;font-weight:600;letter-spacing:.22em;background:linear-gradient(90deg,#ffd6e8,#c6a4ff 58%,#9d9cff);-webkit-background-clip:text;background-clip:text;color:transparent}',
     '.ng-tlogo p{margin:6px 0 0;font-size:10px;letter-spacing:.34em;color:#c9a7bb}',
     '.ng-tmenu{position:absolute;left:7%;top:36%;display:flex;flex-direction:column;gap:6px;z-index:2}',
@@ -2179,7 +2179,7 @@
     '.ng-head{padding:8px 10px}',
     '.ng-title small{display:none}',
     '.ng-tlogo{left:5%;top:7%}',
-    '.ng-tlogo img{width:44px;height:44px}',
+    '.ng-tlogo img{width:60px;height:60px}',
     '.ng-tlogo h2{font-size:23px}',
     '.ng-tmenu{left:5%;top:27%;gap:1px}',
     '.ng-tmenu button{padding:5px 12px 5px 8px}',
@@ -2229,7 +2229,7 @@
       '<div class="ng-body">' +
       // 标题页
       '<div class="ng-screen ng-titlescreen" data-screen="title"><div class="ng-tbg"></div><div class="ng-tshade"></div>' +
-      '<div class="ng-tlogo"><img src="' + BASE + '/asset/icon.png" alt=""><div><h2>达妮娅 Galgame</h2><p>STARLIGHT ACADEMY · VIRTUAL NOVEL</p></div></div>' +
+      '<div class="ng-tlogo"><img src="' + BASE + '/asset/galgame-logo.png" alt=""><div><h2>达妮娅 Galgame</h2><p>STARLIGHT ACADEMY · VIRTUAL NOVEL</p></div></div>' +
       '<div class="ng-tmenu">' +
       '<button data-t="continue"><span>继续</span><small>Continue</small></button>' +
       '<button data-t="new"><span>新的故事</span><small>New Story</small></button>' +
