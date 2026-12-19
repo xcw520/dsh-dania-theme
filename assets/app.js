@@ -2026,9 +2026,12 @@
     '.ng-tmenu button small{font:italic 500 12px/1 "Times New Roman",serif;letter-spacing:.14em;color:#8f8998}',
     '.ng-tmenu button.has-cont{flex-wrap:wrap;row-gap:2px}',
     '.ng-tmenu button.has-cont .ng-tsub-cont{flex-basis:100%}',
-    '.ng-tsub{font:500 12px/1.4 "Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.06em;color:#6e6878}',
-    '.ng-tmenu button .ng-tsub-card{margin-left:-6px}',
-    '.ng-tsub:empty{display:none}',
+    '.ng-tmenu button .ng-tsub{font:500 12px/1.5 "Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.06em;color:#6e6878}',
+    '.ng-tmenu button .ng-tsub b{font:600 12px/1.5 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.08em;color:#3f3948}',
+    '.ng-tmenu button .ng-tsub .sep{font:500 12px/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif;color:#aea7b5;margin:0 4px}',
+    '.ng-tmenu button .ng-tsub .ng-tsub-time{font:500 12px/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:#6e6878}',
+    '.ng-tmenu button .ng-tsub-card{margin-left:-6px;font-size:11px;color:#8f8998}',
+    '.ng-tmenu button .ng-tsub:empty{display:none}',
     '.ng-tmenu button.minor span{font-size:18px;font-weight:500;letter-spacing:.2em}',
     '.ng-tmenu button.minor small{font-size:10.5px}',
     '.ng-tmenu hr{width:150px;margin:7px 0 7px 26px;border:0;border-top:1px dotted #c8c2cc}',
@@ -2264,6 +2267,83 @@
     '.ng-saveitem:hover{border-color:rgba(255,143,190,.6);background:rgba(255,143,190,.08)}',
     '.ng-saveitem b{display:block;font-size:13px}',
     '.ng-saveitem small{display:block;margin-top:2px;font-size:10.5px;color:#b58da6}',
+    // AnimaVN 风格：读档 / 设置共用白纸面板 + 左侧栏 + 模糊场景背景
+    '.ng-panel.ng-settings,.ng-panel.ng-saves{position:absolute;inset:0;padding:0;overflow:hidden;background:#14111b}',
+    '.ng-set-bg{position:absolute;inset:-24px;background:#2a2433 center/cover no-repeat;filter:blur(18px) brightness(.9);transform:scale(1.08)}',
+    '.ng-set-inner{position:absolute;inset:20px 24px;z-index:2;display:flex;overflow:hidden;border-radius:18px;background:rgba(252,251,249,.96);box-shadow:0 24px 60px rgba(0,0,0,.35);color:#1f1b26}',
+    '.ng-set-rail{width:86px;flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0;border-right:1px solid rgba(31,27,38,.08);background:rgba(255,255,255,.35)}',
+    '.ng-rail-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid rgba(31,27,38,.12);background:#e9e4ee}',
+    '.ng-rail-load,.ng-rail-set{display:flex;flex-direction:column;align-items:center;gap:4px;width:62px;padding:8px 4px;border:0;border-radius:10px;background:transparent;color:#5f586b;font:500 11px/1.2 "Noto Sans SC","Microsoft YaHei",sans-serif;cursor:pointer}',
+    '.ng-rail-load svg,.ng-rail-set svg{width:22px;height:22px;display:block}',
+    '.ng-rail-load:hover,.ng-rail-set:hover{background:rgba(31,27,38,.06);color:#1f1b26}',
+    '.ng-rail-load.on,.ng-rail-set.on{background:#efe9f1;color:#1f1b26}',
+    '.ng-set-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;overflow:hidden}',
+    '.ng-set-top{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:18px 26px 10px}',
+    '.ng-set-meta,.ng-sv-meta{font:500 11.5px/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:#8a8493;margin-bottom:4px;min-height:17px}',
+    '.ng-set-top .ng-set-h{margin:0;font:700 24px/1.15 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.12em;color:#1f1b26}',
+    '.ng-set-top .ng-set-h small{margin-left:8px;font:italic 500 12px/1 "Times New Roman",serif;letter-spacing:.14em;color:#8f8998}',
+    '.ng-set-back,.ng-sv-back{padding:7px 12px;border:1px solid rgba(31,27,38,.14);border-radius:10px;background:rgba(255,255,255,.75);color:#3f3948;font:500 12px/1 "Noto Sans SC","Microsoft YaHei",sans-serif;cursor:pointer;flex:none}',
+    '.ng-set-back span,.ng-sv-back span{margin-left:6px;font-size:10px;color:#8f8998}',
+    '.ng-set-back:hover,.ng-sv-back:hover{border-color:rgba(31,27,38,.3);background:#fff}',
+    '.ng-set-tabs{flex:none;display:flex;gap:22px;padding:0 26px;border-bottom:1px solid rgba(31,27,38,.12)}',
+    '.ng-set-tabs button{padding:8px 2px 9px;border:0;border-bottom:2px solid transparent;background:transparent;color:#6e6878;font:500 13px/1.2 "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;cursor:pointer}',
+    '.ng-set-tabs button:hover{color:#1f1b26}',
+    '.ng-set-tabs button.on{color:#1f1b26;border-bottom-color:#1f1b26}',
+    '.ng-set-body{flex:1 1 auto;min-height:0;display:flex;overflow:hidden}',
+    '.ng-set-panes{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;padding:12px 26px 18px}',
+    '.ng-set-pane{display:none}',
+    '.ng-set-pane.on{display:block}',
+    '.ng-set-preview{flex:0 0 38%;min-width:240px;max-width:380px;display:flex;flex-direction:column;gap:10px;padding:14px 22px 18px 0;overflow-y:auto}',
+    '.ng-spv-head{align-self:flex-start;padding:6px 10px;border-radius:8px;background:#efe9f1;font:500 11px/1.2 "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:.08em;color:#6e6878}',
+    '.ng-spv-screen{position:relative;flex:none;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#ded8e5;box-shadow:0 8px 24px rgba(30,30,50,.18)}',
+    '.ng-spv-bg{position:absolute;inset:0;background:#ded8e5 center/cover no-repeat}',
+    '.ng-spv-sprite{position:absolute;right:-4%;bottom:0;height:96%;max-width:72%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.25))}',
+    '.ng-spv-sprite.small{height:58%;max-width:55%}',
+    '.ng-spv-dialog{position:absolute;left:7%;right:7%;bottom:7%;padding:10px 12px;border-radius:9px;background:rgba(12,12,20,.72);color:#fff;font:500 12px/1.6 "Noto Sans SC","Microsoft YaHei",sans-serif;backdrop-filter:blur(2px)}',
+    '.ng-spv-name{margin-bottom:3px;font:600 11px/1.2 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.08em;color:#f1d5e2}',
+    '.ng-spv-text{white-space:pre-wrap;word-break:break-word}',
+    '.ng-spv-note{font:400 11.5px/1.7 "Noto Sans SC","Microsoft YaHei",sans-serif;color:#8a8493}',
+    '.ng-panel.ng-settings h4{margin:10px 0 4px;font:600 12px/1.4 "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:.12em;color:#8a8493}',
+    '.ng-panel.ng-settings h4:first-child{margin-top:2px}',
+    '.ng-panel.ng-settings .row{display:flex;align-items:center;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid rgba(31,27,38,.06);font-size:13px;color:#3f3948;flex-wrap:wrap}',
+    '.ng-panel.ng-settings .row > span{flex:none;width:142px;color:#6e6878}',
+    '.ng-panel.ng-settings input,.ng-panel.ng-settings select{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(31,27,38,.14);background:#fff;color:#1f1b26;font:inherit;font-size:13px;outline:none;box-sizing:border-box}',
+    '.ng-panel.ng-settings select option{background:#fff;color:#1f1b26}',
+    '.ng-panel.ng-settings .hint{font-size:12px;line-height:1.7;color:#8a8493;flex:1;min-width:80px}',
+    '.ng-panel.ng-settings .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
+    '.ng-panel.ng-settings .btns button{padding:7px 14px;border-radius:10px;border:1px solid rgba(31,27,38,.16);background:#fff;color:#1f1b26;font:500 12px/1.2 "Noto Sans SC","Microsoft YaHei",sans-serif;cursor:pointer}',
+    '.ng-panel.ng-settings .btns button:hover{border-color:rgba(31,27,38,.35);background:#f4f1f6}',
+    '.ng-panel.ng-settings .msg{font-size:12px;line-height:1.6;color:#c2544f;min-height:16px;white-space:pre-wrap;word-break:break-word;margin-bottom:4px}',
+    '.ng-panel.ng-settings .msg.ok{color:#4e8b6a}',
+    '.ng-set-foot{flex:none;padding:10px 26px 14px;border-top:1px solid rgba(31,27,38,.08);background:rgba(255,255,255,.55)}',
+    '.ng-set-foot .btns{margin:0 0 4px}',
+    '.ng-saves .ng-savelist{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 26px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;align-content:start}',
+    '.ng-saveitem{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;padding:0;margin:0;border-radius:14px;border:1px solid rgba(31,27,38,.14);background:#fff;color:#1f1b26;font:inherit;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 4px 14px rgba(30,30,50,.08)}',
+    '.ng-saveitem:hover{border-color:rgba(31,27,38,.32);box-shadow:0 8px 22px rgba(30,30,50,.14)}',
+    '.ng-svthumb{position:relative;aspect-ratio:16/9;background:#e7e2ec;overflow:hidden}',
+    '.ng-svthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}',
+    '.ng-svscene{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(16,14,22,.62);color:#fff;font-size:11px;letter-spacing:.04em}',
+    '.ng-svbadge{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:6px;background:#5b7ac9;color:#fff;font-size:10px}',
+    '.ng-svbody{position:relative;padding:26px 12px 12px}',
+    '.ng-svavatar{position:absolute;left:12px;top:-18px;width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#e9e4ee;box-shadow:0 2px 6px rgba(0,0,0,.2)}',
+    '.ng-svname{margin-left:42px;font:600 13px/1.4 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.06em;color:#1f1b26}',
+    '.ng-svname small{margin-left:6px;font:400 11px/1.4 "Noto Sans SC","Microsoft YaHei",sans-serif;color:#8a8493;letter-spacing:0}',
+    '.ng-svpreview{margin-top:6px;font-size:12px;line-height:1.7;color:#5f586b;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}',
+    '@media (max-width: 760px){',
+    '.ng-panel.ng-settings .ng-set-inner,.ng-panel.ng-saves .ng-set-inner{inset:10px}',
+    '.ng-panel.ng-settings .ng-set-rail,.ng-panel.ng-saves .ng-set-rail{width:62px;gap:10px;padding:12px 0}',
+    '.ng-panel.ng-settings .ng-rail-avatar,.ng-panel.ng-saves .ng-rail-avatar{width:34px;height:34px}',
+    '.ng-panel.ng-settings .ng-set-top,.ng-panel.ng-saves .ng-set-top{padding:12px 14px 8px}',
+    '.ng-panel.ng-settings .ng-set-h{font-size:20px}',
+    '.ng-panel.ng-settings .ng-set-tabs{padding:0 14px;gap:14px}',
+    '.ng-panel.ng-settings .ng-set-panes{padding:10px 14px 14px}',
+    '.ng-panel.ng-settings .row > span{width:96px!important}',
+    '.ng-panel.ng-settings .ng-set-foot{padding:10px 14px 12px}',
+    '.ng-panel.ng-saves .ng-savelist{padding:8px 14px 16px;grid-template-columns:1fr}',
+    '}',
+    '@media (max-width: 980px){',
+    '.ng-set-preview{display:none}',
+    '}',
   ].join('')
 
   function createGalgameNative(root, hooks) {
@@ -2324,20 +2404,35 @@
       '<div class="ng-bar"><button class="ng-auto">自动</button><input class="ng-input" placeholder="说点什么……（回车发送）" autocomplete="off" spellcheck="false"><button class="ng-send">发送</button></div>' +
       '</div>' +
       // 设置
-      '<div class="ng-panel ng-settings"><button class="pclose">×</button><h3>设置 · Config</h3>' +
-      '<div class="btns"><button class="gs-open-presets">预设 · Preset</button><button class="gs-open-library">素材 · Library</button><button class="gs-open-cg">相册 · Gallery</button></div>' +
+      '<div class="ng-panel ng-settings">' +
+      '<div class="ng-set-bg"></div>' +
+      '<div class="ng-set-inner">' +
+      '<div class="ng-set-rail">' +
+      '<img class="ng-rail-avatar" alt="">' +
+      '<button class="ng-rail-load" title="读档"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="12" height="15" rx="1.5"/><path d="M8 9h4M8 13h3M16 9h4v11h-4"/></svg><span>读档</span></button>' +
+      '<button class="ng-rail-set on" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>设置</span></button>' +
+      '</div>' +
+      '<div class="ng-set-main">' +
+      '<div class="ng-set-top"><div><div class="ng-set-meta"></div><h3 class="ng-set-h">设置 <small>Config</small></h3></div><button class="ng-set-back">返回标题 <span>Esc</span></button></div>' +
+      '<div class="ng-set-tabs">' +
+      '<button class="on" data-tab="text">文字</button><button data-tab="sound">声音</button><button data-tab="display">显示</button><button data-tab="advanced">进阶</button><button data-tab="data">数据</button><button data-tab="connect">连接</button>' +
+      '</div>' +
+      '<div class="ng-set-body"><div class="ng-set-panes">' +
+      '<div class="ng-set-pane on" data-pane="text">' +
       '<h4>画面与文字</h4>' +
       '<div class="row"><span>文字速度</span><input class="gs-speed" type="number" min="0" max="120" step="1"><span class="hint">ms/字，0 = 瞬间</span></div>' +
       '<div class="row"><span>自动播放间隔</span><input class="gs-autodelay" type="number" min="0.2" max="10" step="0.2"><span class="hint">秒</span></div>' +
       '<div class="row"><span>台词字号</span><input class="gs-fontsize" type="number" min="12" max="22" step="1"><span class="hint">px</span></div>' +
-      '<div class="row"><span>对话框皮肤</span><select class="gs-skin"><option value="glass-dark">黑玻璃</option><option value="glass-light">白玻璃</option><option value="classic">经典</option></select></div>' +
       '<div class="row"><span>台词字体</span><select class="gs-font"><option value="sans">黑体</option><option value="serif">宋体</option><option value="round">圆体</option><option value="kai">楷体</option></select></div>' +
-      '<div class="row"><span>语音时压低 BGM</span><select class="gs-duck"><option value="1">开</option><option value="0">关</option></select></div>' +
-      '<div class="row"><span>对话框不透明度</span><input class="gs-opacity" type="number" min="0.2" max="1" step="0.02"></div>' +
+      '</div>' +
+      '<div class="ng-set-pane" data-pane="sound">' +
+      '<h4>声音</h4>' +
       '<div class="row"><span>BGM 音量</span><input class="gs-bgmvol" type="number" min="0" max="1" step="0.05"></div>' +
+      '<div class="row"><span>语音时压低 BGM</span><select class="gs-duck"><option value="1">开</option><option value="0">关</option></select></div>' +
       '<div class="row"><span>语音朗读</span><select class="gs-voice"><option value="1">开</option><option value="0">关</option></select></div>' +
       '<div class="row"><span>语音音量</span><input class="gs-voicevol" type="number" min="0" max="1" step="0.05"></div>' +
       '<div class="row"><span>语音语速</span><input class="gs-voicespeed" type="number" min="0.5" max="2" step="0.05"></div>' +
+      '<h4>TTS 引擎</h4>' +
       '<div class="row"><span>TTS 引擎</span><select class="gs-engine"><option value="gpt-sovits">GPT-SoVITS（本机）</option><option value="openai">OpenAI 兼容 /audio/speech</option><option value="minimax">MiniMax</option><option value="indextts">IndexTTS</option><option value="fish">Fish Audio</option></select></div>' +
       '<div class="hint gs-enginfo"></div>' +
       '<div class="row gs-engrow"><span>引擎地址</span><input class="gs-engbase"></div>' +
@@ -2350,17 +2445,32 @@
       '<div class="row gs-engrow"><span>情绪强度</span><input class="gs-emoalpha" type="number" min="0" max="1" step="0.05"></div>' +
       '<div class="btns gs-engrow"><button class="gs-engsave">保存语音引擎</button></div>' +
       '<div class="msg gs-engmsg"></div>' +
+      '</div>' +
+      '<div class="ng-set-pane" data-pane="display">' +
+      '<h4>显示</h4>' +
+      '<div class="row"><span>对话框皮肤</span><select class="gs-skin"><option value="glass-dark">黑玻璃</option><option value="glass-light">白玻璃</option><option value="classic">经典</option></select></div>' +
+      '<div class="row"><span>对话框不透明度</span><input class="gs-opacity" type="number" min="0.2" max="1" step="0.02"></div>' +
+      '</div>' +
+      '<div class="ng-set-pane" data-pane="advanced">' +
       '<h4>模型来源</h4>' +
       '<div class="row"><span>来源</span><select class="gs-source"><option value="dsh">DSH 当前会话</option><option value="custom">自定义连接</option></select></div>' +
       '<div class="hint gs-dshinfo">正在读取…</div>' +
       '<div class="row gs-connrow"><span>连接</span><select class="gs-conn"></select></div>' +
       '<div class="row"><span>对话温度</span><input class="gs-temp" type="number" min="0" max="1.5" step="0.05"></div>' +
       '<div class="row"><span>上下文预算</span><input class="gs-maxctx" type="number" min="1024" max="200000" step="1024"><span class="hint">估算 token</span></div>' +
+      '<h4>Decision 标注</h4>' +
       '<div class="row"><span>Decision 标注</span><select class="gs-decision"><option value="off">关</option><option value="dsh">用当前 DSH 会话模型</option><option value="custom">用自定义连接</option></select></div>' +
       '<div class="row gs-decrow"><span>决策连接</span><select class="gs-decconn"></select></div>' +
       '<div class="hint">开启后每次回复多问一次模型，逐句标出说话人/表情/场景/音乐再交给前端演出；台词里已经写了的标签优先。</div>' +
-      '<div class="btns"><button class="gs-save">保存设置</button></div>' +
-      '<div class="msg gs-msg"></div>' +
+      '</div>' +
+      '<div class="ng-set-pane" data-pane="data">' +
+      '<div class="btns"><button class="gs-open-presets">预设 · Preset</button><button class="gs-open-library">素材 · Library</button><button class="gs-open-cg">相册 · Gallery</button></div>' +
+      '<h4>数据与备份</h4>' +
+      '<div class="hint">对话、角色卡、预设、设置可以打包导出；API Key 只留在本机，不进备份。</div>' +
+      '<div class="btns"><button class="gs-backup">导出备份</button><button class="gs-restore">导入备份</button><input class="gs-restorefile" type="file" accept=".json,application/json" style="display:none"></div>' +
+      '<div class="msg gs-datamsg"></div>' +
+      '</div>' +
+      '<div class="ng-set-pane" data-pane="connect">' +
       '<h4>连接（自定义 Key API）</h4>' +
       '<div class="row"><span>名称</span><input class="gs-name" placeholder="例如 DeepSeek"></div>' +
       '<div class="row"><span>类型</span><select class="gs-type"><option value="openai_compatible">OpenAI 兼容</option><option value="anthropic">Anthropic</option></select></div>' +
@@ -2370,10 +2480,17 @@
       '<input type="hidden" class="gs-id">' +
       '<div class="btns"><button class="gs-connsave">保存连接</button><button class="gs-conntest">测试连接</button><button class="gs-conndel">删除连接</button></div>' +
       '<div class="msg gs-connmsg"></div>' +
-      '<h4>数据与备份</h4>' +
-      '<div class="hint">对话、角色卡、预设、设置可以打包导出；API Key 只留在本机，不进备份。</div>' +
-      '<div class="btns"><button class="gs-backup">导出备份</button><button class="gs-restore">导入备份</button><input class="gs-restorefile" type="file" accept=".json,application/json" style="display:none"></div>' +
-      '<div class="msg gs-datamsg"></div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="ng-set-preview">' +
+      '<div class="ng-spv-head">✦ 实机预览 · 改动实时显示</div>' +
+      '<div class="ng-spv-screen"><div class="ng-spv-bg"></div><img class="ng-spv-sprite" alt=""><div class="ng-spv-dialog"><div class="ng-spv-name">达妮娅</div><div class="ng-spv-text">……你来了。今天的风，好像和那天不太一样。</div></div></div>' +
+      '<div class="ng-spv-note">文字、显示、外观里影响画面的项，改了这里马上变。</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="ng-set-foot"><div class="btns"><button class="gs-save">保存设置</button></div><div class="msg gs-msg"></div></div>' +
+      '</div>' +
+      '</div>' +
       '</div>' +
       // 预设
       '<div class="ng-panel ng-presets"><button class="pclose">×</button><h3>预设 · Preset</h3>' +
@@ -2390,9 +2507,19 @@
       '<h4>当前会话</h4><pre class="ng-debugpre ng-dbgchat"></pre>' +
       '</div>' +
       // 读档
-      '<div class="ng-panel ng-saves"><button class="pclose">×</button><h3>读档 · Load</h3>' +
-      '<div class="hint">每段对话一个存档格；选中即切换。分支、版本都在各自的对话里。</div>' +
-      '<div class="ng-savelist" style="margin-top:12px"></div>' +
+      '<div class="ng-panel ng-saves">' +
+      '<div class="ng-set-bg"></div>' +
+      '<div class="ng-set-inner">' +
+      '<div class="ng-set-rail">' +
+      '<img class="ng-rail-avatar" alt="">' +
+      '<button class="ng-rail-load on" title="读档"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="12" height="15" rx="1.5"/><path d="M8 9h4M8 13h3M16 9h4v11h-4"/></svg><span>读档</span></button>' +
+      '<button class="ng-rail-set" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>设置</span></button>' +
+      '</div>' +
+      '<div class="ng-set-main">' +
+      '<div class="ng-set-top"><div><div class="ng-sv-meta"></div><h3 class="ng-set-h">读档 <small>Load</small></h3></div><button class="ng-sv-back">返回标题 <span>Esc</span></button></div>' +
+      '<div class="ng-savelist"></div>' +
+      '</div>' +
+      '</div>' +
       '</div>' +
       // 角色卡编辑
       '<div class="ng-panel ng-cardeditor"><button class="pclose">×</button><h3>角色卡编辑 · Card</h3>' +
@@ -2908,8 +3035,8 @@
       })
     }
     function relTime(ts) {
-      const t = Number(ts) || 0
-      if (!t) return ''
+      const t = typeof ts === 'number' ? ts : (ts ? new Date(ts).getTime() : 0)
+      if (!t || Number.isNaN(t)) return ''
       const diff = Math.max(0, Date.now() - t)
       const min = Math.floor(diff / 60000)
       if (min < 1) return '刚刚'
@@ -2919,6 +3046,60 @@
       const days = Math.floor(hours / 24)
       if (days < 30) return days + ' 天前'
       return new Date(t).toLocaleDateString()
+    }
+    function panelDate(ts) {
+      const d = new Date(ts || Date.now())
+      return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    }
+    function updatePanelShell() {
+      const scene = activeCard
+        ? (findScene(chat.scene) || (activeCard.defaultScene && findScene(activeCard.defaultScene)) || (activeCard.scenes && activeCard.scenes[0]))
+        : null
+      const meta = activeCard
+        ? [activeCard.name, scene ? '上次 ' + scene.label : '', panelDate(chat.updatedAt)].filter(Boolean).join(' · ')
+        : ''
+      el.querySelectorAll('.ng-set-meta,.ng-sv-meta').forEach((n) => { n.textContent = meta })
+      el.querySelectorAll('.ng-rail-avatar').forEach((img) => { img.src = (activeCard && activeCard.avatarUrl) || (BASE + '/asset/icon.png') })
+      el.querySelectorAll('.ng-set-bg').forEach((n) => { n.style.backgroundImage = scene ? 'url("' + scene.url + '")' : '' })
+    }
+    function updateSettingsPreview() {
+      const bg = q('.ng-spv-bg')
+      const spr = q('.ng-spv-sprite')
+      const dlg = q('.ng-spv-dialog')
+      if (!bg) return
+      const scene = activeCard
+        ? (findScene(chat.scene) || (activeCard.defaultScene && findScene(activeCard.defaultScene)) || (activeCard.scenes && activeCard.scenes[0]))
+        : null
+      bg.style.backgroundImage = scene ? 'url("' + scene.url + '")' : ''
+      if (spr) {
+        const list = titleSpriteList()
+        const sp = list.find((s) => s.label === chat.sprite) || list[0]
+        if (sp) {
+          spr.style.display = ''
+          spr.src = sp.url
+          spr.classList.toggle('small', /\/asset\//.test(sp.url))
+        } else {
+          spr.style.display = 'none'
+          spr.removeAttribute('src')
+        }
+      }
+      if (dlg) {
+        const skin = q('.gs-skin') ? q('.gs-skin').value : 'glass-dark'
+        const op = q('.gs-opacity') ? Math.max(0.2, Math.min(1, Number(q('.gs-opacity').value) || 0.7)) : 0.7
+        const light = skin === 'glass-light'
+        dlg.style.background = light ? 'rgba(255,255,255,' + op + ')' : (skin === 'classic' ? 'rgba(20,16,28,' + op + ')' : 'rgba(12,12,20,' + op + ')')
+        dlg.style.color = light ? '#1f1b26' : '#fff'
+        const txt = q('.ng-spv-text')
+        if (txt) {
+          const fsz = q('.gs-fontsize') ? Number(q('.gs-fontsize').value) || 16 : 16
+          txt.style.fontSize = Math.max(10, Math.round(fsz * 0.8)) + 'px'
+          const f = q('.gs-font') ? q('.gs-font').value : 'sans'
+          txt.style.fontFamily = f === 'serif' ? '"Noto Serif SC","Songti SC",SimSun,serif'
+            : f === 'kai' ? '"KaiTi","STKaiti",serif'
+              : f === 'round' ? '"Noto Sans SC","Microsoft YaHei",sans-serif'
+                : '"Noto Sans SC","Microsoft YaHei",sans-serif'
+        }
+      }
     }
     function renderTitle() {
       const cont = titleEl.querySelector('[data-t="continue"]')
@@ -2932,7 +3113,11 @@
       if (subCont) {
         if (hasChat) {
           const sc = findScene(chat.scene) || (activeCard.defaultScene && findScene(activeCard.defaultScene)) || (activeCard.scenes && activeCard.scenes[0])
-          subCont.textContent = [sc ? sc.label : '', relTime(chat.updatedAt)].filter(Boolean).join(' · ')
+          const label = sc ? sc.label : ''
+          const t = relTime(chat.updatedAt)
+          subCont.innerHTML = (label ? '<b>' + esc(label) + '</b>' : '') +
+            (label && t ? '<span class="sep">·</span>' : '') +
+            (t ? '<span class="ng-tsub-time">' + esc(t) + '</span>' : '')
         } else subCont.textContent = ''
       }
       const subCard = titleEl.querySelector('.ng-tsub-card')
@@ -3275,6 +3460,7 @@
       if (settings.decisionConnectionId && list.some((c) => c.id === settings.decisionConnectionId)) decSel.value = settings.decisionConnectionId
       q('.gs-decrow').style.display = q('.gs-decision').value === 'custom' ? 'flex' : 'none'
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
+      updateSettingsPreview()
     }
     function fillConnectionForm() {
       const id = q('.gs-conn').value
@@ -3303,6 +3489,8 @@
       const on = typeof force === 'boolean' ? force : !settingsEl.classList.contains('on')
       settingsEl.classList.toggle('on', on)
       if (on) {
+        el.querySelectorAll('.ng-panel').forEach((p) => { if (p !== settingsEl) p.classList.remove('on') })
+        updatePanelShell()
         refreshStatus().catch(() => {})
         refreshVoiceConfig().catch(() => {})
       }
@@ -3324,19 +3512,28 @@
       const on = typeof force === 'boolean' ? force : !savesEl.classList.contains('on')
       savesEl.classList.toggle('on', on)
       if (!on) return
+      el.querySelectorAll('.ng-panel').forEach((p) => { if (p !== savesEl) p.classList.remove('on') })
+      updatePanelShell()
       const list = q('.ng-savelist')
       list.innerHTML = '<div class="hint">正在读取…</div>'
       try {
         const data = await api('/chats')
         const chats = data.chats || []
         if (!chats.length) { list.innerHTML = '<div class="hint">还没有对话。</div>'; return }
-        list.innerHTML = chats.map((c) =>
-          '<button class="ng-saveitem" data-chat="' + esc(c.id) + '">' +
-          '<img src="' + esc(c.avatarUrl || '') + '" style="width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none" alt="">' +
-          '<div style="min-width:0"><b>' + esc(c.title || c.cardName || '对话') + (data.currentId === c.id ? ' · 当前' : '') + '</b>' +
-          '<small>' + esc(c.cardName || '') + ' · ' + esc(new Date(c.updatedAt || Date.now()).toLocaleString()) + ' · ' + (c.count || 0) + ' 条</small>' +
-          '<small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c.preview || '') + '</small></div>' +
-          '<span style="margin-left:auto;flex:none;color:#b58da6">›</span></button>').join('')
+        list.innerHTML = chats.map((c) => {
+          const isCurrent = data.currentId === c.id
+          return '<button class="ng-saveitem" data-chat="' + esc(c.id) + '">' +
+            '<div class="ng-svthumb">' +
+            (c.sceneUrl ? '<img src="' + esc(c.sceneUrl) + '" alt="">' : '') +
+            (isCurrent ? '<span class="ng-svbadge">上次玩的</span>' : '') +
+            (c.sceneLabel ? '<span class="ng-svscene">' + esc(c.sceneLabel) + '</span>' : '') +
+            '</div>' +
+            '<div class="ng-svbody">' +
+            '<img class="ng-svavatar" src="' + esc(c.avatarUrl || (BASE + '/asset/icon.png')) + '" alt="">' +
+            '<div class="ng-svname">' + esc(c.cardName || '对话') + '<small>' + esc(relTime(c.updatedAt)) + (c.count ? ' · ' + c.count + ' 条' : '') + '</small></div>' +
+            '<div class="ng-svpreview">' + esc(c.preview || '（还没有台词）') + '</div>' +
+            '</div></button>'
+        }).join('')
         list.querySelectorAll('[data-chat]').forEach((btn) => {
           btn.addEventListener('click', async () => {
             try {
@@ -4170,6 +4367,30 @@
     q('.gs-open-presets').addEventListener('click', () => { settingsEl.classList.remove('on'); togglePresets(true) })
     q('.gs-open-library').addEventListener('click', () => { settingsEl.classList.remove('on'); openLibrary() })
     q('.gs-open-cg').addEventListener('click', () => { settingsEl.classList.remove('on'); openCg(false) })
+    settingsEl.querySelectorAll('.ng-set-tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settingsEl.querySelectorAll('.ng-set-tabs button').forEach((b) => b.classList.toggle('on', b === btn))
+        settingsEl.querySelectorAll('.ng-set-pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === btn.dataset.tab))
+      })
+    })
+    settingsEl.querySelectorAll('input,select').forEach((inp) => {
+      inp.addEventListener('input', updateSettingsPreview)
+      inp.addEventListener('change', updateSettingsPreview)
+    })
+    el.querySelectorAll('.ng-rail-load').forEach((b) => b.addEventListener('click', () => {
+      el.querySelectorAll('.ng-panel').forEach((p) => p.classList.remove('on'))
+      toggleSaves(true)
+    }))
+    el.querySelectorAll('.ng-rail-set').forEach((b) => b.addEventListener('click', () => {
+      el.querySelectorAll('.ng-panel').forEach((p) => p.classList.remove('on'))
+      toggleSettings(true)
+    }))
+    el.querySelectorAll('.ng-set-back,.ng-sv-back').forEach((b) => b.addEventListener('click', () => {
+      el.querySelectorAll('.ng-panel').forEach((p) => p.classList.remove('on'))
+      stopTyping(); clearAuto(); stopMusic(); stopVoice(); autoPlay = false; updateAutoButton()
+      renderTitle()
+      showScreen('title')
+    }))
     q('.gs-source').addEventListener('change', () => {
       q('.gs-connrow').style.display = q('.gs-source').value === 'custom' ? 'flex' : 'none'
       if (q('.gs-source').value === 'custom') fillConnectionForm()
@@ -4339,7 +4560,11 @@
     })
     el.addEventListener('keydown', (e) => {
       if (screen === 'splash' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); enterSplash(); return }
-      if (e.key === 'Escape' && isOn()) { e.stopPropagation(); close() }
+      if (e.key === 'Escape' && isOn()) {
+        const openPanel = el.querySelector('.ng-panel.on')
+        if (openPanel) { e.stopPropagation(); openPanel.classList.remove('on'); return }
+        e.stopPropagation(); close()
+      }
     })
     bindPanels()
     bindPresetEvents()
