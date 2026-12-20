@@ -14,9 +14,7 @@
 - **悬浮球**：可切换成系统级置顶悬浮球（独立窗口，浮在所有程序上面），右键菜单可打开 DSH、迷你播放器、退出等。
 - **唱片机**：自带《坠入虚无》《直到下次再见》两首角色曲，可播放本地曲目，也能搜索 B 站、试听后下载。
 - **拉海洛方块**：控制面板「系统」分组里的俄罗斯方块小游戏，弹窗形式，可拖动，记录最高分。
-- **达妮娅 Galgame**：控制面板「系统」分组、拉海洛方块下面，有两个并排的入口，方便对照：
-  - **达妮娅 Galgame**（AnimaVN 版）：弹窗（不是全屏，可拖动、可拉大）里嵌入 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开的视觉小说 —— 和达妮娅实时对话、立绘表情随台词切换、背景 / BGM / 存档都走 AnimaVN。第一次用时在弹出的窗口里填 AnimaVN 目录即可。
-  - **达妮娅 Galgame（自家版）**：插件自己实现的原生前端 + 后端。标题页 / 角色选择 / 游戏页 / 设置 / 预设 / 素材库 / CG 相册 / 调试台；接 AnimaVN 的角色卡、立绘、背景和音乐；多存档 / 分支 / 版本 / 重来；世界书 / 宏 / 预设 / Token 预算；DSH 会话或自定义 Key（OpenAI 兼容 / Anthropic）；GPT-SoVITS / OpenAI / MiniMax / IndexTTS / Fish 语音；Decision 逐句标注；酒馆 PNG / JSON 角色卡导入导出；NovelAI 生图和 CG 相册；备份导入导出；窄屏全屏。接口在 `/dsh-dania/api/galgame-native`，和 AnimaVN 版的 `/dsh-dania/api/galgame` 分开存。开场黑屏徽标页和纸面标题页按 AnimaVN 的风格对齐；完整标志分两版：标题页用原始完整图 `assets/galgame-logo-full.png`（黑字透明底，2172×724，保留图标与字标之间的原始留白）；黑底开场页用拼接收紧后的 `assets/galgame-logo-full-white.png`（黑底白字，890×246）。单图标还有 `assets/galgame-logo.png`（透明底白图）和 `assets/galgame-logo-dark.png`（深色底）。
+- **达妮娅 Galgame**：控制面板「系统」分组、拉海洛方块下面的「达妮娅 Galgame」入口。弹窗（不是全屏，可拖动、可拉大）里嵌入 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开的视觉小说 —— 和达妮娅实时对话、立绘表情随台词切换、背景 / BGM / 存档都走 AnimaVN。第一次用时在弹出的窗口里填 AnimaVN 目录即可。
 - **鸣潮助手**：控制面板「鸣潮」分组，点「鸣潮助手」打开可拖动的弹窗，分四页：
   - **今日**：结晶波片、结晶单质、活跃度、周本、周度游历、电台、深塔 / 海墟进度，加上游戏签到和库街区社区签到。可以开机自动签到。需要登录库街区（手机验证码或 token）。
   - **日历**：当期角色 / 武器卡池（官方立绘和图标）、版本活动甘特图、深塔 / 海墟换期。数据来自库街区 wiki，不需要登录。
@@ -55,11 +53,10 @@
 | 模型鉴别的参考指纹库缓存 | `%USERPROFILE%\.dsh\dania-verify\` | 环境变量 `DANIA_VERIFY_DIR` |
 | Galgame 的 AnimaVN 目录 / 端口 | `%USERPROFILE%\.dsh\.dania.json` 的 `galgameRoot` / `galgamePort` | 弹窗第一次打开时填写，或环境变量 `DANIA_GALGAME_ROOT` |
 | Galgame 子进程日志 | `%USERPROFILE%\.dsh\.dania-galgame.log` | — |
-| 自家版 Galgame 数据 | `%USERPROFILE%\.dsh\dania-galgame\`（`settings.json` / `connections.json` / `chats/` / `cards/` / `presets/` / `voice.json` / `image.json` / `cg/` / `tts-cache/`；素材库在 `library/animavn/`） | 自家版弹窗里改；API Key 只在本机，不进备份 |
 
 ## 达妮娅 Galgame 怎么用
 
-两个入口都在 控制面板 →「系统」→ 拉海洛方块下面。
+入口在 控制面板 →「系统」→ 拉海洛方块下面的「达妮娅 Galgame」。
 
 ### AnimaVN 版（「达妮娅 Galgame」）
 
@@ -67,16 +64,6 @@
 2. 第一次打开时弹窗会让你填 AnimaVN 目录；填完点「保存并打开」。插件会在 `127.0.0.1:5181`（`galgamePort`）拉起 AnimaVN，然后把 `debug.html?play=1` 嵌进弹窗。
 3. 拖动标题栏可以挪位置，右下角可以拉大；「刷新」重载游戏页面，「×」关闭弹窗（后台服务继续留着，下次秒开）。
 4. 模型连接、语音和存档在 AnimaVN 自己页面里配，数据在 `AnimaVN/AnimaBackend/data/`。插件卸载 / 重载时会收掉自己拉起的 AnimaVN 进程。
-
-### 自家版（「达妮娅 Galgame（自家版）」）
-
-1. 标题页菜单和 AnimaVN 一致：继续 / 新的故事 / 读档 / 角色 / 设置 / 调试台；「预设 / 素材 / 相册」的入口在「设置 → 数据」里。标题页背景用当前角色上次的场景，右侧站着她的大立绘；点立绘会轮换表情（和 AnimaVN 一样）。菜单悬浮的星星和高亮用从当前立绘取的角色的主题色；「继续」下面显示场景 · 时间，「角色」旁边显示当前角色名，右下的提示卡只在还没开始对话时显示。
-2. 「角色」选卡后点「开始」；右上「导入」导入酒馆 PNG / JSON；「编辑」里能改字段、备用开场白、世界书，套用别的卡的素材包，导出 JSON / PNG。
-3. 游戏页：输入框发送；点对话框 / 舞台推进；顶栏有 自动 / 上一版 / 下一版 / 重来 / CG / 返回标题；标题栏有 设置 / 历史 / ⤢ 最大化 / ×；历史里每条回复下能「在这里分叉」。
-4. 设置页照 AnimaVN 做成纸面风格：左侧角色头像 + 读档 / 设置切换，顶部标签（文字 / 声音 / 显示 / 进阶 / 数据 / 连接），右边有实机预览（字号、字体、对话框皮肤、不透明度会实时反映）；里选模型来源（DSH 当前会话 / 自定义连接）、Decision 标注、TTS 引擎、上下文预算、外观；「数据与备份」导出 / 导入整包（不含 API Key）。
-5. 画面标签 `[表情:…]`、`[场景:…]`、`[音乐:…]`、`[特效:震动]`、`[特效:闪光]` 由前端解析，也兼容 AnimaVN 的 `<sprite:…>` / `<bg:…>` / `<bgm:…>`。
-6. 「设置 → 数据」里的「素材」看立绘 / 背景、试听音乐；「相册」填 NovelAI token 后可生图、看历史 CG，也能把 CG 铺到游戏舞台；「预设」编辑提示词预设块。
-7. 读档页也是 AnimaVN 风格的白纸卡片：每段对话一张卡，带场景缩略图、头像、角色名、时间和台词预览；右上「返回标题」。读档 / 设置页按 Esc 先关面板，再按才关弹窗。
 
 鸣潮助手的接口地址和请求格式参考了 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID) / [RoverSign](https://github.com/Loping151/RoverSign) 公开的调用方式，代码为独立实现。声骸评分是本插件自己的简化权重，不等同于上述项目的评分。
 
