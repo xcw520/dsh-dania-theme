@@ -1813,8 +1813,9 @@
     '.gg-acct{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb0cf;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}',
     '.gg-who{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}',
     '.gg-who img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
-    '.gg-reload{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
-    '.gg-reload:hover{background:rgba(255,143,190,.2)}',
+    '.gg-reload,.gg-clear{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
+    '.gg-reload:hover,.gg-clear:hover{background:rgba(255,143,190,.2)}',
+    '.gg-clear:disabled{opacity:.6;cursor:default}',
     '.gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:2px;flex:none}',
     '.gg-x:hover{color:#ffd2e5}',
     '.gg-body{position:relative;flex:1 1 auto;min-height:0;background:#0a0b12;overflow:hidden}',
@@ -1840,6 +1841,7 @@
     el.setAttribute('aria-hidden', 'true')
     el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>ANIMAVN · 视觉小说</small></div>' +
       '<div class="gg-acct"><span class="gg-who"><img src="' + BASE + '/asset/icon.png" alt="">达妮娅</span>' +
+      '<button class="gg-clear" title="清除缩略图缓存并重新加载游戏页面">清缓存</button>' +
       '<button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
       '<div class="gg-body">' +
       '<div class="gg-load">正在打开 AnimaVN…</div>' +
@@ -1958,6 +1960,29 @@
     q('.gg-reload').addEventListener('click', () => {
       if (!currentUrl) return
       frame.setAttribute('src', currentUrl + (currentUrl.includes('?') ? '&' : '?') + '_r=' + Date.now())
+    })
+    const clearBtn = q('.gg-clear')
+    let clearTimer = null
+    clearBtn.addEventListener('click', async () => {
+      if (clearBtn.disabled) return
+      clearBtn.disabled = true
+      clearBtn.textContent = '清理中…'
+      clearTimeout(clearTimer)
+      try {
+        const res = await fetch(BASE + '/api/galgame/clear-cache', {
+          method: 'POST', credentials: 'same-origin',
+        })
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '清理失败')
+        if (currentUrl) {
+          frame.setAttribute('src', currentUrl + (currentUrl.includes('?') ? '&' : '?') + '_r=' + Date.now())
+        }
+        clearBtn.textContent = data.removed > 0 ? '已清 ' + data.removed : '已重载'
+      } catch {
+        clearBtn.textContent = '失败'
+      }
+      clearBtn.disabled = false
+      clearTimer = setTimeout(() => { clearBtn.textContent = '清缓存' }, 2000)
     })
     q('.gg-save').addEventListener('click', async () => {
       const rootPath = rootInput.value.trim()

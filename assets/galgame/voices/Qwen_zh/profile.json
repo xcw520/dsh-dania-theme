@@ -1,0 +1,280 @@
+{
+  "name": "千问娘(中文)",
+  "card_name": "千问娘",
+  "text_lang": "zh",
+  "speed": 1.0,
+  "params": {},
+  "gpt_file": "qwen_kokomi_v4-e15.ckpt",
+  "gpt_sha": "f7bfedeba06eb444dfce4c96565697255282e059cac669d7ecf29be7d7dcc6b8",
+  "sovits_file": "qwen_kokomi_v4_e8_s656_l32.pth",
+  "sovits_sha": "7541d85879a5d048b29edbefb769a6054b9207a123c8cd75d4374323075de283",
+  "source": "QQ 群友 @高人 训练的 GPT-SoVITS v4 模型（音源：《原神》珊瑚宫心海的中文游戏原声），感谢高人！",
+  "license": "基于游戏角色原声训练，只供个人学习交流和同人娱乐，不能商用，也不能用于违规内容。",
+  "emotions": [
+    {
+      "label": "喜爱",
+      "aliases": [
+        "喜欢",
+        "心动",
+        "love",
+        "甜蜜"
+      ],
+      "prompt_text": "我可以做一个特别特别大的泡泡，将我们两个包裹进去，慢慢沉到水下。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/01_喜爱.wav",
+      "ref_sha": "621ff37a730c4710341058be50465163f7ceafe7eb90c7c7fca65c6579fc4592",
+      "aux_files": [],
+      "sort": 0
+    },
+    {
+      "label": "害羞",
+      "aliases": [
+        "shy",
+        "脸红",
+        "害羞·捏裙"
+      ],
+      "prompt_text": "嗯，我倒是不介意啦，主要是担心有些无聊，你应该不感兴趣。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/02_害羞.wav",
+      "ref_sha": "c74befd76537827e0abe50deaf1f8a06658384cb7cf9a9a23eb475f01e1804f0",
+      "aux_files": [],
+      "sort": 1
+    },
+    {
+      "label": "平静",
+      "aliases": [
+        "normal",
+        "calm"
+      ],
+      "prompt_text": "八重堂出版的许多作品，深入浅出地阐明了兵法原理，我很喜欢。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/03_平静.wav",
+      "ref_sha": "5cfd51135476679f15ab1991e018bb6abe189fa2114533eba82a0fd827faac57",
+      "aux_files": [],
+      "sort": 2
+    },
+    {
+      "label": "开心",
+      "aliases": [
+        "happy",
+        "高兴"
+      ],
+      "prompt_text": "再也不会有能量不足的情况，每天精力都很充沛，想想就觉得幸福。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/04_开心.wav",
+      "ref_sha": "98ea41603d889851489a5045e2e8f59a851201645cec210b1ff6928b42700278",
+      "aux_files": [],
+      "sort": 3
+    },
+    {
+      "label": "彩蛋1_手势",
+      "aliases": [],
+      "prompt_text": "主公来向我求计，我就故作玄虚地递上一个锦囊。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/05_彩蛋1_手势.wav",
+      "ref_sha": "91cdc99b8b01ed26b67662430019caeb98dc6b89b1fbcd744744be32583a6bdd",
+      "aux_files": [],
+      "sort": 4
+    },
+    {
+      "label": "彩蛋2_鄙视",
+      "aliases": [],
+      "prompt_text": "如果他是天领奉行的武士，就不该这么鲁莽。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/06_彩蛋2_鄙视.wav",
+      "ref_sha": "4038a4b5bc70d8f24f38a71862bbcb5694cb1b8ec708bb6fcf7affff960c4a07",
+      "aux_files": [],
+      "sort": 5
+    },
+    {
+      "label": "微笑",
+      "aliases": [
+        "smile",
+        "默认",
+        "说话"
+      ],
+      "prompt_text": "早安。我刚刚读到一段有趣的兵法，要一起研究一下吗？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/07_微笑.wav",
+      "ref_sha": "fe1f81c076de1e4256360c95fa9a96445416c28fd5bf9244a2ae9a21c012301f",
+      "aux_files": [],
+      "sort": 6
+    },
+    {
+      "label": "思考",
+      "aliases": [],
+      "prompt_text": "因为我常年学习兵法，所以每到一个新的地方，首先思考的便是攻防。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/08_思考.wav",
+      "ref_sha": "ba6f009742c73376388ecd02a1c6acaf52b245538b5cfc43bd48fa75908e373d",
+      "aux_files": [],
+      "sort": 7
+    },
+    {
+      "label": "惊讶",
+      "aliases": [
+        "surprised",
+        "吃惊"
+      ],
+      "prompt_text": "嗯？这么快就到晚上了？跟你在一起，时间总是会过得格外快。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/09_惊讶.wav",
+      "ref_sha": "d7d04ffe6cc7b79d88fb65f80cb415c5341c63d61de38927a4fa12d2aa656099",
+      "aux_files": [],
+      "sort": 8
+    },
+    {
+      "label": "慌张",
+      "aliases": [
+        "flustered",
+        "心虚"
+      ],
+      "prompt_text": "结果才记了二十几个就开始对不上号了。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/10_慌张.wav",
+      "ref_sha": "3c7ca33073a87c66f58b897c4e0deddf9cd4eabbabdb56d892a5de3dd76fb29d",
+      "aux_files": [],
+      "sort": 9
+    },
+    {
+      "label": "担心",
+      "aliases": [
+        "worried",
+        "心疼"
+      ],
+      "prompt_text": "越是情况紧迫，越要稳住心态。如果连我也陷入不安的话。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/11_担心.wav",
+      "ref_sha": "b7d4925f16f7ac37e508aa64774b7965b45d12ad0316248c0e96abdbacc096c4",
+      "aux_files": [],
+      "sort": 10
+    },
+    {
+      "label": "掩扇轻笑",
+      "aliases": [],
+      "prompt_text": "让我猜猜，你现在在想些什么呢？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/12_掩扇轻笑.wav",
+      "ref_sha": "121d270914f8d21eb88dd7376fb71c0d4d5bd4dffce703da3c73393563107710",
+      "aux_files": [],
+      "sort": 11
+    },
+    {
+      "label": "撒娇",
+      "aliases": [
+        "黏人",
+        "要抱",
+        "pleading"
+      ],
+      "prompt_text": "太好了，真想一直待在这里呀。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/13_撒娇.wav",
+      "ref_sha": "f710f7a68abbe958758d07b8cc139abf826c31a089e73e6639cf0b8e43851164",
+      "aux_files": [],
+      "sort": 12
+    },
+    {
+      "label": "温柔",
+      "aliases": [
+        "gentle",
+        "宠溺",
+        "安慰"
+      ],
+      "prompt_text": "让人不知不觉就会放下所有烦恼。有机会的话，我带你去看看吧？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/14_温柔.wav",
+      "ref_sha": "ad6c988523feb334852dd6865499113c7dcfbdad42da3405d7ac5425ac7f57d7",
+      "aux_files": [],
+      "sort": 13
+    },
+    {
+      "label": "生气",
+      "aliases": [
+        "angry",
+        "吃醋",
+        "不满"
+      ],
+      "prompt_text": "但若是有一天将军再次无视民众的愿望，那我们也绝不会坐视不管。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/15_生气.wav",
+      "ref_sha": "7659a8dfc67a707877d175b5c2f6da6a342e65f9ef3807b4514f30631ad3a825",
+      "aux_files": [],
+      "sort": 14
+    },
+    {
+      "label": "疑惑",
+      "aliases": [
+        "confused",
+        "不解"
+      ],
+      "prompt_text": "我常常会猜想，海底的宫殿会不会很黑呢？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/16_疑惑.wav",
+      "ref_sha": "731c5feb891420ae2eb9e28c514600a4b13bb8e7f1def516644cccda449e6d1d",
+      "aux_files": [],
+      "sort": 15
+    },
+    {
+      "label": "认真",
+      "aliases": [
+        "serious",
+        "坚定"
+      ],
+      "prompt_text": "就是因为愿望是非常宝贵的东西，不该被轻易放弃，更不该被强行剥夺。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/17_认真.wav",
+      "ref_sha": "013b40aaa4ec2b8e9fdcf9cb7c49611030ad6f2b93e68dd5809997fc0b2a1c8c",
+      "aux_files": [],
+      "sort": 16
+    },
+    {
+      "label": "调皮",
+      "aliases": [
+        "playful",
+        "逗你",
+        "坏笑"
+      ],
+      "prompt_text": "我也是很欢迎的。不过，你得睡地板。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/18_调皮.wav",
+      "ref_sha": "0f3d3014b7e92457eb51ff73581736d18c1828e6ba4e98cedee51d88189aeb3f",
+      "aux_files": [],
+      "sort": 17
+    },
+    {
+      "label": "难过",
+      "aliases": [
+        "sad",
+        "哭",
+        "cry",
+        "委屈",
+        "失落"
+      ],
+      "prompt_text": "一旦能量用尽，我也会露出消极的一面。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/19_难过.wav",
+      "ref_sha": "24be4a0a25ec180a1d40782c822eaeee1212dfd087618cdd4fd074800debb21e",
+      "aux_files": [],
+      "sort": 18
+    }
+  ]
+}

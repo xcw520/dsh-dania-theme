@@ -1,0 +1,173 @@
+{
+  "name": "DeepSeek娘(中文)",
+  "card_name": "DeepSeek娘",
+  "text_lang": "zh",
+  "speed": 1.0,
+  "params": {},
+  "gpt_file": "deepseek_fengjin_5108_v4-e8.ckpt",
+  "gpt_sha": "26b04a3191072548203f1e9c417be865f535d26d3a8c309552a9c9e38b5e5ab7",
+  "sovits_file": "deepseek_fengjin_5108_v4_e8_s728_l32.pth",
+  "sovits_sha": "b3cb1595bb41c61671261e952b99cf625469b1a06f98d4fea5208428c207b3fc",
+  "source": "崩坏：星穹铁道 · 风堇（中文配音 静宸） https://bbs.mihoyo.com/sr/wiki/content/5108/detail?bbs_presentation_style=no_header | GPT-SoVITS v4 合成音色",
+  "license": "原素材权利归相应权利人，未核实再分发或商用授权。",
+  "emotions": [
+    {
+      "label": "微笑",
+      "aliases": [
+        "平静",
+        "说话"
+      ],
+      "prompt_text": "不要的旧东西可以给我，我会还你一个没见过的新模样。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/01_微笑.wav",
+      "ref_sha": "8dc594fa97c6aa26eacbd4ada90ef31702a5f057239c440e44270c4bb1439f45",
+      "aux_files": [],
+      "sort": 0
+    },
+    {
+      "label": "开心",
+      "aliases": [
+        "喜爱",
+        "傻笑",
+        "吃白饭",
+        "大笑"
+      ],
+      "prompt_text": "七宝，又见面啦，我有好多好多想聊的呢！",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/02_开心.wav",
+      "ref_sha": "8baf2a1f5b28e4ee4453b278aa569713ec62746c979420497dd7910d3b402274",
+      "aux_files": [],
+      "sort": 1
+    },
+    {
+      "label": "温柔",
+      "aliases": [
+        "犯困"
+      ],
+      "prompt_text": "夜晚天凉，记得补充营养，不要熬夜。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/03_温柔.wav",
+      "ref_sha": "73bce916c9a5f75db7e4ad7cb6175486098b0a8244d4075d92887ca9270154a4",
+      "aux_files": [],
+      "sort": 2
+    },
+    {
+      "label": "害羞",
+      "aliases": [
+        "脸红"
+      ],
+      "prompt_text": "要说对此毫不在意也不太可能，但每个人就是不一样的，对吧？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/04_害羞.wav",
+      "ref_sha": "fa639eb8f8d2fae223e0250fbef2eaab0d74de75816a2c4d882dbb028ac38aa9",
+      "aux_files": [],
+      "sort": 3
+    },
+    {
+      "label": "慌张",
+      "aliases": [],
+      "prompt_text": "此次实属侥幸，各位都还好吗？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/05_慌张.wav",
+      "ref_sha": "0994156e34afb31dd8aeee6f1d812354b37e82696a9f420143ee7f04971d35dd",
+      "aux_files": [],
+      "sort": 4
+    },
+    {
+      "label": "惊讶",
+      "aliases": [
+        "疑惑"
+      ],
+      "prompt_text": "没看错，是古籍中的记载之物！",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/06_惊讶.wav",
+      "ref_sha": "6e95e3eff180434d22ca57e19112089e37d62750e8c93f4f47710905683c7cdd",
+      "aux_files": [],
+      "sort": 5
+    },
+    {
+      "label": "担心",
+      "aliases": [
+        "思考",
+        "害怕"
+      ],
+      "prompt_text": "医术是有限的，哪怕尽到最大的努力，有时也避免不了遗憾。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/07_担心.wav",
+      "ref_sha": "2ef5bd592dfcb9ffe89627abfc647ca0c3755d6bc0cdcedbd6c2ebdb7d1d47ea",
+      "aux_files": [],
+      "sort": 6
+    },
+    {
+      "label": "难过",
+      "aliases": [
+        "哭",
+        "委屈"
+      ],
+      "prompt_text": "又有谁去疗愈她孤独的背影呢？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/08_难过.wav",
+      "ref_sha": "00edb01d8020b071d91d7f3db519542736480bd93f2eba08dfbd34ddfafb1922",
+      "aux_files": [],
+      "sort": 7
+    },
+    {
+      "label": "调皮",
+      "aliases": [
+        "装傻",
+        "坏笑",
+        "眨眼"
+      ],
+      "prompt_text": "是不同的疗愈方法？我也想学。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/09_调皮.wav",
+      "ref_sha": "79e6012776ed8a33f77ff4c0de2ee8a245299bf99dcf629c88b032a898e84557",
+      "aux_files": [],
+      "sort": 8
+    },
+    {
+      "label": "撒娇",
+      "aliases": [],
+      "prompt_text": "下次见面的时候，我一定得再给她一个大大的拥抱才行呀。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/10_撒娇.wav",
+      "ref_sha": "ac3ae3893fbc071b1e977e70ebf5d995a52fd77835f5a2c8dfdfbf62b4c622b5",
+      "aux_files": [],
+      "sort": 9
+    },
+    {
+      "label": "认真",
+      "aliases": [],
+      "prompt_text": "那家伙很难说服，先观察再行动吧。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/11_认真.wav",
+      "ref_sha": "6b33960fe5e1b7f644fa64ba4611eb841f19fcd480efdbf62a363c35da25befe",
+      "aux_files": [],
+      "sort": 10
+    },
+    {
+      "label": "生气",
+      "aliases": [
+        "吃醋"
+      ],
+      "prompt_text": "那刻夏老师每次考试都不划重点，而且还要一对一口试！",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/12_生气.wav",
+      "ref_sha": "d3e5a49a7cf2bde45b005bfdb184d51c633f770ac2a814c40184ac6bd04e58d4",
+      "aux_files": [],
+      "sort": 11
+    }
+  ]
+}

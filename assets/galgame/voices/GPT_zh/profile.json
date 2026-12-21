@@ -1,0 +1,173 @@
+{
+  "name": "GPT娘(中文)",
+  "card_name": "GPT娘",
+  "text_lang": "zh",
+  "speed": 1.0,
+  "params": {},
+  "gpt_file": "gpt_zh_hysilens_v4-e8.ckpt",
+  "gpt_sha": "469ed17670e0acdfdef1d28476df94838e3b4f9d47249058928911b27477fa77",
+  "sovits_file": "gpt_zh_hysilens_v4_e8_s592_l32.pth",
+  "sovits_sha": "e5c1ca637db06b1b414c42ec8a5dfeb305c84b4680166126ee71a554dfed9433",
+  "source": "海瑟音 Hysilens (Honkai: Star Rail ZH) - GPT-SoVITS v4 (GPT e8 / SoVITS e8)",
+  "license": "基于游戏角色原声训练，仅供个人学习交流与同人娱乐，禁止商用。",
+  "emotions": [
+    {
+      "label": "微笑",
+      "aliases": [
+        "平静"
+      ],
+      "prompt_text": "盛宴在即，想来共演一曲么？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/01_微笑.wav",
+      "ref_sha": "8809f027280f7eca3b2b1f0526352b413c83aa9912edb56876e6ea711d671ed3",
+      "aux_files": [],
+      "sort": 0
+    },
+    {
+      "label": "开心",
+      "aliases": [],
+      "prompt_text": "以胜利的呐喊，为来日奏响序曲吧。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/02_开心.wav",
+      "ref_sha": "8ef020791d182d454f94437d3182e7a9232726010dda1bb453fefb0fe088d708",
+      "aux_files": [],
+      "sort": 1
+    },
+    {
+      "label": "喜爱",
+      "aliases": [],
+      "prompt_text": "请继续吧。以金丝拨动的旋律，格外动人心弦。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/03_喜爱.wav",
+      "ref_sha": "98f68ed1f775ff7ef92bf08ffb346af988c6e11bcc3567bb0c5d400fe3826c5d",
+      "aux_files": [],
+      "sort": 2
+    },
+    {
+      "label": "温柔",
+      "aliases": [],
+      "prompt_text": "每一座孤岛，都会被潮汐拥抱。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/04_温柔.wav",
+      "ref_sha": "4eb91edbdd05cad59608ab5138120619fdc4bba8c6817ac0269b942bd6619f72",
+      "aux_files": [],
+      "sort": 3
+    },
+    {
+      "label": "害羞",
+      "aliases": [],
+      "prompt_text": "像暖流一般，多谢。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/05_害羞.wav",
+      "ref_sha": "eeab852e54310dbf645f966d9955a81cc20f5d528a72ad863cd778cacd880366",
+      "aux_files": [],
+      "sort": 4
+    },
+    {
+      "label": "撒娇",
+      "aliases": [],
+      "prompt_text": "记忆的涟漪，与我一同荡漾，如何？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/06_撒娇.wav",
+      "ref_sha": "91297dfb2cf545aec072283d53b67b40d9e2287e13b8042f49bc5a6fb01c424d",
+      "aux_files": [],
+      "sort": 5
+    },
+    {
+      "label": "调皮",
+      "aliases": [],
+      "prompt_text": "小猫鱼，既然跃入了浪中，就别被吓跑呀。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/07_调皮.wav",
+      "ref_sha": "9e2a16533f55d377e2a107f9119eeff6b386591772da023332f65e310458166a",
+      "aux_files": [],
+      "sort": 6
+    },
+    {
+      "label": "担心",
+      "aliases": [],
+      "prompt_text": "人世如海，记得别被咬人的浪尾追上了，更别丢了方向。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/08_担心.wav",
+      "ref_sha": "83b41f81dcc512938c907d3b1cc2fc416ea4c4ebc56216f589b598d882e65108",
+      "aux_files": [],
+      "sort": 7
+    },
+    {
+      "label": "疑惑",
+      "aliases": [],
+      "prompt_text": "这次的神谕，是悦耳，还是嘈杂？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/09_疑惑.wav",
+      "ref_sha": "5efa57ddb35e01f32b3c3c4d84707c68d6d5215d4cbe545c8ec43656106cf892",
+      "aux_files": [],
+      "sort": 8
+    },
+    {
+      "label": "惊讶",
+      "aliases": [],
+      "prompt_text": "不算难，莫非是放水了吗？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/10_惊讶.wav",
+      "ref_sha": "1bf159a8afde289655cc778ea87858250d71f128773760e9854f7165f0d5f599",
+      "aux_files": [],
+      "sort": 9
+    },
+    {
+      "label": "慌张",
+      "aliases": [],
+      "prompt_text": "别担心，让它再游过来些吧。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/11_慌张.wav",
+      "ref_sha": "26bb7bdb3b6301dbb082e7f5b85ee5001dea0402f6284b441ab1796c8a08a2fb",
+      "aux_files": [],
+      "sort": 10
+    },
+    {
+      "label": "难过",
+      "aliases": [
+        "哭"
+      ],
+      "prompt_text": "偶尔在港湾停泊的时光，就像泡沫般令人怀念。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/12_难过.wav",
+      "ref_sha": "1b17ad1c4f38329aee7e983f27af439d215d119c0d366f5e95974847fbdcb85a",
+      "aux_files": [],
+      "sort": 11
+    },
+    {
+      "label": "认真",
+      "aliases": [],
+      "prompt_text": "群山往往沉默少言，但那背负一切的决心，已无需喧嚣的语言明示。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/13_认真.wav",
+      "ref_sha": "7d2be6496de6f632731851518a24c485883eb4b176c9096d00510978ea43e5c4",
+      "aux_files": [],
+      "sort": 12
+    },
+    {
+      "label": "生气",
+      "aliases": [],
+      "prompt_text": "这场永不餍足的深海欢宴中，来自各位的悲鸣。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/14_生气.wav",
+      "ref_sha": "c3ed2593467fd2db34076c173fb96ca2a4ee28c293bf807e8d5a9d84ab3703d0",
+      "aux_files": [],
+      "sort": 13
+    }
+  ]
+}

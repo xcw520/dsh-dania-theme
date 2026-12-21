@@ -1,3 +1,5 @@
 node_modules/
 *.tmp
 *.bak
+assets/galgame/voices/**/*.ckpt
+assets/galgame/voices/**/*.pth

@@ -1,0 +1,142 @@
+{
+  "name": "Claude娘(英语)",
+  "card_name": "Claude娘",
+  "text_lang": "en",
+  "speed": 0.95,
+  "params": {
+    "temperature": 1.15,
+    "top_k": 15,
+    "top_p": 0.9
+  },
+  "gpt_file": "claude_en_perchta_v4-e8.ckpt",
+  "gpt_sha": "6d0fdd75555df3b0ca73efa03aa73e502ba52ddd78f7ad71ae3e0acc5105671a",
+  "sovits_file": "claude_en_perchta_v4_e8_s576_l32.pth",
+  "sovits_sha": "01ea11f389e9d711af4eaba8f2ecbcdf70f9a42fa5c91a8c0dcda65350a3449a",
+  "source": "Perchta (Reverse: 1999 EN) - GPT-SoVITS v4 (clean EN slices, GPT e8 / SoVITS e8)",
+  "license": "",
+  "emotions": [
+    {
+      "label": "平静",
+      "aliases": [
+        "微笑",
+        "认真"
+      ],
+      "prompt_text": "With so many caring neighbours in these halls, I'm certain she will be sleeping soundly before long.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/01_平静.wav",
+      "ref_sha": "a25d07729d8c42d0273c78316b2fd1a116760a69a789e99d45a48815e0edbe8e",
+      "aux_files": [],
+      "sort": 0
+    },
+    {
+      "label": "喜爱",
+      "aliases": [
+        "温柔",
+        "开心",
+        "宠溺"
+      ],
+      "prompt_text": "How pleasing it is that so many have attended my morning reading sessions.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/02_喜爱.wav",
+      "ref_sha": "58a3daf56ca2a91d67118a614ecdaed9fb8c980994255c53c22253de4089c3a3",
+      "aux_files": [],
+      "sort": 1
+    },
+    {
+      "label": "担心",
+      "aliases": [
+        "疑惑"
+      ],
+      "prompt_text": "Forests are frequently fraught with danger, especially after nightfall.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/03_担心.wav",
+      "ref_sha": "7bbca6230d11b4a5d2cd8a3c41a1787e6f3d212549d2301bba90c2d15cd6608a",
+      "aux_files": [],
+      "sort": 2
+    },
+    {
+      "label": "生气",
+      "aliases": [
+        "吃醋"
+      ],
+      "prompt_text": "And more importantly, I shall not allow myself to be consumed by hatred.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/04_生气.wav",
+      "ref_sha": "439495631c9c27a73f1fd724508b071b63ade2eb223fc6c611158943485ba122",
+      "aux_files": [],
+      "sort": 3
+    },
+    {
+      "label": "害羞",
+      "aliases": [
+        "傲娇"
+      ],
+      "prompt_text": "If you'd like to try a new style, I could curl those strands beneath your hat into ringlets.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/05_害羞.wav",
+      "ref_sha": "a1d6a6d1560e7aea92be554c194de98cde53a941a898d115c30ee957793af345",
+      "aux_files": [],
+      "sort": 4
+    },
+    {
+      "label": "慌张",
+      "aliases": [],
+      "prompt_text": "Hmm, I take it this is some manner of hunt?",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/06_慌张.wav",
+      "ref_sha": "6fdd9f8d072484e74ffe067e097dc2192d9763645ef6c55c674e0d339a2dddbe",
+      "aux_files": [],
+      "sort": 5
+    },
+    {
+      "label": "惊讶",
+      "aliases": [],
+      "prompt_text": "Oh, are we finished, then? In that case, allow me to tend to the mess.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/07_惊讶.wav",
+      "ref_sha": "b320860958c77ec343ed10db8d3afeeb732bd8d6420b914ff3f6c4e0f5a4a84f",
+      "aux_files": [],
+      "sort": 6
+    },
+    {
+      "label": "撒娇",
+      "aliases": [],
+      "prompt_text": "I see. I'm very glad to hear it.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/08_撒娇.wav",
+      "ref_sha": "878999655f2ce2e1e57f3cc00d7e6287edfd85a6e0b0d480fc57d504b25d93f2",
+      "aux_files": [],
+      "sort": 7
+    },
+    {
+      "label": "难过",
+      "aliases": [],
+      "prompt_text": "But the daughter's tears kept her hands so clean that the devil could not touch her.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/09_难过.wav",
+      "ref_sha": "2580ccf5ee4de10fb90294e2db5f7b225cbeb665c8226ab438edefe00b0ba7e2",
+      "aux_files": [],
+      "sort": 8
+    },
+    {
+      "label": "哭",
+      "aliases": [],
+      "prompt_text": "I can't help but feel you've endured far more than I can even begin to imagine, Miss Vertin.",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/10_哭.wav",
+      "ref_sha": "6e2e6bb768b343451273b9fa357569693f16d4345c1e78313f52da086338c440",
+      "aux_files": [],
+      "sort": 9
+    }
+  ]
+}

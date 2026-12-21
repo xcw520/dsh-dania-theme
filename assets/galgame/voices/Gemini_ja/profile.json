@@ -1,0 +1,180 @@
+{
+  "name": "Gemini娘(日语)",
+  "card_name": "Gemini娘",
+  "text_lang": "ja",
+  "speed": 1.0,
+  "params": {},
+  "source": "",
+  "license": "",
+  "emotions": [
+    {
+      "label": "微笑",
+      "aliases": [],
+      "prompt_text": "新年とはいえ、騒がしいわね～まあ、活気があって良いと思うけど。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/01_微笑.wav",
+      "ref_sha": "579b35cae387c7e867646711109869b4ae50aca47b61cad8410b3ebb70abb750",
+      "aux_files": [],
+      "sort": 0
+    },
+    {
+      "label": "开心",
+      "aliases": [],
+      "prompt_text": "いいね、いいね～！今回は遠慮しないんだからね！",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/02_开心.wav",
+      "ref_sha": "069593b92b824a0803172c41153736bc0101d178bb24a3db69b02a866f9dede3",
+      "aux_files": [],
+      "sort": 1
+    },
+    {
+      "label": "喜爱",
+      "aliases": [],
+      "prompt_text": "どうしていつも、そんなに優しくしてくれるの？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/03_喜爱.wav",
+      "ref_sha": "77e06788c3512d41881cdca5e2bec491c10b63243d524d9e373454127251d52c",
+      "aux_files": [],
+      "sort": 2
+    },
+    {
+      "label": "温柔",
+      "aliases": [],
+      "prompt_text": "あ、先生。ほら、お仕事始めるよ。せっかく手伝ってあげようと思って待ってたんだから。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/04_温柔.wav",
+      "ref_sha": "e0283c8656643e63f5e41b2723a946ba7b1473a1351b97aa2ff46a9d1aeec8ea",
+      "aux_files": [],
+      "sort": 3
+    },
+    {
+      "label": "认真",
+      "aliases": [],
+      "prompt_text": "黒見セリカよ。言っとくけど私が一緒になる以上真面目にやってよね？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/05_认真.wav",
+      "ref_sha": "ad2813d576a68d286cab1f0c13ce85533f00b7cb4a0046b7e2288a797d59da52",
+      "aux_files": [],
+      "sort": 4
+    },
+    {
+      "label": "调皮",
+      "aliases": [],
+      "prompt_text": "やっぱ先生も遊びたいんだよね？言わなくても分かってるって！",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/06_调皮.wav",
+      "ref_sha": "ed2b9358e7b7a3c52b9806dc18fb5ca1dd9cab1edfde744b46fae867092dc250",
+      "aux_files": [],
+      "sort": 5
+    },
+    {
+      "label": "害羞",
+      "aliases": [],
+      "prompt_text": "な、なに、先生？そんなにじっと見て……ま、真面目に働いてるだけじゃん。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/07_害羞.wav",
+      "ref_sha": "ac067bd8044a52b9025924f040109e1bded3a66e80a66126d307795e8a41109b",
+      "aux_files": [],
+      "sort": 6
+    },
+    {
+      "label": "生气",
+      "aliases": [],
+      "prompt_text": "遅いよ、先生！どれだけ待たせる気なの？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/08_生气.wav",
+      "ref_sha": "2c712b7dbdf72ec565d82011241789551be7a68b487caabe84588cbbfe476d98",
+      "aux_files": [],
+      "sort": 7
+    },
+    {
+      "label": "撒娇",
+      "aliases": [],
+      "prompt_text": "今年一年、私は良い子だったかな…………せ、先生……どう？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/09_撒娇.wav",
+      "ref_sha": "97b95eb8940472e5087210a8b65cb3f833dda1e0be499c382c44f148e5980291",
+      "aux_files": [],
+      "sort": 8
+    },
+    {
+      "label": "惊讶",
+      "aliases": [],
+      "prompt_text": "え、そ、それってどういう意味！？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/10_惊讶.wav",
+      "ref_sha": "db581f46355e5cb1cfbdc8f189b803f06ab26f10aefa8cdb97638ca8d857b341",
+      "aux_files": [],
+      "sort": 9
+    },
+    {
+      "label": "慌张",
+      "aliases": [],
+      "prompt_text": "だ、大丈夫じゃないわ！誰かが見てたらどうするつもり！",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/11_慌张.wav",
+      "ref_sha": "a93c61cd76269aa658711960dc9af18d3e22b984970182349c5482fa48dfc408",
+      "aux_files": [],
+      "sort": 10
+    },
+    {
+      "label": "疑惑",
+      "aliases": [],
+      "prompt_text": "今待機中。何か用？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/12_疑惑.wav",
+      "ref_sha": "1a33b97b9e2e69abce6125cc183e52efd7a62473178ff72af00051ba4b6dc688",
+      "aux_files": [],
+      "sort": 11
+    },
+    {
+      "label": "担心",
+      "aliases": [],
+      "prompt_text": "……今日の私……どうだったかな？",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/13_担心.wav",
+      "ref_sha": "bac56c6b7d620580cea900c62ec45c569e462c853e4f66fde0958948a94bef55",
+      "aux_files": [],
+      "sort": 12
+    },
+    {
+      "label": "难过",
+      "aliases": [],
+      "prompt_text": "あ、そういえばその、約束破ってごめんなさい……。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/14_难过.wav",
+      "ref_sha": "761997cd040700ea3ac5ae0a9419d13850454d1e70b1ab35e86fe0f7cddef115",
+      "aux_files": [],
+      "sort": 13
+    },
+    {
+      "label": "哭",
+      "aliases": [],
+      "prompt_text": "私のせいだ…、ごめん。",
+      "speed": null,
+      "emo_vector": null,
+      "ref_file": "refs/15_哭.wav",
+      "ref_sha": "eeb641292c6479c7a624e22b6bd5d6bd8df27c7c6ad3ff4b0345d23a3c095d50",
+      "aux_files": [],
+      "sort": 14
+    }
+  ],
+  "gpt_file": "gemini_ja-e10.ckpt",
+  "gpt_sha": "33efecb19b7f4f7aec9e8af5b1eef731392e5b9c909a16c7ff8edb7e925de47c",
+  "sovits_file": "gemini_ja_e10_s120_l32.pth",
+  "sovits_sha": "18cc12b3dcc5952badd46aa0193de78c1c86955206a1c81a0b9b400e8fb9056e"
+}

@@ -64,6 +64,11 @@
 2. 第一次打开时弹窗会让你填 AnimaVN 目录；填完点「保存并打开」。插件会在 `127.0.0.1:5181`（`galgamePort`）拉起 AnimaVN，然后把 `debug.html?play=1` 嵌进弹窗。
 3. 拖动标题栏可以挪位置，右下角可以拉大；「刷新」重载游戏页面，「×」关闭弹窗（后台服务继续留着，下次秒开）。
 4. 模型连接、语音和存档在 AnimaVN 自己页面里配，数据在 `AnimaVN/AnimaBackend/data/`。插件卸载 / 重载时会收掉自己拉起的 AnimaVN 进程。
+5. 仓库 `assets/galgame/` 内附带完整 Galgame 素材包：
+   - **角色卡**（`assets/galgame/cards/`）：GPT娘、Gemini娘、DeepSeek娘、千问娘、Claude娘 5 张角色卡。
+   - **Anima 精绘立绘**（`assets/galgame/sprites/`）：5 位角色全套表情差分立绘。
+   - **AI 生图画风与角色预设**：见 [ai-image-preset.md](assets/galgame/ai-image-preset.md) 与 [ai-image-preset.json](assets/galgame/ai-image-preset.json)。
+   - **语音包**（`assets/galgame/voices/`）：仓库内含 5 套语音配置与参考音频（`Qwen_zh`、`DeepSeek_zh`、`GPT_zh`、`Gemini_ja`、`Claude_en`）；大型模型权重（`.ckpt` / `.pth`）请在 GitHub Releases 下载 `galgame-voice-models.zip` 并解压到仓库根目录覆盖即可。
 
 鸣潮助手的接口地址和请求格式参考了 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID) / [RoverSign](https://github.com/Loping151/RoverSign) 公开的调用方式，代码为独立实现。声骸评分是本插件自己的简化权重，不等同于上述项目的评分。
 
