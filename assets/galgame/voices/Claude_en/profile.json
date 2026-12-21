@@ -2,7 +2,7 @@
   "name": "Claude娘(英语)",
   "card_name": "Claude娘",
   "text_lang": "en",
-  "speed": 0.95,
+  "speed": 1.2,
   "params": {
     "temperature": 1.15,
     "top_k": 15,
