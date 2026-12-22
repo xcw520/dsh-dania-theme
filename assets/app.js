@@ -1829,10 +1829,20 @@
     '.gg-tip{font-size:12px;color:#ffd2e5;letter-spacing:.08em;line-height:1.7}',
     '.gg-root{width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(150,180,240,.22);background:rgba(10,14,30,.7);color:#fff;font:inherit;font-size:12px;outline:none;box-sizing:border-box}',
     '.gg-root:focus{border-color:rgba(255,143,190,.6)}',
-    '.gg-row{display:flex;gap:8px}',
+    '.gg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
     '.gg-row button{padding:7px 16px;border-radius:9px;border:1px solid rgba(255,143,190,.45);background:rgba(255,143,190,.1);color:#ffd2e5;font:inherit;font-size:12px;cursor:pointer}',
     '.gg-row button:hover{background:rgba(255,143,190,.2)}',
+    '.gg-row button:disabled{opacity:.55;cursor:default}',
+    '.gg-row .gg-deploy{background:linear-gradient(90deg,rgba(255,143,190,.32),rgba(176,140,255,.32));border-color:rgba(255,163,204,.65);color:#fff;font-weight:600}',
+    '.gg-row .gg-deploy:hover{background:linear-gradient(90deg,rgba(255,143,190,.46),rgba(176,140,255,.46))}',
     '.gg-msg{font-size:11px;color:#ff9d8a;min-height:16px;line-height:1.6;word-break:break-all}',
+    '.gg-msg.ok{color:#8ae6be}',
+    '.gg-prog{display:none;flex-direction:column;gap:6px;margin-top:4px}',
+    '.gg-prog.on{display:flex}',
+    '.gg-step{font-size:11.5px;color:#d6c8ff;display:flex;justify-content:space-between;gap:8px}',
+    '.gg-bar{height:6px;border-radius:999px;background:rgba(120,150,210,.16);overflow:hidden}',
+    '.gg-bar-in{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ff8fbe,#b59cff);transition:width .25s ease}',
+    '.gg-logs{margin:0;padding:10px 12px;border-radius:9px;border:1px solid rgba(150,180,240,.18);background:rgba(6,8,18,.82);color:#aebad6;font-family:Consolas,monospace;font-size:11px;line-height:1.5;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-all}',
   ].join('')
 
   function createGalgame(root, hooks) {
@@ -1845,9 +1855,13 @@
       '<button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
       '<div class="gg-body">' +
       '<div class="gg-load">正在打开 AnimaVN…</div>' +
-      '<div class="gg-set"><div class="gg-tip">还没配置 AnimaVN 目录。填上 AnimaVN 仓库的根目录（里面有 AnimaBackend 和 frontend）。</div>' +
-      '<input class="gg-root" type="text" spellcheck="false" autocomplete="off" placeholder="例如 F:\\dsh-downloads\\AnimaVN">' +
-      '<div class="gg-row"><button class="gg-save">保存并打开</button></div><div class="gg-msg"></div></div>' +
+      '<div class="gg-set"><div class="gg-tip">还没配置 AnimaVN 目录。可以直接点「一键下载并部署」自动拉取二开版 AnimaVN 并配置环境，或填写本地已有目录后点「保存并打开」。</div>' +
+      '<input class="gg-root" type="text" spellcheck="false" autocomplete="off" placeholder="安装目录，例如 C:\\Users\\...\\.dsh\\AnimaVN">' +
+      '<div class="gg-row"><button class="gg-deploy">一键下载并部署</button><button class="gg-save">保存并打开</button></div>' +
+      '<div class="gg-msg"></div>' +
+      '<div class="gg-prog"><div class="gg-step"><span class="gg-step-t"></span><span class="gg-step-p"></span></div>' +
+      '<div class="gg-bar"><div class="gg-bar-in"></div></div>' +
+      '<pre class="gg-logs"></pre></div></div>' +
       '<iframe class="gg-frame" title="达妮娅 Galgame" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>' +
       '</div>'
     root.appendChild(el)
@@ -1856,9 +1870,72 @@
     const rootInput = q('.gg-root')
     const msgEl = q('.gg-msg')
     const loadEl = q('.gg-load')
+    const deployBtn = q('.gg-deploy')
+    const saveBtn = q('.gg-save')
+    const progEl = q('.gg-prog')
+    const stepTextEl = q('.gg-step-t')
+    const stepPctEl = q('.gg-step-p')
+    const barInEl = q('.gg-bar-in')
+    const logsEl = q('.gg-logs')
     const isOn = () => el.classList.contains('on')
     let currentUrl = ''
     let booting = false
+    let deployTimer = null
+
+    function renderDeploy(d) {
+      if (!d || d.state === 'idle') {
+        progEl.classList.remove('on')
+        deployBtn.disabled = false
+        saveBtn.disabled = false
+        deployBtn.textContent = '一键下载并部署'
+        return
+      }
+      progEl.classList.add('on')
+      stepTextEl.textContent = d.step || ''
+      stepPctEl.textContent = (d.progress || 0) + '%'
+      barInEl.style.width = Math.max(0, Math.min(100, d.progress || 0)) + '%'
+      logsEl.textContent = Array.isArray(d.logs) ? d.logs.join('\n') : ''
+      logsEl.scrollTop = logsEl.scrollHeight
+      if (d.state === 'running') {
+        deployBtn.disabled = true
+        saveBtn.disabled = true
+        deployBtn.textContent = '正在部署…'
+        msgEl.textContent = '正在自动下载并配置环境（需本机已装 Git、Python 3.11+ 与 Node.js），请稍候…'
+        msgEl.className = 'gg-msg ok'
+      } else if (d.state === 'done') {
+        deployBtn.disabled = false
+        saveBtn.disabled = false
+        deployBtn.textContent = '一键下载并部署'
+        msgEl.textContent = '部署完成，正在启动…'
+        msgEl.className = 'gg-msg ok'
+      } else if (d.state === 'error') {
+        deployBtn.disabled = false
+        saveBtn.disabled = false
+        deployBtn.textContent = '重新一键部署'
+        msgEl.textContent = '部署失败：' + (d.error || '未知错误')
+        msgEl.className = 'gg-msg'
+      }
+    }
+    function stopDeployPoll() {
+      if (deployTimer) { clearInterval(deployTimer); deployTimer = null }
+    }
+    function startDeployPoll() {
+      stopDeployPoll()
+      deployTimer = setInterval(async () => {
+        try {
+          const r = await fetch(BASE + '/api/galgame/deploy/status', { credentials: 'same-origin' }).then((x) => x.json())
+          const d = r && r.deploy
+          renderDeploy(d)
+          if (d && d.state === 'done') {
+            stopDeployPoll()
+            if (d.root) rootInput.value = d.root
+            start()
+          } else if (d && d.state !== 'running') {
+            stopDeployPoll()
+          }
+        } catch {}
+      }, 1000)
+    }
 
     // Hiding an iframe with CSS does not change its document.visibilityState.
     function syncGameVisibility() {
@@ -1880,13 +1957,19 @@
         const res = await syncGameModel()
         const data = await res.json().catch(() => null)
         if (!data || !data.ok) {
-          if (data && data.code === 'unconfigured') {
+          if (data && (data.code === 'unconfigured' || data.code === 'incomplete')) {
             try {
               const st = await fetch(BASE + '/api/galgame/status', { credentials: 'same-origin' }).then((r) => r.json())
-              rootInput.value = (st && st.root) || ''
+              rootInput.value = (st && (st.root || st.defaultRoot)) || ''
+              if (st && st.deploy && st.deploy.state === 'running') {
+                renderDeploy(st.deploy)
+                startDeployPoll()
+              }
             } catch {}
-            msgEl.textContent = (data && data.error) || '还没配置 AnimaVN 目录'
-            msgEl.className = 'gg-msg'
+            if (!deployTimer) {
+              msgEl.textContent = (data && data.error) || '还没配置 AnimaVN 目录'
+              msgEl.className = 'gg-msg'
+            }
             el.classList.add('needcfg')
           } else {
             loadEl.textContent = '没启动起来：' + ((data && data.error) || '未知错误')
@@ -1932,6 +2015,7 @@
     }
     function close() {
       clearInterval(modelTimer)
+      stopDeployPoll()
       el.classList.remove('on')
       el.setAttribute('aria-hidden', 'true')
       syncGameVisibility()
@@ -1983,6 +2067,30 @@
       }
       clearBtn.disabled = false
       clearTimer = setTimeout(() => { clearBtn.textContent = '清缓存' }, 2000)
+    })
+    deployBtn.addEventListener('click', async () => {
+      if (deployBtn.disabled) return
+      const rootPath = rootInput.value.trim()
+      deployBtn.disabled = true
+      saveBtn.disabled = true
+      deployBtn.textContent = '正在启动部署…'
+      try {
+        const res = await fetch(BASE + '/api/galgame/deploy', {
+          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ root: rootPath }),
+        })
+        const data = await res.json().catch(() => null)
+        if (!data || !data.ok) throw new Error((data && data.error) || '启动部署失败')
+        if (data.deploy && data.deploy.root) rootInput.value = data.deploy.root
+        renderDeploy(data.deploy)
+        startDeployPoll()
+      } catch (err) {
+        deployBtn.disabled = false
+        saveBtn.disabled = false
+        deployBtn.textContent = '一键下载并部署'
+        msgEl.textContent = String((err && err.message) || err)
+        msgEl.className = 'gg-msg'
+      }
     })
     q('.gg-save').addEventListener('click', async () => {
       const rootPath = rootInput.value.trim()

@@ -14,7 +14,7 @@
 - **悬浮球**：可切换成系统级置顶悬浮球（独立窗口，浮在所有程序上面），右键菜单可打开 DSH、迷你播放器、退出等。
 - **唱片机**：自带《坠入虚无》《直到下次再见》两首角色曲，可播放本地曲目，也能搜索 B 站、试听后下载。
 - **拉海洛方块**：控制面板「系统」分组里的俄罗斯方块小游戏，弹窗形式，可拖动，记录最高分。
-- **达妮娅 Galgame**：控制面板「系统」分组、拉海洛方块下面的「达妮娅 Galgame」入口。弹窗（不是全屏，可拖动、可拉大）里嵌入 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开的视觉小说 —— 和达妮娅实时对话、立绘表情随台词切换、背景 / BGM / 存档都走 AnimaVN。第一次用时在弹出的窗口里填 AnimaVN 目录即可。
+- **达妮娅 Galgame**：控制面板「系统」分组、拉海洛方块下面的「达妮娅 Galgame」入口。弹窗（不是全屏，可拖动、可拉大）里嵌入基于 [JayziLi/AnimaVN](https://github.com/JayziLi/AnimaVN) 二开的视觉小说 [xcw520/AnimaVN](https://github.com/xcw520/AnimaVN) —— 首次打开可直接点「一键下载并部署」自动拉取二开源码并配置环境，也支持手动指定已有目录。
 - **鸣潮助手**：控制面板「鸣潮」分组，点「鸣潮助手」打开可拖动的弹窗，分四页：
   - **今日**：结晶波片、结晶单质、活跃度、周本、周度游历、电台、深塔 / 海墟进度，加上游戏签到和库街区社区签到。可以开机自动签到。需要登录库街区（手机验证码或 token）。
   - **日历**：当期角色 / 武器卡池（官方立绘和图标）、版本活动甘特图、深塔 / 海墟换期。数据来自库街区 wiki，不需要登录。
@@ -60,8 +60,11 @@
 
 ### AnimaVN 版（「达妮娅 Galgame」）
 
-1. 准备一份 [AnimaVN](https://github.com/JayziLi/AnimaVN) 二开目录：装好 `AnimaBackend/.venv`，构建过 `frontend/dist`（构建时把 `VITE_API_BASE_URL` 设成空串走同源）。
-2. 第一次打开时弹窗会让你填 AnimaVN 目录；填完点「保存并打开」。插件会在 `127.0.0.1:5181`（`galgamePort`）拉起 AnimaVN，然后把 `debug.html?play=1` 嵌进弹窗。
+1. **一键下载并部署（推荐）**：第一次打开「达妮娅 Galgame」弹窗时，默认会填好安装目录（`%USERPROFILE%\.dsh\AnimaVN`，可自行修改），直接点 **「一键下载并部署」** 即可自动完成：
+   - 克隆二开仓库 [xcw520/AnimaVN](https://github.com/xcw520/AnimaVN)（基于 [JayziLi/AnimaVN](https://github.com/JayziLi/AnimaVN) 二开，包含 DSH 模型后端接入、Breeze 语音、中文防幻觉守卫与界面优化）
+   - 创建 `AnimaBackend/.venv` 并安装后端依赖（需本机已安装 Git、Python 3.11+、Node.js）
+   - 构建 `frontend/dist`（同源模式 `VITE_API_BASE_URL=""`）并自动启动游戏
+2. **手动配置**：如果本地已有部署好的 AnimaVN 目录，直接填入路径点「保存并打开」。插件会在 `127.0.0.1:5181`（`galgamePort`）拉起 AnimaVN，然后把 `debug.html?play=1` 嵌进弹窗。
 3. 拖动标题栏可以挪位置，右下角可以拉大；「刷新」重载游戏页面，「×」关闭弹窗（后台服务继续留着，下次秒开）。
 4. 模型连接、语音和存档在 AnimaVN 自己页面里配，数据在 `AnimaVN/AnimaBackend/data/`。插件卸载 / 重载时会收掉自己拉起的 AnimaVN 进程。
 5. 仓库 `assets/galgame/` 内附带完整 Galgame 素材包：
