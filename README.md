@@ -73,6 +73,8 @@
    - **AI 生图画风与角色预设**：见 [ai-image-preset.md](assets/galgame/ai-image-preset.md) 与 [ai-image-preset.json](assets/galgame/ai-image-preset.json)。
    - **语音包**（`assets/galgame/voices/`）：仓库内含 5 套语音配置与参考音频（`Qwen_zh`、`DeepSeek_zh`、`GPT_zh`、`Gemini_ja`、`Claude_en`）；大型模型权重（`.ckpt` / `.pth`）请在 GitHub Releases 下载 `galgame-voice-models.zip` 并解压到仓库根目录覆盖即可。
 
+> **Windows / PowerShell 手动构建前端时注意**：Galgame 的页面和 API 同跑在 `127.0.0.1:5181`，`frontend/dist` 必须按同源方式构建，否则页面会去请求默认的 `8000` 端口，出现「库里还没有角色卡」等接口失败。不要在 PowerShell 里用 `$env:VITE_API_BASE_URL=""`——它等于删除这个环境变量。请改用 `AnimaVN/frontend/.env.local`，写入一行 `VITE_API_BASE_URL=`（等号后留空），再执行 `npm install`、`npm run build`。`.env.local` 已被 `.gitignore` 忽略，不会被 `git pull` 覆盖。用插件的「一键下载并部署」或已有该文件的环境无需额外处理。
+
 鸣潮助手的接口地址和请求格式参考了 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID) / [RoverSign](https://github.com/Loping151/RoverSign) 公开的调用方式，代码为独立实现。声骸评分是本插件自己的简化权重，不等同于上述项目的评分。
 
 ## 模型鉴别怎么用
