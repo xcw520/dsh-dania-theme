@@ -3173,7 +3173,7 @@
       if (!a.logged || a.invalid) {
         // 浏览器登录页要访问 DSH 本机端口，可能被 Host 鉴权拦成 401；这里再给一个不依赖浏览器的 token 登录入口
         const tkbox = tokenBox ? '<div class="tkbox">' +
-          '<input class="w-in tk-token" placeholder="粘贴库街区 token" value="' + h(tokenDraft.token) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<input class="w-in tk-token" type="password" placeholder="粘贴库街区 token" value="' + h(tokenDraft.token) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
           '<input class="w-in tk-did" placeholder="did（设备 ID，可留空）" value="' + h(tokenDraft.did) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
           '<button class="btn big" data-do="token-login"' + (tokenBusy ? ' disabled' : '') + '>' + (tokenBusy ? '验证中…' : '用 token 登录') + '</button>' +
           '<div class="tkhint">token 只保存在本机 .dsh 目录，不会上传到别处；用 token 登录不会让手机上的库街区掉线。</div>' +
@@ -3326,9 +3326,9 @@
     function viewMatrixBattle(d) {
       if (!d.unlocked) return '<div class="card"><div class="empty">终焉矩阵还没解锁。</div></div>'
       const roleMap = d.roleMap || {}
-      const left = d.seasonEnd ? d.seasonEnd - Date.now() : 0
+      const left = d.seasonEnd > 0 ? d.seasonEnd : 0
       const prog = d.bossCount ? d.passBoss + ' / ' + d.bossCount : (d.round ? '第 ' + d.round + ' 轮' : '—')
-      const top = '<div class="card"><div class="ct">奇点扩张' + (d.cycle ? ' · 第 ' + d.cycle + ' 期' : '') + '<span>' + (left > 0 ? '还剩 ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>' +
+      const top = '<div class="card"><div class="ct">奇点扩张<span>' + (left > 0 ? '还剩 ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>' +
         '<div class="bt-mtop"><div class="bt-sum"><small>累计积分</small><b class="mt ' + matrixTier(d.score) + '">' + d.score + '</b></div>' +
         '<div class="bt-mprog"><small>挑战进度</small><b>' + h(prog) + '</b></div></div></div>'
       if (!d.teams.length) return top + '<div class="card"><div class="empty">本期还没有挑战记录</div></div>'
