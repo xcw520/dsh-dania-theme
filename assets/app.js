@@ -2204,6 +2204,15 @@
     '.ww-acct img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
     '.ww-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:4px}',
     '.ww-x:hover{color:#ffd2e5}',
+    // 弹窗拉伸把手：左右边缘 / 下边缘 / 右下角（右下角带握把），拖完尺寸记进 prefs.wuwaSize
+    '.ww .ww-rz{position:absolute;z-index:5;touch-action:none}',
+    '.ww .ww-rz-r{right:0;top:44px;bottom:14px;width:8px;cursor:ew-resize}',
+    '.ww .ww-rz-l{left:0;top:44px;bottom:14px;width:8px;cursor:ew-resize}',
+    '.ww .ww-rz-b{left:14px;right:14px;bottom:0;height:8px;cursor:ns-resize}',
+    '.ww .ww-rz-br{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}',
+    '.ww .ww-rz-br::after{content:"";position:absolute;right:4px;bottom:4px;width:7px;height:7px;border-right:1.5px solid rgba(255,143,190,.5);border-bottom:1.5px solid rgba(255,143,190,.5);border-bottom-right-radius:3px}',
+    '.ww .ww-rz-br:hover::after{border-color:#ffb3d4}',
+    '.ww.ww-rzing{user-select:none}',
     '.ww-tabs{position:relative;display:flex;gap:4px;padding:3px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(150,180,240,.14);margin-bottom:12px;flex:none}',
     '.ww-tabs button{flex:1;border:0;background:transparent;color:#e8aac8;font-family:inherit;font-size:11.5px;letter-spacing:.12em;padding:6px 0;border-radius:7px;cursor:pointer}',
     '.ww-tabs button[data-sel="1"]{background:linear-gradient(180deg,rgba(255,143,190,.22),rgba(255,143,190,.1));color:#ffd2e5;box-shadow:inset 0 0 0 1px rgba(255,143,190,.5)}',
@@ -2312,6 +2321,11 @@
     '.ww .gold .wai{font-size:9px;color:#ff9d8a;border:1px solid rgba(255,157,138,.5);border-radius:5px;padding:0 3px}',
     '.ww .imp{display:flex;gap:6px;flex-wrap:wrap}',
     '.ww .linkrow{display:none;gap:6px;margin-top:8px}.ww .linkrow.on{display:flex}.ww .linkrow input{flex:1}',
+    // token 登录
+    '.ww .tkbox{display:flex;flex-direction:column;gap:6px;margin:10px auto 0;max-width:300px;text-align:left}',
+    '.ww .tkbox input.w-in{box-sizing:border-box;width:100%;padding:6px 9px}',
+    '.ww .tkbox .btn{align-self:stretch;padding:7px 12px;font-size:12px}',
+    '.ww .tkbox .tkhint{font-size:10px;line-height:1.6;color:#8e7f9d}',
     // 声骸
     '.ww .drop{border:1.5px dashed rgba(255,143,190,.45);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;',
     'background:repeating-linear-gradient(135deg,rgba(255,143,190,.04) 0 8px,transparent 8px 16px)}',
@@ -2355,6 +2369,58 @@
     '.ww .five div.none{border-style:dashed;color:#5e5870}',
     '.ww .five .rm{position:absolute;right:2px;top:0;border:0;background:transparent;color:#8e7f9d;cursor:pointer;font-size:11px;padding:0 3px}',
     '.ww .five .rm:hover{color:#ffd2e5}',
+    // 战绩详情 + 终焉矩阵分数品质（灰 / 蓝 / 紫 / 金 / 红 / 彩色，区间前闭后开）
+    '.ww .task.go{cursor:pointer}',
+    '.ww .task.go:hover{border-color:rgba(255,143,190,.55);background:rgba(255,143,190,.08)}',
+    '.ww .bt-go{font-style:normal;color:#8e7f9d;margin-left:3px;font-size:11px}',
+    '.ww .mt{font-weight:600;font-variant-numeric:tabular-nums}',
+    '.ww .mt-t0{color:#9aa3b8}',
+    '.ww .mt-t1{color:#5fb4ff}',
+    '.ww .mt-t2{color:#c08cff}',
+    '.ww .mt-t3{color:#ffd166}',
+    '.ww .mt-t4{color:#ff6b6b}',
+    '.ww .mt-t5{background:linear-gradient(90deg,#ff7ab8,#ffd166,#7fe0b0,#6fc3ff,#c08cff,#ff7ab8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ww-prism 3.2s linear infinite;filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}',
+    '@keyframes ww-prism{to{background-position:300% 0}}',
+    '.ww .bt-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
+    '.ww .bt-name{flex:1;min-width:0;font-size:13px;color:#fff;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .bt-name small{display:block;font-size:9.5px;color:#d99bbb;letter-spacing:.12em;font-weight:400;margin-top:2px}',
+    '.ww .bt-tower + .bt-tower{margin-top:10px}',
+    '.ww .bt-tt{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#fff;padding:6px 9px;border-radius:8px;background:rgba(255,143,190,.08);border:1px solid rgba(255,143,190,.22);margin-bottom:5px}',
+    '.ww .bt-tt b{font-weight:500;letter-spacing:.08em}',
+    '.ww .bt-tt span{font-size:11px;color:#ffd166;font-variant-numeric:tabular-nums}',
+    '.ww .bt-floor,.ww .bt-half,.ww .bt-mteam{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:rgba(10,14,30,.55);border:1px solid rgba(150,180,240,.12);min-height:34px}',
+    '.ww .bt-floor + .bt-floor,.ww .bt-half + .bt-half,.ww .bt-mteam + .bt-mteam{margin-top:4px}',
+    '.ww .bt-fl{width:38px;flex:none;font-size:11px;color:#e9eefc}',
+    '.ww .bt-stars{display:flex;gap:2px;font-size:12px;flex:1;min-width:0}',
+    '.ww .bt-stars i{font-style:normal;color:#ffd166;text-shadow:0 0 6px rgba(255,209,102,.5)}',
+    '.ww .bt-stars i.off{color:rgba(150,180,240,.22);text-shadow:none}',
+    '.ww .bt-avs{display:flex;gap:3px;flex:none}',
+    '.ww .bt-av{position:relative;width:30px;height:30px;border-radius:7px;overflow:hidden;flex:none;background:linear-gradient(160deg,rgba(198,164,255,.3),rgba(10,14,30,.7));border:1px solid rgba(198,164,255,.35)}',
+    '.ww .bt-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.ww .bt-av em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:8px;line-height:11px;text-align:center;background:rgba(6,8,20,.72);color:#ffd2e5}',
+    '.ww .bt-ch + .bt-ch{margin-top:8px}',
+    '.ww .bt-chh{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:linear-gradient(90deg,rgba(255,143,190,.14),rgba(10,14,30,.4));border:1px solid rgba(255,143,190,.28);margin-bottom:6px}',
+    '.ww .bt-rank{font-size:22px;font-weight:800;font-style:italic;background:linear-gradient(180deg,#fff3c4,#ffd166 60%,#ff9d5c);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none;line-height:1}',
+    '.ww .bt-chname{flex:1;min-width:0;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .bt-chname small{display:block;font-size:9.5px;color:#d99bbb;margin-top:2px}',
+    '.ww .bt-hn{width:44px;flex:none;font-size:11px;color:#e9eefc;line-height:1.35}',
+    '.ww .bt-hn b{display:block;font-weight:500}',
+    '.ww .bt-hn small{font-size:10px;color:#ffb3d4;font-variant-numeric:tabular-nums}',
+    '.ww .bt-half .bt-avs{flex:1}',
+    '.ww .bt-buff{width:26px;height:26px;flex:none;border-radius:6px;border:1px solid rgba(198,164,255,.4);background:rgba(198,164,255,.12);overflow:hidden;display:grid;place-items:center;font-size:10px;color:#d9c6ff}',
+    '.ww .bt-buff img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.ww .bt-buff.q3{border-color:rgba(198,164,255,.65)}',
+    '.ww .bt-buff.q4{border-color:rgba(255,209,102,.7);box-shadow:0 0 8px rgba(255,209,102,.25)}',
+    '.ww .bt-mtop{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}',
+    '.ww .bt-sum small,.ww .bt-mprog small{display:block;font-size:9.5px;letter-spacing:.16em;color:#d99bbb}',
+    '.ww .bt-sum b{font-size:24px;font-weight:700;line-height:1.2}',
+    '.ww .bt-mprog{text-align:right}',
+    '.ww .bt-mprog b{font-size:16px;color:#ffb3d4;font-weight:600;font-variant-numeric:tabular-nums}',
+    '.ww .bt-midx{width:18px;flex:none;font-size:10px;color:#8e7f9d;font-variant-numeric:tabular-nums}',
+    '.ww .bt-mbuff{flex:1;min-width:0;font-size:10px;color:#cfd8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ww .bt-mmeta{flex:none;text-align:right;font-size:9.5px;color:#9fb0cf;line-height:1.35}',
+    '.ww .bt-mmeta b{display:block;font-size:10.5px;color:#e9eefc;font-weight:500}',
+    '.ww .bt-mscore{flex:none;width:54px;text-align:right;font-size:12px;color:#ffb3d4;font-weight:600;font-variant-numeric:tabular-nums}',
   ].join('')
   // 模型鉴别弹窗：沿用「鸣潮助手」的外框（.ww），内容换成检测流程
   function createVerify(shadow) {
@@ -2704,6 +2770,16 @@
     let queue = []
     let queueTimer = 0
     let msgs = { today: '', gacha: '', echo: '', cal: '' }
+    // token 登录：输入区是否展开、是否正在验证、输入内容（跨重绘保留，轮询重绘不会把已输入的内容冲掉）
+    let tokenBox = false
+    let tokenBusy = false
+    let tokenDraft = { token: '', did: '' }
+    // 战绩详情：点「日常与周本」里的深塔 / 海墟 / 矩阵进入，battle 为当前打开的类型
+    let battle = null
+    let battleBusy = ''
+    let battleSeq = 0
+    let battleErr = ''
+    let battleData = { tower: null, slash: null, matrix: null }
 
     function fmtLeft(ms) {
       if (!(ms > 0)) return '已结束'
@@ -2760,6 +2836,7 @@
       '<div class="ww-tabs"><button data-t="today">今日</button><button data-t="cal">日历</button><button data-t="gacha">唤取</button><button data-t="echo">声骸</button></div>',
       '<div class="ww-body"></div>',
       '<input class="ww-json" type="file" accept=".json,application/json" hidden>',
+      '<i class="ww-rz ww-rz-r" data-rz="r"></i><i class="ww-rz ww-rz-l" data-rz="l"></i><i class="ww-rz ww-rz-b" data-rz="b"></i><i class="ww-rz ww-rz-br" data-rz="br" title="拖动调整大小"></i>',
     ].join('')
     shadow.appendChild(el)
     const body = el.querySelector('.ww-body')
@@ -2792,17 +2869,108 @@
       } catch {}
       return T
     }
+    // 弹窗上下至少各留 120px；窗口太矮时先保证弹窗至少 240px 高
+    const GAP = 120
+    // ---- 拉伸：右 / 左 / 下边缘和右下角可拖，尺寸记进 prefs.wuwaSize；null = 默认 452 宽、自适应高 ----
+    const MIN_W = 320
+    const MIN_H = 200
+    let size = null
+    let sizeLoaded = false
+    function normSize(v) {
+      if (!v || typeof v !== 'object') return null
+      const w = Math.round(Number(v.w))
+      const h = Math.round(Number(v.h))
+      if (!(w > 0) || !(h > 0)) return null
+      return { w: Math.max(MIN_W, Math.min(1600, w)), h: Math.max(MIN_H, Math.min(1400, h)) }
+    }
+    function effSize() {
+      if (!size) return null
+      return {
+        w: Math.min(size.w, Math.max(MIN_W, window.innerWidth - 24)),
+        // 顶部至少留出标题栏 48px，底部留 8px，避免窗口变矮时底边被顶出视口
+        h: Math.min(size.h, Math.max(MIN_H, window.innerHeight - 56)),
+      }
+    }
+    function applySize() {
+      const s = effSize()
+      if (!s) { el.style.width = ''; el.style.height = ''; return }
+      el.style.width = Math.round(s.w) + 'px'
+      el.style.height = Math.round(s.h) + 'px'
+      el.style.maxHeight = 'none'
+    }
+    function loadSize() {
+      if (sizeLoaded) return
+      sizeLoaded = true
+      size = normSize(hooks && hooks.getSize ? hooks.getSize() : null)
+      applySize()
+    }
+    function saveSize() {
+      if (!size) return
+      try { if (hooks && hooks.saveSize) hooks.saveSize({ w: size.w, h: size.h }) } catch {}
+    }
+    for (const hz of el.querySelectorAll('.ww-rz')) {
+      hz.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return
+        e.preventDefault()
+        e.stopPropagation()
+        loadSize()
+        const dir = hz.dataset.rz || ''
+        const r = el.getBoundingClientRect()
+        const start = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top }
+        const right = start.left + start.w
+        try { hz.setPointerCapture(e.pointerId) } catch {}
+        let cur = { w: start.w, h: start.h, left: start.left }
+        const move = (ev) => {
+          const dx = ev.clientX - start.x
+          const dy = ev.clientY - start.y
+          let w = start.w
+          let h = start.h
+          let left = start.left
+          if (dir === 'r' || dir === 'br') w = Math.max(MIN_W, Math.min(window.innerWidth - start.left - 8, start.w + dx))
+          if (dir === 'l') {
+            left = Math.max(8, Math.min(right - MIN_W, start.left + dx))
+            w = right - left
+          }
+          if (dir === 'b' || dir === 'br') h = Math.max(MIN_H, Math.min(window.innerHeight - start.top - 8, start.h + dy))
+          cur = { w, h, left }
+          size = { w: Math.round(w), h: Math.round(h) }
+          el.dataset.moved = '1'
+          if (dir === 'l') el.style.left = Math.round(left) + 'px'
+          applySize()
+        }
+        const up = () => {
+          hz.removeEventListener('pointermove', move)
+          hz.removeEventListener('pointerup', up)
+          hz.removeEventListener('pointercancel', up)
+          el.classList.remove('ww-rzing')
+          size = normSize(cur) || size
+          applySize()
+          saveSize()
+        }
+        el.classList.add('ww-rzing')
+        hz.addEventListener('pointermove', move)
+        hz.addEventListener('pointerup', up)
+        hz.addEventListener('pointercancel', up)
+      })
+    }
     function placeAt(x, y) {
       const w = el.offsetWidth || 452
       const keep = 120
-      const left = Math.max(keep - w, Math.min(window.innerWidth - keep, x))
-      const top = Math.max(titleBarBottom(), Math.min(window.innerHeight - 60, y))
+      const minTop = titleBarBottom()
+      const s = effSize()
+      // 拉伸过的弹窗尽量整块留在窗口里；默认尺寸保持原来的松手范围（至少留 120px 可见）
+      const left = s ? Math.max(8, Math.min(window.innerWidth - w - 8, x)) : Math.max(keep - w, Math.min(window.innerWidth - keep, x))
+      // 拉伸过（固定高度）时别让底边被拖出窗口；默认自适应高度保持原来的范围
+      const topMax = s ? Math.max(minTop, window.innerHeight - Math.min(s.h, window.innerHeight - minTop) - 8) : window.innerHeight - 60
+      const top = Math.max(minTop, Math.min(topMax, y))
       el.style.left = Math.round(left) + 'px'
       el.style.top = Math.round(top) + 'px'
       el.style.transform = 'none'
-      el.style.maxHeight = Math.max(240, window.innerHeight - top - GAP) + 'px'
+      if (s) el.style.maxHeight = 'none'
+      else el.style.maxHeight = Math.max(240, window.innerHeight - top - GAP) + 'px'
     }
     window.addEventListener('resize', () => {
+      applySize()
       if (!el.dataset.moved) { placeDefault(); return }
       placeAt(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0)
     })
@@ -2816,22 +2984,26 @@
     for (const b of el.querySelectorAll('.ww-tabs button')) b.addEventListener('click', () => switchTab(b.dataset.t))
 
     function isOpen() { return el.classList.contains('on') }
-    // 弹窗上下至少各留 120px；窗口太矮时先保证弹窗至少 240px 高
-    const GAP = 120
     function placeDefault() {
       const H = window.innerHeight
-      const T = Math.max(titleBarBottom() + 8, Math.min(GAP, Math.max(8, (H - 240) / 2)))
-      const w = Math.min(452, window.innerWidth - 24)
+      const s = effSize()
+      const w = s ? s.w : Math.min(452, window.innerWidth - 24)
+      let T = Math.max(titleBarBottom() + 8, Math.min(GAP, Math.max(8, (H - 240) / 2)))
+      if (s) T = Math.max(titleBarBottom() + 8, Math.min(T, H - s.h - 8))
       el.style.left = Math.round((window.innerWidth - w) / 2) + 'px'
       el.style.top = Math.round(T) + 'px'
       el.style.transform = 'none'
-      el.style.maxHeight = Math.max(240, H - T - GAP) + 'px'
+      if (s) el.style.maxHeight = 'none'
+      else el.style.maxHeight = Math.max(240, H - T - GAP) + 'px'
     }
     function open(t) {
+      loadSize()
       const first = !isOpen()
       if (first && !el.dataset.moved) placeDefault()
       el.classList.add('on')
       el.setAttribute('aria-hidden', 'false')
+      battle = null
+      battleErr = ''
       switchTab(t || tab)
       if (first && !t) speak('ww-open', '', { ms: 4200 })
       setTimeout(() => { try { el.focus({ preventScroll: true }) } catch {} }, 0)
@@ -2842,6 +3014,8 @@
     }
     function switchTab(t) {
       tab = t
+      battle = null
+      battleErr = ''
       for (const b of el.querySelectorAll('.ww-tabs button')) b.dataset.sel = b.dataset.t === t ? '1' : '0'
       render()
       if (t === 'today') refreshState(true)
@@ -2862,8 +3036,15 @@
     }
     async function onLoggedIn() {
       clearInterval(loginPoll)
+      tokenBox = false
+      tokenDraft = { token: '', did: '' }
+      battle = null
+      battleErr = ''
+      battleData = { tower: null, slash: null, matrix: null }
       msgs.today = '登录成功'
       await refreshState(true, true)
+      // 后台轮询刚好在跑时 refreshState 会被 stateBusy 挡掉，稍等再拉一次，避免面板停在登录卡片上
+      if (!(st && st.account && st.account.logged)) { await new Promise((res) => setTimeout(res, 500)); await refreshState(true, true) }
       if (!isOpen()) open('today'); else render()
     }
     async function openLogin() {
@@ -2908,7 +3089,7 @@
         lastSeq = Math.max(lastSeq, n.seq || 0)
         pumpQueue()
         paintMini()
-        if (isOpen() && tab === 'today') render()
+        if (isOpen() && tab === 'today' && !tokenBox) render()
       } catch {} finally { stateBusy = false }
     }
     // 库街区给的体力是快照：cur 与 refresh 同一时刻生成，可能几小时不更新。
@@ -2980,7 +3161,7 @@
       const a = st && st.account
       who.innerHTML = a && a.logged ? '<img src="' + AVATAR + '" alt="">' + h(a.roleName + (a.level ? ' · Lv.' + a.level : '')) : (tab === 'cal' ? '数据来自库街区 wiki' : '')
       const scroll = body.scrollTop
-      if (tab === 'today') body.innerHTML = viewToday()
+      if (tab === 'today') body.innerHTML = battle ? viewBattle() : viewToday()
       else if (tab === 'cal') body.innerHTML = viewCal()
       else if (tab === 'gacha') body.innerHTML = viewGacha()
       else body.innerHTML = viewEcho()
@@ -2990,10 +3171,19 @@
       if (!st) return '<div class="empty">正在读取…</div>'
       const a = st.account
       if (!a.logged || a.invalid) {
+        // 浏览器登录页要访问 DSH 本机端口，可能被 Host 鉴权拦成 401；这里再给一个不依赖浏览器的 token 登录入口
+        const tkbox = tokenBox ? '<div class="tkbox">' +
+          '<input class="w-in tk-token" type="password" placeholder="粘贴库街区 token" value="' + h(tokenDraft.token) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<input class="w-in tk-did" placeholder="did（设备 ID，可留空）" value="' + h(tokenDraft.did) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<button class="btn big" data-do="token-login"' + (tokenBusy ? ' disabled' : '') + '>' + (tokenBusy ? '验证中…' : '用 token 登录') + '</button>' +
+          '<div class="tkhint">token 只保存在本机 .dsh 目录，不会上传到别处；用 token 登录不会让手机上的库街区掉线。</div>' +
+          '</div>' : ''
         return '<div class="card"><div class="ct">库街区账号</div><div class="empty">' +
           (a.invalid ? '登录已经过期了，重新登录一下吧。' : '登录库街区以后，可以看体力、日常、周本，还能每天自动签到。') +
-          '<br><button class="btn big" data-do="login" style="margin-top:10px">登录库街区</button></div>' + msgLine('today') + '</div>' +
-          say('登录页会在浏览器里打开，填好手机号和验证码就行，剩下的交给我。')
+          '<br><button class="btn big" data-do="login" style="margin-top:10px">登录库街区</button>' +
+          '<button class="btn big ghost" data-do="token-toggle" style="margin-top:10px;margin-left:6px">' + (tokenBox ? '收起 token 登录' : '用 token 登录') + '</button>' +
+          tkbox + '</div>' + msgLine('today') + '</div>' +
+          say('登录页会在浏览器里打开，填好手机号和验证码就行；浏览器打不开的话，也可以点「用 token 登录」。')
       }
       const d = st.daily
       if (!d) {
@@ -3017,13 +3207,22 @@
       }
       task('weekly', d.weekly, '周本挑战')
       task('frame', d.frame, '周度游历')
-      task('rouge', d.rouge && d.rouge.total ? d.rouge : null, '千道门扉')
-      if (d.battlePass) tasks.push('<div class="task"><span>先约电台</span><span class="n">Lv.' + d.battlePass.level + (d.battlePass.exp && d.battlePass.exp.total ? ' · ' + d.battlePass.exp.cur + '/' + d.battlePass.exp.total : '') + '</span></div>')
+      // 千道门扉已移除，这个位置换成终焉矩阵的分数（接口 total 为 0，不是进度条，只显示分数）
+      if (d.matrix) {
+        const left = d.matrix.refresh ? d.matrix.refresh - Date.now() : 0
+        // 总分按品质档位着色：10000 以下灰、1 万蓝、2.5 万紫、5.8 万金、10 万红、15 万以上彩色
+        tasks.push('<div class="task go" data-do="battle" data-k="matrix"><span title="' + h(d.matrix.name || '终焉矩阵') + '">终焉矩阵<i class="bt-go">›</i></span><span class="n"><b class="mt ' + matrixTier(d.matrix.cur) + '">' + d.matrix.cur + '</b>' + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
+      }
+      if (d.battlePass) {
+        // 先约电台满级 70 级，和别的周常一样显示「已完成」
+        const bpDone = d.battlePass.level >= 70
+        tasks.push('<div class="task' + (bpDone ? ' done' : '') + '"><span>先约电台</span><span class="n">' + (bpDone ? '已完成' : 'Lv.' + d.battlePass.level + (d.battlePass.exp && d.battlePass.exp.total ? ' · ' + d.battlePass.exp.cur + '/' + d.battlePass.exp.total : '')) + '</span></div>')
+      }
       for (const [key, label] of [['tower', '逆境深塔'], ['slash', '冥歌海墟']]) {
         const x = d[key]
         if (!x) continue
         const left = x.refresh ? x.refresh - Date.now() : 0
-        tasks.push('<div class="task' + (x.total && x.cur >= x.total ? ' done' : '') + '"><span>' + label + '</span><span class="n">' + x.cur + '/' + x.total + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
+        tasks.push('<div class="task go' + (x.total && x.cur >= x.total ? ' done' : '') + '" data-do="battle" data-k="' + key + '"><span>' + label + '<i class="bt-go">›</i></span><span class="n">' + x.cur + '/' + x.total + (left > 0 ? ' · ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>')
       }
       const resetLeft = (() => { const t = new Date(); const day = t.getDay(); const add = ((8 - day) % 7) || 7; const r = new Date(t); r.setDate(t.getDate() + (day === 1 && t.getHours() < 4 ? 0 : add)); r.setHours(4, 0, 0, 0); return r.getTime() - Date.now() })()
       // 库街区给的是快照时，「刷新于」只是本地拉取时间，会让人以为数据是新的；把快照时间一起标出来
@@ -3034,6 +3233,113 @@
         viewSign() + msgLine('today') +
         '<div class="w-foot"><span>' + h((a.serverName ? a.serverName + ' · ' : '') + (a.roleId || '')) + '</span><a class="btn ghost" data-do="logout">退出登录</a></div>' +
         say(d.liveness && d.liveness.cur < d.liveness.total ? WUWA_LINES['ww-daily1'].text : WUWA_LINES['ww-daily2'].text)
+    }
+    // ---- 战绩详情：深塔 / 海墟 / 矩阵 ----
+    const NUM_CN = ['一', '二', '三', '四', '五', '六']
+    const CHAIN_CN = ['零', '一', '二', '三', '四', '五', '六']
+    function floorName(n) { return '第' + (NUM_CN[n - 1] || n) + '层' }
+    // 终焉矩阵总分品质：区间前闭后开（10000 以下灰，1 万蓝，2.5 万紫，5.8 万金，10 万红，15 万以上彩色）
+    function matrixTier(n) {
+      n = Number(n) || 0
+      if (n < 10000) return 'mt-t0'
+      if (n < 25000) return 'mt-t1'
+      if (n < 58000) return 'mt-t2'
+      if (n < 100000) return 'mt-t3'
+      if (n < 150000) return 'mt-t4'
+      return 'mt-t5'
+    }
+    function btAvatar(r, roleMap) {
+      const info = (r.id && roleMap && roleMap[r.id]) || null
+      const icon = r.icon || (info && info.icon) || ''
+      const chain = info && Number.isFinite(Number(info.chain)) ? Number(info.chain) : -1
+      const chainTxt = chain >= 0 ? (CHAIN_CN[chain] || String(chain)) + '链' : ''
+      const tip = ((info && info.name) || '角色') + (info && info.level ? ' Lv.' + info.level : '') + (chainTxt ? ' · ' + chainTxt : '')
+      return '<span class="bt-av" title="' + h(tip) + '">' + (icon ? '<img src="' + imgUrl(icon) + '" alt="" loading="lazy">' : '') + (chainTxt ? '<em>' + h(chainTxt) + '</em>' : '') + '</span>'
+    }
+    function btAvatars(roles, roleMap) {
+      return '<span class="bt-avs">' + (roles || []).map((r) => btAvatar(r, roleMap)).join('') + '</span>'
+    }
+    function btBuff(buff) {
+      if (!buff || (!buff.name && !buff.icon)) return ''
+      const tip = buff.name + (buff.desc ? '：' + buff.desc : '')
+      const q = buff.quality >= 4 ? ' q4' : buff.quality === 3 ? ' q3' : ''
+      return '<span class="bt-buff' + q + '" title="' + h(tip) + '">' + (buff.icon ? '<img src="' + imgUrl(buff.icon) + '" alt="" loading="lazy">' : h(String(buff.name || '').slice(0, 1))) + '</span>'
+    }
+    async function loadBattleView(type, force) {
+      if (battleBusy === type) return
+      const seq = ++battleSeq
+      battleBusy = type; battleErr = ''; render()
+      try {
+        const r = await api('battle?type=' + encodeURIComponent(type) + (force ? '&force=1' : ''))
+        if (seq !== battleSeq) return
+        if (r && r.ok) battleData[type] = r.data
+        else battleErr = (r && r.error) || '读取战绩失败'
+      } catch { if (seq !== battleSeq) return; battleErr = '读取战绩失败：网络错误' }
+      battleBusy = ''; render()
+    }
+    function viewBattle() {
+      const type = battle
+      const meta = {
+        tower: ['逆境深塔', '深境区 · 残响 / 深境 / 回音之塔'],
+        slash: ['冥歌海墟', '再生海域 · 湍渊'],
+        matrix: ['终焉矩阵', '奇点扩张'],
+      }[type] || ['战绩', '']
+      const head = '<div class="bt-head"><button class="btn ghost" data-do="battle-back">‹ 返回</button>' +
+        '<div class="bt-name">' + meta[0] + '<small>' + meta[1] + '</small></div>' +
+        '<button class="btn ghost" data-do="battle-reload"' + (battleBusy ? ' disabled' : '') + '>' + (battleBusy ? '读取中…' : '⟳ 刷新') + '</button></div>'
+      const d = battleData[type]
+      if (!d) {
+        return head + '<div class="card"><div class="empty">' + (battleErr ? h(battleErr) : '正在读取战绩…') +
+          (battleErr ? '<br><button class="btn" data-do="battle-reload" style="margin-top:10px">重试</button>' : '') + '</div></div>'
+      }
+      let inner = ''
+      if (type === 'tower') inner = viewTowerBattle(d)
+      else if (type === 'slash') inner = viewSlashBattle(d)
+      else inner = viewMatrixBattle(d)
+      return head + inner + (battleErr ? '<div class="msg err">' + h(battleErr) + '</div>' : '')
+    }
+    function viewTowerBattle(d) {
+      if (!d.unlocked) return '<div class="card"><div class="empty">深塔还没解锁，通关前面的关卡后再来看看吧。</div></div>'
+      if (!d.areas.length) return '<div class="card"><div class="empty">本期还没有深塔记录</div></div>'
+      const roleMap = d.roleMap || {}
+      return '<div class="card"><div class="ct">' + h(d.name || '深境区') + '<span>★ ' + d.star + ' / ' + d.maxStar + '</span></div>' +
+        d.areas.map((a) => {
+          const floors = a.floors.map((f) => {
+            const stars = [0, 1, 2].map((i) => '<i' + (i < f.star ? '' : ' class="off"') + '>★</i>').join('')
+            return '<div class="bt-floor"><span class="bt-fl">' + h(floorName(f.floor)) + '</span><span class="bt-stars">' + stars + '</span>' + btAvatars(f.roles, roleMap) + '</div>'
+          }).join('')
+          return '<div class="bt-tower"><div class="bt-tt"><b>' + h(a.name) + '</b><span>★ ' + a.star + ' / ' + a.maxStar + '</span></div>' + floors + '</div>'
+        }).join('') + '</div>'
+    }
+    function viewSlashBattle(d) {
+      if (!d.unlocked) return '<div class="card"><div class="empty">海墟还没解锁。</div></div>'
+      if (!d.challenges.length) return '<div class="card"><div class="empty">本期还没有海墟记录</div></div>'
+      const roleMap = d.roleMap || {}
+      return '<div class="card"><div class="ct">' + h(d.name || '再生海域-湍渊') + '<span>总积分 ' + d.score + '</span></div>' +
+        d.challenges.map((c) => {
+          const halves = c.halves.map((hf, i) => '<div class="bt-half"><span class="bt-hn"><b>队伍' + (NUM_CN[i] || i + 1) + '</b><small>' + hf.score + '</small></span>' +
+            btAvatars(hf.roles, roleMap) + btBuff({ name: hf.buff, icon: hf.icon, desc: hf.desc, quality: hf.quality }) + '</div>').join('')
+          return '<div class="bt-ch"><div class="bt-chh">' + (c.rank ? '<span class="bt-rank">' + h(c.rank) + '</span>' : '') +
+            '<span class="bt-chname">' + (c.id ? c.id + ' ' : '') + h(c.name) + '<small>挑战分数 ' + c.score + '</small></span></div>' + halves + '</div>'
+        }).join('') + '</div>'
+    }
+    function viewMatrixBattle(d) {
+      if (!d.unlocked) return '<div class="card"><div class="empty">终焉矩阵还没解锁。</div></div>'
+      const roleMap = d.roleMap || {}
+      const left = d.seasonEnd > 0 ? d.seasonEnd : 0
+      const prog = d.bossCount ? d.passBoss + ' / ' + d.bossCount : (d.round ? '第 ' + d.round + ' 轮' : '—')
+      const top = '<div class="card"><div class="ct">奇点扩张<span>' + (left > 0 ? '还剩 ' + Math.ceil(left / 86400000) + ' 天' : '') + '</span></div>' +
+        '<div class="bt-mtop"><div class="bt-sum"><small>累计积分</small><b class="mt ' + matrixTier(d.score) + '">' + d.score + '</b></div>' +
+        '<div class="bt-mprog"><small>挑战进度</small><b>' + h(prog) + '</b></div></div></div>'
+      if (!d.teams.length) return top + '<div class="card"><div class="empty">本期还没有挑战记录</div></div>'
+      const rows = d.teams.map((t, i) => {
+        const buff = (t.buffs && t.buffs[0]) || null
+        return '<div class="bt-mteam"><span class="bt-midx">' + String(i + 1).padStart(2, '0') + '</span>' + btAvatars(t.roles, roleMap) +
+          btBuff(buff) + '<span class="bt-mbuff">' + h((buff && buff.name) || '') + '</span>' +
+          '<span class="bt-mmeta"><b>第' + t.round + '轮</b>' + t.passBoss + '/' + t.bossCount + '</span>' +
+          '<span class="bt-mscore">+' + t.score + '</span></div>'
+      }).join('')
+      return top + '<div class="card"><div class="ct">挑战队伍<span>' + d.teams.length + ' 支</span></div>' + rows + '</div>'
     }
     function viewSign() {
       const s = st.sign || {}
@@ -3250,19 +3556,68 @@
       render()
     }
     body.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' && ev.target.classList.contains('g-link')) body.querySelector('[data-do="g-link"]').click()
+      if (ev.key !== 'Enter') return
+      if (ev.target.classList.contains('g-link')) { body.querySelector('[data-do="g-link"]').click(); return }
+      if (ev.target.classList.contains('tk-token') || ev.target.classList.contains('tk-did')) {
+        const b = body.querySelector('[data-do="token-login"]')
+        if (b && !b.disabled) b.click()
+      }
+    })
+    body.addEventListener('input', (ev) => {
+      const t = ev.target
+      if (!t || !t.classList || !t.classList.length) return
+      if (t.classList.contains('tk-token')) tokenDraft.token = t.value
+      else if (t.classList.contains('tk-did')) tokenDraft.did = t.value
     })
     body.addEventListener('click', async (ev) => {
       const t = ev.target.closest('[data-do]')
       if (!t) return
       const act = t.dataset.do
       if (act === 'login') openLogin()
+      else if (act === 'token-toggle') {
+        tokenBox = !tokenBox
+        msgs.today = ''
+        render()
+        if (tokenBox) { const i = body.querySelector('.tk-token'); if (i) i.focus() }
+      }
+      else if (act === 'token-login') {
+        if (tokenBusy) return
+        const token = (tokenDraft.token || '').trim()
+        const did = (tokenDraft.did || '').trim()
+        if (!token) {
+          msgs.today = '还没有粘贴 token'
+          render()
+          const i = body.querySelector('.tk-token'); if (i) i.focus()
+          return
+        }
+        tokenBusy = true
+        msgs.today = '正在验证 token…'
+        render()
+        let r = null
+        try { r = await api('token', { token, did }) } catch {}
+        tokenBusy = false
+        if (r && r.ok) await onLoggedIn()
+        else { msgs.today = '登录失败：' + ((r && r.error) || '网络错误'); render() }
+      }
       else if (act === 'reload') { msgs.today = ''; await refreshState(true); render() }
+      else if (act === 'battle') {
+        const k = t.dataset.k
+        if (!k) return
+        battle = k
+        battleErr = ''
+        render()
+        loadBattleView(k, false)
+      }
+      else if (act === 'battle-back') { battle = null; battleErr = ''; render() }
+      else if (act === 'battle-reload') { if (battle && battleBusy !== battle) loadBattleView(battle, true) }
       else if (act === 'sign') doSign()
       else if (act === 'logout') {
         if (!window.confirm('退出库街区登录？本机保存的 token 会被删除。')) return
         try { await api('logout', {}) } catch {}
         msgs.today = ''
+        battle = null
+        battleErr = ''
+        battleData = { tower: null, slash: null, matrix: null }
         await refreshState(false)
         render()
       }
@@ -5361,6 +5716,8 @@
       thresholdBtns: Array.from(menu.querySelectorAll('.wwth button')),
       orbEl: orb,
       stageEl: stage,
+      getSize: () => prefs.wuwaSize || null,
+      saveSize: (v) => { savePrefs({ wuwaSize: v }) },
     })
     const openWuwa = (t) => { openMenu(false); wuwa.open(t) }
     const verifyPanel = createVerify(shadow)
