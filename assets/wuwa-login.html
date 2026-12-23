@@ -50,12 +50,17 @@ html.embed,html.embed body{background:transparent}html.embed body{padding:0;disp
 if (window.parent && window.parent !== window) document.documentElement.classList.add('embed');
 (function () {
   var API = '/dsh-dania/api/wuwa/'
+  // 系统浏览器里打开时带着插件发的登录票（?t=），接口请求要带上它；嵌在 DSH 里时没有票，走 DSH 自己的登录
+  var TICKET = ''
+  try { TICKET = new URLSearchParams(location.search).get('t') || '' } catch (e) {}
   var $ = function (id) { return document.getElementById(id) }
   var msg = $('msg'), mobile = $('mobile'), code = $('code'), getCode = $('getCode'), login = $('login')
   var captchaObj = null, cooling = 0
   function show(text, kind) { msg.textContent = text; msg.className = 'msg' + (kind ? ' ' + kind : '') }
   function post(name, body) {
-    return fetch(API + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+    var headers = { 'Content-Type': 'application/json' }
+    if (TICKET) headers['X-Dania-Login'] = TICKET
+    return fetch(API + name, { method: 'POST', headers: headers, body: JSON.stringify(body || {}) })
       .then(function (r) { return r.json() })
   }
   function refresh() {
