@@ -31,7 +31,7 @@ html.embed,html.embed body{background:transparent}html.embed body{padding:0;disp
 </head>
 <body>
 <div class="card">
-  <div class="top"><img src="/dsh-dania/asset/icon.png" alt=""><div><h1>登录库街区</h1><div class="sub">登录后达妮娅可以帮你签到、看体力</div></div></div>
+<div class="top"><img id="avatar" alt=""><div><h1>登录库街区</h1><div class="sub">登录后达妮娅可以帮你签到、看体力</div></div></div>
   <label>手机号</label>
   <div class="f"><input id="mobile" inputmode="numeric" maxlength="11" placeholder="库街区注册的手机号" autocomplete="tel"><button id="getCode" disabled>获取验证码</button></div>
   <label>验证码</label>
@@ -53,6 +53,7 @@ if (window.parent && window.parent !== window) document.documentElement.classLis
   // 系统浏览器里打开时带着插件发的登录票（?t=），接口请求要带上它；嵌在 DSH 里时没有票，走 DSH 自己的登录
   var TICKET = ''
   try { TICKET = new URLSearchParams(location.search).get('t') || '' } catch (e) {}
+  document.getElementById('avatar').src = '/dsh-dania/asset/icon.png' + (TICKET ? '?t=' + encodeURIComponent(TICKET) : '')
   var $ = function (id) { return document.getElementById(id) }
   var msg = $('msg'), mobile = $('mobile'), code = $('code'), getCode = $('getCode'), login = $('login')
   var captchaObj = null, cooling = 0
