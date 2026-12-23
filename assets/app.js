@@ -1813,9 +1813,9 @@
     '.gg-acct{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb0cf;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}',
     '.gg-who{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}',
     '.gg-who img{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,143,190,.5);flex:none;display:block}',
-    '.gg-reload,.gg-clear{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
-    '.gg-reload:hover,.gg-clear:hover{background:rgba(255,143,190,.2)}',
-    '.gg-clear:disabled{opacity:.6;cursor:default}',
+    '.gg-reload,.gg-clear,.gg-quit{border:1px solid rgba(255,143,190,.4);background:rgba(255,143,190,.08);color:#ffd2e5;border-radius:8px;padding:2px 9px;font:inherit;font-size:10.5px;cursor:pointer;flex:none}',
+    '.gg-reload:hover,.gg-clear:hover,.gg-quit:hover{background:rgba(255,143,190,.2)}',
+    '.gg-clear:disabled,.gg-quit:disabled{opacity:.6;cursor:default}',
     '.gg-x{border:0;background:transparent;color:#d99bbb;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;margin-left:2px;flex:none}',
     '.gg-x:hover{color:#ffd2e5}',
     '.gg-body{position:relative;flex:1 1 auto;min-height:0;background:#0a0b12;overflow:hidden}',
@@ -1852,7 +1852,9 @@
     el.innerHTML = '<div class="gg-head"><div class="gg-title"><b>达妮娅 Galgame</b><small>ANIMAVN · 视觉小说</small></div>' +
       '<div class="gg-acct"><span class="gg-who"><img src="' + BASE + '/asset/icon.png" alt="">达妮娅</span>' +
       '<button class="gg-clear" title="清除缩略图缓存并重新加载游戏页面">清缓存</button>' +
-      '<button class="gg-reload" title="重新加载游戏页面">刷新</button><button class="gg-x" aria-label="关闭">×</button></div></div>' +
+      '<button class="gg-reload" title="重新加载游戏页面">刷新</button>' +
+      '<button class="gg-quit" title="关闭弹窗并停止后台的 AnimaVN 服务（下次打开要重新启动，约 10 秒）">关闭并退出</button>' +
+      '<button class="gg-x" aria-label="关闭" title="关闭弹窗（后台服务继续运行，下次秒开）">×</button></div></div>' +
       '<div class="gg-body">' +
       '<div class="gg-load">正在打开 AnimaVN…</div>' +
       '<div class="gg-set"><div class="gg-tip">还没配置 AnimaVN 目录。可以直接点「一键下载并部署」自动拉取二开版 AnimaVN 并配置环境，或填写本地已有目录后点「保存并打开」。</div>' +
@@ -2041,6 +2043,27 @@
       head.addEventListener('pointerup', up)
     })
     q('.gg-x').addEventListener('click', close)
+    const quitBtn = q('.gg-quit')
+    quitBtn.addEventListener('click', async () => {
+      if (quitBtn.disabled) return
+      quitBtn.disabled = true
+      quitBtn.textContent = '正在退出…'
+      try {
+        const res = await fetch(BASE + '/api/galgame/stop', { method: 'POST', credentials: 'same-origin' })
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '退出失败')
+        // 服务停了：清掉页面，下次打开重新走启动流程
+        currentUrl = ''
+        frame.removeAttribute('src')
+        el.classList.remove('ready')
+        close()
+        quitBtn.textContent = '关闭并退出'
+      } catch {
+        quitBtn.textContent = '退出失败'
+        setTimeout(() => { quitBtn.textContent = '关闭并退出' }, 2000)
+      }
+      quitBtn.disabled = false
+    })
     q('.gg-reload').addEventListener('click', () => {
       if (!currentUrl) return
       frame.setAttribute('src', currentUrl + (currentUrl.includes('?') ? '&' : '?') + '_r=' + Date.now())
